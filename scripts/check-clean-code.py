@@ -208,8 +208,12 @@ def is_listed_approval(relative_path, match, next_line, approvals):
 
 
 def names_function(line, function):
-    """True if `line` holds `function` as a whole name in front of a parameter list, not as a part of a longer name."""
-    return function != "" and re.search(rf"(?<![\w~]){re.escape(function)}\s*\(", line) is not None
+    """True if `function` is the first name in front of a parenthesis in `line`, i.e. the function defined there: a
+    whole name, with or without its qualification (`probe` or `Foo::probe` for `int Foo::probe(`). A name behind the
+    first parenthesis (default argument) or in a comment does not count; an attribute with a parenthesis in front of
+    the name hides it."""
+    before_name = r"(?:(?!//|/\*)[^(])*(?<![\w~])"
+    return function != "" and re.match(rf"{before_name}{re.escape(function)}\s*\(", line) is not None
 
 
 def check_suppressions(relative_path, text, approvals):

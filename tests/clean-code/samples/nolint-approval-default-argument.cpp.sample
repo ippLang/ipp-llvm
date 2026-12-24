@@ -1,0 +1,7 @@
+// clean-code-sample: expect nolint-approval
+// Regel 2, Verstoß: Teil 2.3 gibt approvedFunction frei, nicht eine Funktion, die sie nur als Default-Argument aufruft.
+int approvedFunction();
+// NOLINTNEXTLINE(readability-function-size): Länge freigegeben vom Besitzer am 05.01.2027: Escape-Folgen
+int otherFunction(int first, int second, int third, int fourth, int fifth = approvedFunction()) {
+  return first + second + third + fourth + fifth;
+}
