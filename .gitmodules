@@ -1,0 +1,4 @@
+[submodule "external/CompilerInfrastructure"]
+	path = external/CompilerInfrastructure
+	url = https://github.com/ippLang/CompilerInfrastructure.git
+	branch = ipp-reference
