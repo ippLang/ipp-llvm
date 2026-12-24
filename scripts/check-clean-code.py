@@ -13,9 +13,10 @@
    of these headers of the build's compiler is added with --compiler-headers.
 3. The checks of this script on every .cpp and .h file under src/ and tests/ (except the samples):
    rule 5 (at most 500 lines per file), the two texts of rule 2 after NOLINTNEXTLINE(readability-function-size),
-   every approval of a longer function (whole function name) in docs/arbeitsplan.md, part 2.3, and that the character
-   sequence NOLINT occurs nowhere else: also not inside a word (XNOLINT) or a string literal, because clang-tidy obeys
-   it there as well (docs/entwurf.md, section 9.1, "Prüfung"). Code that needs this text writes "NO" "LINT".
+   every approval of a longer function (with the complete line below it) in docs/arbeitsplan.md, part 2.3, and that the
+   character sequence NOLINT occurs nowhere else: also not inside a word (XNOLINT) or a string literal, because
+   clang-tidy obeys it there as well (docs/entwurf.md, section 9.1, "Prüfung"). Code that needs this text writes
+   "NO" "LINT".
 
 Exit code: 0 without findings, 1 with findings, 77 (skipped) if clang-tidy does not exist, e.g. when ctest runs
 outside CLion's Flatpak sandbox.
@@ -88,7 +89,7 @@ class Finding:
 class Approval:
     """One row of docs/arbeitsplan.md, part 2.3: an approved longer function."""
     file: str
-    function: str
+    function_line: str
     date: str
     reason: str
 
@@ -170,13 +171,15 @@ def count_lines(text):
 
 
 def table_cells(row):
-    """The cells of a Markdown table row, without backticks; "\\|" is the character | inside a cell."""
+    """The cells of a Markdown table row, each without one enclosing pair of backticks; "\\|" is the character | inside
+    a cell. Other backticks belong to the cell."""
     cells = re.split(r"(?<!\\)\|", row.strip())[1:-1]
-    return [cell.strip().replace("\\|", "|").strip("`") for cell in cells]
+    return [re.sub(r"^`(.*)`$", r"\1", cell.strip().replace("\\|", "|")) for cell in cells]
 
 
 def read_approvals(plan_path):
-    """Reads the table of docs/arbeitsplan.md, part 2.3 (columns: file, function, approved on, reason)."""
+    """Reads the table of docs/arbeitsplan.md, part 2.3 (columns: file, function, approved on, reason). Column function
+    holds the complete source line below the approval comment."""
     approvals = []
     in_section = False
     for line in plan_path.read_text(encoding="utf-8").splitlines():
@@ -186,7 +189,7 @@ def read_approvals(plan_path):
         cells = table_cells(line) if in_section and line.startswith("|") else []
         is_header_or_separator = not cells or cells[0] == "Datei" or set("".join(cells)) <= set("-: ")
         if len(cells) == 4 and not is_header_or_separator:
-            approvals.append(Approval(cells[0], cells[1].removesuffix("()"), cells[2], cells[3]))
+            approvals.append(Approval(*cells))
     return approvals
 
 
@@ -199,21 +202,10 @@ def check_file_length(relative_path, text):
 
 
 def is_listed_approval(relative_path, match, next_line, approvals):
-    """An approved longer function needs the same approval in part 2.3 of the work plan (rule 2), for the whole name of
-    the function in the next line."""
-    date, reason = match.group(1), match.group(2)
-    return any((approval.file, approval.date, approval.reason) == (relative_path, date, reason)
-               and names_function(next_line, approval.function)
-               for approval in approvals)
-
-
-def names_function(line, function):
-    """True if `function` is the first name in front of a parenthesis in `line`, i.e. the function defined there: a
-    whole name, with or without its qualification (`probe` or `Foo::probe` for `int Foo::probe(`). A name behind the
-    first parenthesis (default argument) or in a comment does not count; an attribute with a parenthesis in front of
-    the name hides it."""
-    before_name = r"(?:(?!//|/\*)[^(])*(?<![\w~])"
-    return function != "" and re.match(rf"{before_name}{re.escape(function)}\s*\(", line) is not None
+    """True if part 2.3 of the work plan lists the approval (rule 2): file, date, reason and `next_line`, the complete
+    line below the comment without leading and trailing whitespace, are equal. An empty line is never listed."""
+    approved_line = next_line.strip()
+    return approved_line != "" and Approval(relative_path, approved_line, match.group(1), match.group(2)) in approvals
 
 
 def check_suppressions(relative_path, text, approvals):

@@ -1,0 +1,8 @@
+// clean-code-sample: expect none
+// Regel 2, erlaubt: die freigegebene Zeile ist eingerückt und enthält das Trennzeichen der Tabelle; Teil 2.3 maskiert es.
+struct Flags {
+  // NOLINTNEXTLINE(readability-function-size): Länge freigegeben vom Besitzer am 05.01.2027: Escape-Folgen
+  int combined(int first, int second, int third, int fourth, int fifth = 0 | 1) {
+    return first | second | third | fourth | fifth;
+  }
+};
