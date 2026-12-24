@@ -176,8 +176,15 @@ Der Implementer meldet sie dem Controller, der sie nach Entwurf 3.1, Punkt 3 ein
 - Texte nach der Freigabe geändert (Liste im Kopf des Entwurfs); Textprüfung Runde 1 eingearbeitet.
 
 **Offen, in dieser Reihenfolge:**
-1. Textprüfung Runde 2 der geänderten Texte auswerten: Bericht `~/.hermes/cache/scratch/m02-textreview2.md`
-   (falls nicht mehr vorhanden: Runde 2 neu starten), Funde einarbeiten, bei Bedarf Runde 3 (`AGENTS.md` 2.2).
+1. Textprüfung Runde 2 ist gelaufen (geprüft `9024aea..5e9ea45`): F1 bis F13 aus Runde 1 bis auf F5 behoben;
+   neu 2 Important, 6 Minor, noch nicht eingearbeitet. Die zwei wichtigen:
+   - N1: Was die drei zusätzlichen Phasen-Tests einer `invalid/`-Datei prüfen, steht nicht im Entwurf; nach einer
+     Lesart schlagen ab M1 die Lexer-Tests der 9 Dateien unter `invalid/analyzer/` mit `// expect-warning` fehl.
+     Vorschlag des Prüfers: Regel g7 in Entwurf 7, Unterschied 9.
+   - N2: Offen ist, ob die Änderungen nach der Freigabe sofort gelten oder erst nach Zustimmung des Besitzers.
+
+   Danach Runde 3 (`AGENTS.md` 2.2). Alle Prüfberichte liegen außerhalb des Repositorys in
+   `/run/media/richard/2TB/CompilerDevelopment/ipp-llvm-reviews/` (`m02-textreview2.md` usw.).
 2. Code-Prüfung Runde 2 durch einen neuen Prüfer über `9024aea..4480ac2`, mit Negativprüfungen in einer Kopie
    (die Korrekturrunde hat sie nicht wiederholt).
 3. Offene Lesart: Das Testgerüst erfasst `.ipp`-Dateien auch in Unterordnern von `valid/` und `invalid/<Phase>/`;
