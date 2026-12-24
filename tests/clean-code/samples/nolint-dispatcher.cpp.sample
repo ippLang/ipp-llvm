@@ -1,0 +1,60 @@
+// clean-code-sample: expect none
+// Rule 2, allowed: a dispatcher (Verteiler) of more than 45 lines with the dispatcher text.
+enum class Colour { Shade0, Shade1, Shade2, Shade3, Shade4, Shade5, Shade6, Shade7, Shade8, Shade9, Shade10, Shade11, Shade12, Shade13, Shade14, Shade15, Shade16, Shade17, Shade18, Shade19, Shade20, Shade21, Shade22, Shade23, Shade24, Shade25, Shade26, Shade27, Shade28, Shade29, Shade30, Shade31, Shade32, Shade33, Shade34, Shade35, Shade36, Shade37, Shade38, Shade39, Shade40, Shade41, Shade42, Shade43, Shade44, Shade45, Shade46, Shade47, Shade48, Shade49 };
+
+// NOLINTNEXTLINE(readability-function-size): Verteiler
+const char* colourName(Colour colour) {
+  switch(colour) {
+    case Colour::Shade0: return "shade 0";
+    case Colour::Shade1: return "shade 1";
+    case Colour::Shade2: return "shade 2";
+    case Colour::Shade3: return "shade 3";
+    case Colour::Shade4: return "shade 4";
+    case Colour::Shade5: return "shade 5";
+    case Colour::Shade6: return "shade 6";
+    case Colour::Shade7: return "shade 7";
+    case Colour::Shade8: return "shade 8";
+    case Colour::Shade9: return "shade 9";
+    case Colour::Shade10: return "shade 10";
+    case Colour::Shade11: return "shade 11";
+    case Colour::Shade12: return "shade 12";
+    case Colour::Shade13: return "shade 13";
+    case Colour::Shade14: return "shade 14";
+    case Colour::Shade15: return "shade 15";
+    case Colour::Shade16: return "shade 16";
+    case Colour::Shade17: return "shade 17";
+    case Colour::Shade18: return "shade 18";
+    case Colour::Shade19: return "shade 19";
+    case Colour::Shade20: return "shade 20";
+    case Colour::Shade21: return "shade 21";
+    case Colour::Shade22: return "shade 22";
+    case Colour::Shade23: return "shade 23";
+    case Colour::Shade24: return "shade 24";
+    case Colour::Shade25: return "shade 25";
+    case Colour::Shade26: return "shade 26";
+    case Colour::Shade27: return "shade 27";
+    case Colour::Shade28: return "shade 28";
+    case Colour::Shade29: return "shade 29";
+    case Colour::Shade30: return "shade 30";
+    case Colour::Shade31: return "shade 31";
+    case Colour::Shade32: return "shade 32";
+    case Colour::Shade33: return "shade 33";
+    case Colour::Shade34: return "shade 34";
+    case Colour::Shade35: return "shade 35";
+    case Colour::Shade36: return "shade 36";
+    case Colour::Shade37: return "shade 37";
+    case Colour::Shade38: return "shade 38";
+    case Colour::Shade39: return "shade 39";
+    case Colour::Shade40: return "shade 40";
+    case Colour::Shade41: return "shade 41";
+    case Colour::Shade42: return "shade 42";
+    case Colour::Shade43: return "shade 43";
+    case Colour::Shade44: return "shade 44";
+    case Colour::Shade45: return "shade 45";
+    case Colour::Shade46: return "shade 46";
+    case Colour::Shade47: return "shade 47";
+    case Colour::Shade48: return "shade 48";
+    case Colour::Shade49: return "shade 49";
+  }
+  return "";
+}

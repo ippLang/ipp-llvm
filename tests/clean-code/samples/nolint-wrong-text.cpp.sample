@@ -1,0 +1,6 @@
+// clean-code-sample: expect nolint-text
+// Rule 2, violation: NOLINTNEXTLINE(readability-function-size) with a text that is not one of the two texts.
+// NOLINTNEXTLINE(readability-function-size): too long, sorry
+int fiveParameters(int first, int second, int third, int fourth, int fifth) {
+  return first + second + third + fourth + fifth;
+}

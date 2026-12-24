@@ -1,0 +1,16 @@
+# Sample work plan for the self-test of scripts/check-clean-code.py
+
+Only part 2.3 is read. The row below approves the function of nolint-approval-listed.cpp.sample; the sample
+nolint-approval-unlisted.cpp.sample has the same text but no row.
+
+### 2.3 Freigegebene längere Funktionen (Entwurf 9.1, Regel 2)
+
+| Datei | Funktion | freigegeben am | Grund |
+|---|---|---|---|
+| `tests/clean-code/samples/nolint-approval-listed.cpp.sample` | `approvedFunction` | 05.01.2027 | Escape-Folgen |
+
+### 2.4 Another part
+
+| Datei | Funktion | freigegeben am | Grund |
+|---|---|---|---|
+| `tests/clean-code/samples/nolint-approval-unlisted.cpp.sample` | `unlistedFunction` | 05.01.2027 | Escape-Folgen |

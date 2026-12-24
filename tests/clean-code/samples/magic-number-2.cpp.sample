@@ -1,0 +1,5 @@
+// clean-code-sample: expect magic-number
+// Rule 7, violation: the literal 2.
+int doubled(int value) {
+  return value * 2;
+}

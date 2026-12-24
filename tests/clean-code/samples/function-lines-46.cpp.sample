@@ -1,0 +1,50 @@
+// clean-code-sample: expect function-size-lines
+// Rule 2, violation: 46 body lines between the brace lines.
+int fortySixLines(int value) {
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  return value;
+}

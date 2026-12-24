@@ -1,0 +1,5 @@
+// clean-code-sample: expect none
+// Rule 4, allowed boundary: 4 parameters.
+int sumOfFour(int first, int second, int third, int fourth) {
+  return first + second + third + fourth;
+}

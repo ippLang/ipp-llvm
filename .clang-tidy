@@ -1,0 +1,14 @@
+# clang-tidy configuration of the clean-code check (docs/entwurf.md, section 9.1, *Prüfung*).
+# clang-tidy counts the closing-brace line minus the opening-brace line (one more than rule 2) and the function body
+# as the first nesting level (one more than rule 3), so 46 and 4 give exactly the limits 45 and 3.
+Checks: '-*,readability-function-size,readability-magic-numbers,readability-braces-around-statements'
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/(src|tests)/.*\.h$'
+CheckOptions:
+  readability-function-size.LineThreshold: 46
+  readability-function-size.NestingThreshold: 4
+  readability-function-size.ParameterThreshold: 4
+  readability-magic-numbers.IgnoredIntegerValues: '1'
+  readability-magic-numbers.IgnoredFloatingPointValues: '0.0;1.0'
+  readability-magic-numbers.IgnoreBitFieldsWidths: false
+  readability-magic-numbers.IgnorePowersOf2IntegerValues: false

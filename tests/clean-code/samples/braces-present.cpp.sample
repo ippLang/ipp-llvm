@@ -1,0 +1,13 @@
+// clean-code-sample: expect none
+// Section 9, allowed: every body in braces; else if is the exception.
+int sign(int value) {
+  if(value > 0) {
+    return 1;
+  }
+  else if(value < 0) {
+    return -1;
+  }
+  else {
+    return 0;
+  }
+}

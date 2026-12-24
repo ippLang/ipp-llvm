@@ -1,0 +1,6 @@
+// clean-code-sample: expect nolint-approval
+// Rule 2, violation (the counterexample of rule 2): the same approval without an entry in part 2.3.
+// NOLINTNEXTLINE(readability-function-size): Länge freigegeben vom Besitzer am 05.01.2027: Escape-Folgen
+int unlistedFunction(int first, int second, int third, int fourth, int fifth) {
+  return first + second + third + fourth + fifth;
+}

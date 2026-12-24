@@ -1,0 +1,13 @@
+// clean-code-sample: expect function-size-nesting
+// Rule 3, violation: a block on level 4.
+void levelFour(int value) {
+  for(;;) {
+    if(value > 0) {
+      while(value > 0) {
+        if(value > 1) {
+          --value;
+        }
+      }
+    }
+  }
+}
