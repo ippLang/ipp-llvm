@@ -36,7 +36,7 @@ TEST(HeaderComment, readmeTwoStageLinesFail) {
   EXPECT_EQ(stage.error(), "more than one '// stage:' line in the header comment");
 }
 
-// Entwurf 7, Unterschied 9 (a), wie Java: `Stages.ofFile` strippt jede Zeile vor `isEmpty()`, also beendet eine Zeile
+// Entwurf 7, Unterschied 9 (g1), wie Java: `Stages.ofFile` strippt jede Zeile vor `isEmpty()`, also beendet eine Zeile
 // nur aus Leerraum den Kopfkommentar nicht.
 TEST(HeaderComment, javaWhitespaceOnlyLineDoesNotEndHeader) {
   const auto stage = stageOfText("// a comment\n   \n\t\n\xE3\x80\x80\n// stage: M2\nfn f() { }\n");
@@ -49,7 +49,7 @@ TEST(HeaderComment, noBreakSpaceOnlyLineEndsHeader) {
   EXPECT_FALSE(stageOfText("// a comment\n\xC2\xA0\n// stage: M2\n").hasValue());
 }
 
-// Entwurf 7, Unterschied 9 (b), wie Java: `Stages.ofFile` nimmt den Rest der gestrippten Zeile, also wird Leerraum
+// Entwurf 7, Unterschied 9 (g2), wie Java: `Stages.ofFile` nimmt den Rest der gestrippten Zeile, also wird Leerraum
 // hinter der Etappe entfernt.
 TEST(HeaderComment, javaWhitespaceAfterStageIsRemoved) {
   const auto stage = stageOfText("// stage: M4 \t\xE2\x80\x80\n");
@@ -62,7 +62,7 @@ TEST(HeaderComment, noBreakSpaceAfterStageFails) {
   EXPECT_FALSE(stageOfText("// stage: M4\xC2\xA0\n").hasValue());
 }
 
-// Entwurf 7, Unterschied 9 (c), wie Java: `Files.readAllLines` lässt ein BOM als U+FEFF am Anfang der ersten Zeile
+// Entwurf 7, Unterschied 9 (g3), wie Java: `Files.readAllLines` lässt ein BOM als U+FEFF am Anfang der ersten Zeile
 // stehen; `strip()` entfernt es nicht, also endet der Kopfkommentar in Zeile 1 und die Etappenzeile fehlt.
 TEST(HeaderComment, javaByteOrderMarkHidesStageLine) {
   const auto stage = stageOfText("\xEF\xBB\xBF// stage: M1\nfn f() { }\n");

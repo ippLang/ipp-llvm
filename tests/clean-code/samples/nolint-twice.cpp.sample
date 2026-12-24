@@ -1,0 +1,6 @@
+// clean-code-sample: expect nolint-text
+// Regel 2, Verstoß: ein zweites Unterdrückungswort in der Zeile einer Freigabe, die in Teil 2.3 steht.
+// NOLINTNEXTLINE(readability-function-size): Länge freigegeben vom Besitzer am 05.01.2027: Escape-Folgen // NOLINT
+int approvedFunction(int first, int second, int third, int fourth, int fifth) {
+  return first + second + third + fourth + fifth;
+}

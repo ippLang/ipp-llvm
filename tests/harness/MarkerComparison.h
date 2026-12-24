@@ -27,7 +27,7 @@ struct MarkerComparisonInput {
 /// Vergleicht die Zeilen der Meldungen mit den markierten Zeilen. Fehler: im Test der Phase des Ordners
 /// `invalid/<Phase>/` genau auf den mit `// expect-error` markierten Zeilen, in jedem anderen Test keine. Warnungen:
 /// nur im Test der Phase des Ordners `invalid/<Phase>/` und nur, wenn die Datei `// expect-warning` enthält; in
-/// `valid/` nie, wie in `IppSourceFileTest.java` (Entwurf 7, Unterschied 9 (e)).
+/// `valid/` nie, wie in `IppSourceFileTest.java` (Entwurf 7, Unterschied 9 (g5)).
 [[nodiscard]] PhaseTestOutcome compareWithMarkers(const MarkerComparisonInput& input, const std::string& relativePath);
 
 /// Beschreibt jede Meldung in einer eigenen Zeile, z.B. `line 4 error: unknown character`, oder `no diagnostics`.

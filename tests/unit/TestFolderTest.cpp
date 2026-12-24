@@ -14,6 +14,13 @@ TEST(TestFolder, validFileHasNoInvalidPhase) {
   EXPECT_FALSE(folder.value().invalidPhase.has_value());
 }
 
+// Entwurf 7, Unterschied 9 (g9): Ein Unterordner von valid/ gilt wie valid/ selbst.
+TEST(TestFolder, fileInSubfolderOfValidIsAccepted) {
+  const auto folder = testFolderOf("valid/more/x.ipp");
+  ASSERT_TRUE(folder.hasValue()) << folder.error();
+  EXPECT_FALSE(folder.value().invalidPhase.has_value());
+}
+
 TEST(TestFolder, invalidFileHasThePhaseOfItsFolder) {
   const auto folder = testFolderOf("invalid/preprocessor/unclosed_ifdef.ipp");
   ASSERT_TRUE(folder.hasValue()) << folder.error();

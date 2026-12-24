@@ -28,7 +28,7 @@ PhaseTestOutcome failedFor(const SourceFile& file, const std::string& message) {
 }
 
 // Wie `Files.readAllLines` in IppSourceFileTest.java: Ungültiges UTF-8 lässt den Test an der Stelle des Kopfkommentars
-// fehlschlagen (Entwurf 7, Unterschied 9 (d)), und ein BOM bleibt als U+FEFF am Anfang der ersten Zeile stehen (c).
+// fehlschlagen (Entwurf 7, Unterschied 9 (g4)), und ein BOM bleibt als U+FEFF am Anfang der ersten Zeile stehen (g3).
 Expected<ReadTestFile> readTestFile(const SourceFile& file) {
   if(!isValidUtf8(file.text)) {
     return Expected<ReadTestFile>::failure("the file is not valid UTF-8");
@@ -46,7 +46,7 @@ Expected<ReadTestFile> readTestFile(const SourceFile& file) {
 }
 
 // Wie `assertInvalid` in IppSourceFileTest.java: Eine Datei unter invalid/ braucht mindestens eine Markierung, sonst
-// schlägt jeder ihrer Phasen-Tests fehl (Entwurf 7, Unterschied 9 (f)).
+// schlägt jeder ihrer Phasen-Tests fehl (Entwurf 7, Unterschied 9 (g6)).
 bool lacksRequiredMarker(const ReadTestFile& testFile) {
   return testFile.folder.invalidPhase.has_value() && !hasAnyMarker(testFile.markedLines);
 }

@@ -20,7 +20,7 @@ struct MarkedLines {
 [[nodiscard]] MarkedLines findMarkedLines(const std::vector<std::string>& lines);
 
 /// Sagt, ob eine Datei mindestens eine Markierung hat. Eine Datei unter `invalid/` ohne Markierung lässt jeden ihrer
-/// Phasen-Tests fehlschlagen wie in `IppSourceFileTest.java` (`assertInvalid`, Entwurf 7, Unterschied 9 (f)).
+/// Phasen-Tests fehlschlagen wie in `IppSourceFileTest.java` (`assertInvalid`, Entwurf 7, Unterschied 9 (g6)).
 [[nodiscard]] bool hasAnyMarker(const MarkedLines& markedLines);
 
 } // namespace ipp::test

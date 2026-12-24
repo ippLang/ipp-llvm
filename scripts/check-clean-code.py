@@ -13,9 +13,9 @@
    of these headers of the build's compiler is added with --compiler-headers.
 3. The checks of this script on every .cpp and .h file under src/ and tests/ (except the samples):
    rule 5 (at most 500 lines per file), the two texts of rule 2 after NOLINTNEXTLINE(readability-function-size),
-   every approval of a longer function in docs/arbeitsplan.md, part 2.3, and that no comment holds another NOLINT
-   form (NOLINT, NOLINTBEGIN, NOLINTEND, NOLINTNEXTLINE for another check). The word NOLINT in a string or character
-   literal is not a finding (docs/entwurf.md, section 9.1, "Prüfung").
+   every approval of a longer function (whole function name) in docs/arbeitsplan.md, part 2.3, and that the character
+   sequence NOLINT occurs nowhere else: also not inside a word (XNOLINT) or a string literal, because clang-tidy obeys
+   it there as well (docs/entwurf.md, section 9.1, "Prüfung"). Code that needs this text writes "NO" "LINT".
 
 Exit code: 0 without findings, 1 with findings, 77 (skipped) if clang-tidy does not exist, e.g. when ctest runs
 outside CLion's Flatpak sandbox.
@@ -50,12 +50,12 @@ REQUIRED_SAMPLE_EXPECTATIONS = {
     NO_FINDING, "function-size-lines", "function-size-nesting", "function-size-parameters", "magic-number",
     "braces", "file-length", "nolint-text", "nolint-approval",
 }
-NOLINT_WORD = re.compile(r"\bNOLINT")
+SUPPRESSION_WORD = "NOLINT"
 
 DISPATCHER_SUPPRESSION = "// NOLINTNEXTLINE(readability-function-size): Verteiler"
 APPROVAL_SUPPRESSION = re.compile(
-    r"^// NOLINTNEXTLINE\(readability-function-size\): Länge freigegeben vom Besitzer am "
-    r"(\d{2}\.\d{2}\.\d{4}): (.+)$")
+    r"// NOLINTNEXTLINE\(readability-function-size\): Länge freigegeben vom Besitzer am "
+    r"(\d{2}\.\d{2}\.\d{4}): (.+)")
 
 # "<path>:<line>:<column>: error: <text> [<checks>]"; a diagnostic about the command line has no location.
 CLANG_TIDY_DIAGNOSTIC = re.compile(
@@ -199,63 +199,32 @@ def check_file_length(relative_path, text):
 
 
 def is_listed_approval(relative_path, match, next_line, approvals):
-    """An approved longer function needs the same approval in part 2.3 of the work plan (rule 2)."""
+    """An approved longer function needs the same approval in part 2.3 of the work plan (rule 2), for the whole name of
+    the function in the next line."""
     date, reason = match.group(1), match.group(2)
-    for approval in approvals:
-        if (approval.file, approval.date, approval.reason) == (relative_path, date, reason) \
-                and approval.function and approval.function in next_line:
-            return True
-    return False
+    return any((approval.file, approval.date, approval.reason) == (relative_path, date, reason)
+               and names_function(next_line, approval.function)
+               for approval in approvals)
 
 
-def end_of_literal(text, start):
-    """Index after the string or character literal that starts at `start` (a quote). A raw string R"d(...)d" ends at
-    its delimiter; any other literal ends at the next unescaped quote of the same kind or at the end of the line."""
-    quote = text[start]
-    if quote == '"' and start > 0 and text[start - 1] == "R":
-        opening = text.find("(", start)
-        closing = text.find(")" + text[start + 1:opening] + '"', opening) if opening != -1 else -1
-        return len(text) if closing == -1 else closing + opening - start + 1
-    index = start + 1
-    while index < len(text) and text[index] not in (quote, "\n"):
-        index += 2 if text[index] == "\\" else 1
-    return min(index + 1, len(text))
-
-
-def comments_of(text):
-    """(line number, comment text) for every line part that is inside a // or /* */ comment."""
-    comments = []
-    index = 0
-    while index < len(text):
-        is_digit_separator = text[index] == "'" and index > 0 and text[index - 1].isalnum()
-        if text.startswith("//", index) or text.startswith("/*", index):
-            closing = text.find("\n", index) if text[index + 1] == "/" else text.find("*/", index + 2)
-            end = len(text) if closing == -1 else closing + (0 if text[index + 1] == "/" else 2)
-            first_line = text.count("\n", 0, index) + 1
-            comments += [(first_line + offset, part) for offset, part in enumerate(text[index:end].split("\n"))]
-            index = end
-        elif text[index] in "\"'" and not is_digit_separator:
-            index = end_of_literal(text, index)
-        else:
-            index += 1
-    return comments
+def names_function(line, function):
+    """True if `line` holds `function` as a whole name in front of a parameter list, not as a part of a longer name."""
+    return function != "" and re.search(rf"(?<![\w~]){re.escape(function)}\s*\(", line) is not None
 
 
 def check_suppressions(relative_path, text, approvals):
-    """Every NOLINT in a comment is a whole-line comment with one of the two texts of rule 2; every approval is listed
-    in part 2.3. NOLINT in a string or character literal is not a comment and not checked."""
+    """Every line with the character sequence NOLINT, wherever it stands in the line, is one of the two whole-line
+    comments of rule 2 (indentation is allowed); every approval is listed in part 2.3."""
     findings = []
     lines = text.split("\n")
-    for line_number, comment in comments_of(text):
-        line = lines[line_number - 1].strip()
-        if not NOLINT_WORD.search(comment):
+    for line_number, line in enumerate(lines, start=1):
+        suppression = line.lstrip()
+        if SUPPRESSION_WORD not in line or suppression == DISPATCHER_SUPPRESSION:
             continue
-        match = APPROVAL_SUPPRESSION.match(line) if line == comment.strip() else None
-        if line == DISPATCHER_SUPPRESSION:
-            continue
-        if not match:
+        match = APPROVAL_SUPPRESSION.fullmatch(suppression)
+        if not match or line.count(SUPPRESSION_WORD) > 1:
             findings.append(Finding(relative_path, line_number, "nolint-text",
-                                    f"'{line}' is not one of the two texts of rule 2"))
+                                    f"'{line.strip()}' is not one of the two texts of rule 2"))
         elif not is_listed_approval(relative_path, match, lines[line_number] if line_number < len(lines) else "",
                                     approvals):
             findings.append(Finding(relative_path, line_number, "nolint-approval",
@@ -300,8 +269,8 @@ def self_test(source_dir, arguments):
         expected, _ = sample_expectation(sample)
         expectations.add(expected)
         found = sample_findings + check_with_script(source_dir, sample, approvals)
-        expected_kinds = set() if expected == NO_FINDING else {expected}
-        if expected is None or {finding.kind for finding in found} != expected_kinds:
+        expected_kinds = [] if expected == NO_FINDING else [expected]
+        if expected is None or [finding.kind for finding in found] != expected_kinds:
             details = "".join(f"\n    {finding}" for finding in found) or " no finding"
             problems.append(f"sample {relative_path} expects {expected}, got:{details}")
     for missing in sorted(REQUIRED_SAMPLE_EXPECTATIONS - expectations):

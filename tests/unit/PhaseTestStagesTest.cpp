@@ -83,7 +83,7 @@ TEST(PhaseTestStages, fileOfLaterPhaseFolderPassesEarlierPhaseWithoutErrors) {
   EXPECT_EQ(outcome.verdict, Verdict::Passed) << outcome.message;
 }
 
-// Entwurf 7, Unterschied 9 (f): Auch der Lexer-Test einer Datei unter invalid/parser/ ohne Markierung schlägt fehl.
+// Entwurf 7, Unterschied 9 (g6): Auch der Lexer-Test einer Datei unter invalid/parser/ ohne Markierung schlägt fehl.
 TEST(PhaseTestStages, unmarkedFileOfLaterPhaseFolderFailsEarlierPhase) {
   const auto outcome = runLexerTest("invalid/parser/x.ipp", UNMARKED_FILE, builtStage());
   EXPECT_EQ(outcome.verdict, Verdict::Failed);
@@ -128,14 +128,14 @@ TEST(PhaseTestStages, warningOnUnmarkedLineFailsInFileWithWarningMarker) {
   EXPECT_EQ(outcome.verdict, Verdict::Failed);
 }
 
-// Entwurf 7, Unterschied 9 (e), wie Java: `assertValid` prüft nur, dass keine Phase einen Fehler meldet; Warnungen in
+// Entwurf 7, Unterschied 9 (g5), wie Java: `assertValid` prüft nur, dass keine Phase einen Fehler meldet; Warnungen in
 // valid/ werden nie verglichen, auch nicht mit `// expect-warning`.
 TEST(PhaseTestStages, javaWarningMarkerOfValidFileIsNotCompared) {
   const auto outcome = runAnalyzerTest("valid/x.ipp", MARKED_WARNING_FILE, builtStage());
   EXPECT_EQ(outcome.verdict, Verdict::Passed) << outcome.message;
 }
 
-// Entwurf 7, Unterschied 9 (e): auch eine Warnung auf einer nicht markierten Zeile einer Datei unter valid/ ist
+// Entwurf 7, Unterschied 9 (g5): auch eine Warnung auf einer nicht markierten Zeile einer Datei unter valid/ ist
 // erlaubt.
 TEST(PhaseTestStages, javaWarningInValidFileIsAllowed) {
   const auto outcome = runAnalyzerTest("valid/x.ipp", UNMARKED_FILE, builtStage({warningOnLine(3)}));
