@@ -10,7 +10,8 @@ namespace ipp::test {
 /// An entry of the file `tests/known-deviations.txt`: test name, reason and reference to the work plan.
 ///
 /// **Sources:** docs/entwurf.md, section 7, "Bekannte Test-Abweichungen" (format with TAB, reference
-/// `Arbeitsplan 2.5, Nr. <n>` or `Arbeitsplan 2.1, L<n>`); docs/entwurf.md, section 3.1, item 3.
+/// `Arbeitsplan 2.5, Nr. <n>`, `Arbeitsplan 2.1, L<n>` or `Arbeitsplan 2.1, S<n>`); docs/entwurf.md, section 3.1,
+/// item 3.
 struct KnownDeviation {
   const std::string testName;
   const std::string reason;

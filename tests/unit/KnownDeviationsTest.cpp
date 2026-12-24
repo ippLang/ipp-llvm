@@ -27,10 +27,24 @@ TEST(KnownDeviations, entwurfCounterexampleIsAFormatError) {
   EXPECT_EQ(checkKnownDeviations(knownDeviations, REGISTERED_TESTS).size(), 1U);
 }
 
-TEST(KnownDeviations, openQuestionReferenceIsAllowed) {
+TEST(KnownDeviations, llvmQuestionReferenceIsAllowed) {
   const auto knownDeviations = parseKnownDeviations("parser:valid/arrays.ipp\topen question\tArbeitsplan 2.1, L4\n");
   ASSERT_EQ(knownDeviations.entries.size(), 1U);
   EXPECT_TRUE(knownDeviations.formatErrors.empty());
+}
+
+TEST(KnownDeviations, languageQuestionReferenceIsAllowed) {
+  const auto knownDeviations =
+      parseKnownDeviations("lexer:invalid/lexer/foo.ipp\topen question\tArbeitsplan 2.1, S1\n");
+  ASSERT_EQ(knownDeviations.entries.size(), 1U);
+  EXPECT_EQ(knownDeviations.entries.front().reference, "Arbeitsplan 2.1, S1");
+  EXPECT_TRUE(checkKnownDeviations(knownDeviations, REGISTERED_TESTS).empty());
+}
+
+TEST(KnownDeviations, languageQuestionReferenceWithoutPositiveNumberIsAFormatError) {
+  EXPECT_EQ(parseKnownDeviations("parser:valid/arrays.ipp\treason\tArbeitsplan 2.1, S0\n").formatErrors.size(), 1U);
+  EXPECT_EQ(parseKnownDeviations("parser:valid/arrays.ipp\treason\tArbeitsplan 2.1, S\n").formatErrors.size(), 1U);
+  EXPECT_EQ(parseKnownDeviations("parser:valid/arrays.ipp\treason\tArbeitsplan 2.1, S1x\n").formatErrors.size(), 1U);
 }
 
 TEST(KnownDeviations, otherReferenceIsAFormatError) {

@@ -1,0 +1,8 @@
+// clean-code-sample: expect none as tests/unit/HeadersTest.cpp
+// Checked as a file under tests/, so without rule 7: clang-tidy reports the literal 7 in neither header.
+#include "include/IncludedOnlyFromTests.h"
+#include "include/TestHeader.h"
+
+int callHeaders() {
+  return timesSevenOutsideTests(1) + timesSevenInTests(1);
+}

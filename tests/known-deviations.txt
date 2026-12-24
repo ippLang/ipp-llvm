@@ -1,7 +1,8 @@
 # Known test deviations (docs/entwurf.md, section 7, "Bekannte Test-Abweichungen").
 #
 # One entry per line: <test name> TAB <reason> TAB Arbeitsplan 2.5, Nr. <n>
-# (or Arbeitsplan 2.1, L<n> for a test that depends on an open question). TAB is the character U+0009.
+# (or, for a test that depends on an open question, Arbeitsplan 2.1, L<n> or Arbeitsplan 2.1, S<n>).
+# TAB is the character U+0009.
 # Empty lines and lines that start with '#' are ignored. A phase test or end-to-end test with an entry is
 # skipped with the reason "known deviation: <reason>". The CTest test known-deviations fails for an entry
 # without a matching test and for a line in a wrong format.

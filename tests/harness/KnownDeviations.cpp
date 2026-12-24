@@ -13,7 +13,8 @@ constexpr char FIELD_SEPARATOR = '\t';
 constexpr std::size_t FIELD_COUNT = 3;
 constexpr char COMMENT_START = '#';
 constexpr std::string_view TEST_DEVIATION_REFERENCE = "Arbeitsplan 2.5, Nr. ";
-constexpr std::string_view OPEN_QUESTION_REFERENCE = "Arbeitsplan 2.1, L";
+constexpr std::string_view LLVM_QUESTION_REFERENCE = "Arbeitsplan 2.1, L";
+constexpr std::string_view LANGUAGE_QUESTION_REFERENCE = "Arbeitsplan 2.1, S";
 
 std::vector<std::string> splitFields(std::string_view line) {
   std::vector<std::string> fields;
@@ -38,7 +39,9 @@ bool isReferenceWithNumber(std::string_view text, std::string_view referenceStar
 }
 
 bool isPlanReference(std::string_view text) {
-  return isReferenceWithNumber(text, TEST_DEVIATION_REFERENCE) || isReferenceWithNumber(text, OPEN_QUESTION_REFERENCE);
+  return isReferenceWithNumber(text, TEST_DEVIATION_REFERENCE) ||
+         isReferenceWithNumber(text, LLVM_QUESTION_REFERENCE) ||
+         isReferenceWithNumber(text, LANGUAGE_QUESTION_REFERENCE);
 }
 
 Expected<KnownDeviation> parseEntry(std::string_view line) {
@@ -51,8 +54,8 @@ Expected<KnownDeviation> parseEntry(std::string_view line) {
     return Expected<KnownDeviation>::failure("the test name and the reason must not be empty");
   }
   if(!isPlanReference(fields.back())) {
-    return Expected<KnownDeviation>::failure("the third field must be 'Arbeitsplan 2.5, Nr. <n>' or "
-                                             "'Arbeitsplan 2.1, L<n>'");
+    return Expected<KnownDeviation>::failure("the third field must be 'Arbeitsplan 2.5, Nr. <n>', "
+                                             "'Arbeitsplan 2.1, L<n>' or 'Arbeitsplan 2.1, S<n>'");
   }
   return Expected<KnownDeviation>::success(KnownDeviation{fields[0], fields[1], fields.back()});
 }
