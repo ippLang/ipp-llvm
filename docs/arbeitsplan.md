@@ -20,8 +20,8 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 | Was | Stand |
 |---|---|
-| Aktuelle Etappe | M0, als Nächstes Aufgabe M0.2 |
-| Datei der aktuellen Etappe | `tests/current-stage.txt` (entsteht in Aufgabe M0.2) |
+| Aktuelle Etappe | M0; Aufgabe M0.2 umgesetzt, in Prüfung |
+| Datei der aktuellen Etappe | `tests/current-stage.txt` (Inhalt `M0`) |
 | Fertige Etappen | keine |
 | Submodul | `fe3eea1` (Branch `ipp-reference` der Java-Version, Commit vom 10.12.2026) |
 | Freigabe des Entwurfs | erteilt am 24.12.2026 |
@@ -77,6 +77,7 @@ Wird ab M3 geführt.
 | 1 | Welche Kodierung `print` und `println` unter Linux schreiben, legt die Spec im Stand `fe3eea1` nicht fest (Entwurf 10). Prüfen, ob die Spec es inzwischen regelt; sonst Sprachfrage nach Entwurf 4. | vor M5 |
 | 2 | Die Änderungen nach Runde 3 der Textprüfung (Funde R1 bis R22) hat kein Prüfer mehr gelesen (`AGENTS.md` 2.2, Punkt 3). Dem Besitzer am 24.12.2026 vorgelegt; er hat den Entwurf freigegeben. Die Prüfung am Ende von M0 (M0.3) liest sie mit. | M0.3 |
 | 3 | Was die Regel `DLL_PATH` aus Java-Entwurf 4.1 (Kopie neben das Programm) für eine `.so` unter Linux bedeutet: Sprachfrage nach Entwurf 4. | vor M10 |
+| 4 | Nach der Freigabe vom Bauenden festgelegte Änderungen am Entwurf (Liste im Kopf des Entwurfs) dem Besitzer vorlegen. | M0.3 |
 
 ### 2.9 Abgeschaltete Pässe von LLVM (Entwurf 6.6)
 
@@ -158,3 +159,29 @@ Der Implementer meldet sie dem Controller, der sie nach Entwurf 3.1, Punkt 3 ein
 - [ ] Offene Fragen der Etappe dem Besitzer vorlegen (Entwurf 4).
 - [ ] Etappen-Beschreibung für M1 in Teil 3 schreiben; Teil 1 nachführen.
 - [ ] Pull Request `ipp-m0` → `ipp-reference` nach `AGENTS.md` 2.4.
+
+---
+
+## Pause (24.12.2026, angeordnet vom Besitzer)
+
+**Stand:** Branch `ipp-m0`, Commit dieses Abschnitts. Prüfbefehl vom Controller frisch nachgeprüft:
+143 ausgeführt / 781 übersprungen / 0 fehlgeschlagen, 0 Compiler-Warnungen (`LC_ALL=C`, `grep '\[-W'`).
+
+**Erledigt:**
+- M0.1 vollständig.
+- M0.2 umgesetzt (Commits `2e024dd`, `a395189`, `7a5583d`, `9024aea`) und Korrekturrunde 1 nach der ersten
+  Code-Prüfung (`4480ac2`): Warnungen, Regel 11, deutsche Kommentare, Unterschied 9 (g1 bis g6), `NOLINT` nur in
+  Kommentaren, fehlende Tests, Aufteilung der Testdateien.
+- LLVM neu gebaut mit GoogleTest (ein Versuch, 948 s).
+- Texte nach der Freigabe geändert (Liste im Kopf des Entwurfs); Textprüfung Runde 1 eingearbeitet.
+
+**Offen, in dieser Reihenfolge:**
+1. Textprüfung Runde 2 der geänderten Texte auswerten: Bericht `~/.hermes/cache/scratch/m02-textreview2.md`
+   (falls nicht mehr vorhanden: Runde 2 neu starten), Funde einarbeiten, bei Bedarf Runde 3 (`AGENTS.md` 2.2).
+2. Code-Prüfung Runde 2 durch einen neuen Prüfer über `9024aea..4480ac2`, mit Negativprüfungen in einer Kopie
+   (die Korrekturrunde hat sie nicht wiederholt).
+3. Offene Lesart: Das Testgerüst erfasst `.ipp`-Dateien auch in Unterordnern von `valid/` und `invalid/<Phase>/`;
+   das Java-Testgerüst nicht (`Files.list`). Im Stand `fe3eea1` ist keine Datei betroffen. In Unterschied 9
+   aufnehmen oder dem Besitzer vorlegen.
+4. Aufgabe M0.3 (Prüfung am Ende der Etappe, Vorlage an den Besitzer mit Teil 2.8 Nr. 2 und 4, Etappen-Beschreibung
+   M1, Pull Request).

@@ -20,6 +20,11 @@ Stand: 24.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
 >
 > Nach einer Freigabe steht an der jeweiligen Stelle "erteilt am `<Datum>`" (`<Datum>` ist ein Platzhalter).
 > L1, L2 und L3 sind am 24.12.2026 beantwortet (jeweils Option A).
+>
+> **Nach der Freigabe vom Bauenden festgelegt** (24.12.2026, bei der Prüfung von Aufgabe M0.2; dem Besitzer mit dem
+> Abschluss von M0 vorgelegt, Arbeitsplan Teil 2.8): Abschnitt 7, Unterschied 7 (Prüfung der Markierungen) und
+> Unterschied 9, Grund (b) im Wortlaut der Test-README; Abschnitt 9, Doku-Kommentare unter `tests/` und Absatz
+> *Sprache*; Abschnitt 9.1, Regel 6 (entfernte Zeilen), Regel 8 (Beispiel) und *Prüfung* (`NOLINT`).
 > Solange bei "Entwurf als Ganzes" *ausstehend* steht, führt der Bauende nur Aufgabe M0.1 des Arbeitsplans aus
 > (Texte, README, Submodul). Er beginnt keine andere Aufgabe und schreibt keinen Code.
 >
@@ -118,18 +123,17 @@ Daraus folgt:
     (`LLVM_ENABLE_PROJECTS=lld`, Ziel-Backend `X86`);
   - GoogleTest in der Fassung, die `llvm-project` mitbringt (`third-party/unittest`), installiert mit der LLVM
     (`LLVM_INSTALL_GTEST=ON`);
-  - zum Testen: Wine (Windows-Programme ausführen), `clang-tidy` und `clang-format` aus CLion (Abschnitt 9 und 9.1)
-    und Python 3
-    für Prüfskripte unter `scripts/`;
+  - zum Testen: Wine (Windows-Programme ausführen), `clang-tidy` und `clang-format` aus CLion (Abschnitt 9 und 9.1;
+    Pfade in `AGENTS.md` 2.3) und Python 3 für Prüfskripte unter `scripts/`;
   - unter Linux zur Laufzeit der übersetzten Programme: die libc des Systems (Abschnitt 6.9).
 
   Eine weitere Abhängigkeit braucht vorher die Zustimmung des Besitzers.
 - **Spec-Stand:** Das Submodul ist auf einen Commit des Branches `ipp-reference` der Java-Version festgelegt (B3). Spec,
   Test-README und `.ipp`-Testdateien gelten in diesem Stand. Der Rest dieses Punkts ist eine Festlegung des Bauenden:
   Einen neuen Stand übernimmt nur der Controller, mit einer eigenen Aufgabe im Arbeitsplan:
-  `git -C external/CompilerInfrastructure fetch`, Wechsel auf die Spitze von `origin/ipp-reference` der Java-Version (oder auf
-  den Commit, den der Besitzer nennt), alle Tests, jede neue Spec-Abweichung als Aufgabe eintragen, Zeile in Arbeitsplan
-  Teil 2.4. Im Submodul wird nie eine Datei geändert und nie committet.
+  `git -C external/CompilerInfrastructure fetch`, Wechsel auf die Spitze von `origin/ipp-reference` der Java-Version
+  (oder auf den Commit, den der Besitzer nennt), alle Tests, jede neue Spec-Abweichung als Aufgabe eintragen, Zeile in
+  Arbeitsplan Teil 2.4. Im Submodul wird nie eine Datei geändert und nie committet.
 - **Branches:** Vom Besitzer (B4) stammen nur "PR nach ipp-reference" und "Merge durch dich"; der gemeinsame Branch
   `ipp-reference` folgt (Folgerung des Bauenden) aus seinem Auftrag vom 24.12.2026 ("Mache es für die llvm variante wie
   bei der Java version auf einem Referenz branch", Wortlaut: Fragen-Dokument, Q1). Alles Übrige in diesem Punkt ist eine
@@ -436,7 +440,8 @@ Eine `llvm::TargetMachine` für das Ziel schreibt die Objektdatei: COFF unter Wi
   6. Zu den Gründen für das Überspringen (Test-README, *Reasons for skipping a test*) kommen die Gründe (d) bis (f)
      unten, *Was "grün" heißt*.
   7. **Reihenfolge der Prüfungen** eines Phasen-Tests: zuerst Grund (e), dann der Kopfkommentar (ungültig: Test
-     schlägt fehl), dann (a), dann (b), dann (c). Der erste Grund, der zutrifft, wird gemeldet. Für einen
+     schlägt fehl), dann (a), dann nur unter `invalid/` die Markierungen (keine: Test schlägt fehl, Unterschied 9,
+     (g6)), dann (b), dann (c). Der erste Grund, der zutrifft, wird gemeldet. Für einen
      End-to-End-Test: (e), Kopfkommentar, (a), (c), (d), (f). So lässt sich auch eine Datei mit ungültigem
      Kopfkommentar über einen Eintrag nach Abschnitt 3.1, Punkt 3 überspringen.
   8. Der Abschnitt *Where an error is reported* der Test-README sagt von sich, er stehe noch nicht in der Spec. Im
@@ -451,6 +456,26 @@ Eine `llvm::TargetMachine` für das Ziel schreibt die Objektdatei: COFF unter Wi
      - ein doppelt definiertes Makro.
 
      Für diese Fälle gilt die Test-README nach L2 (Antwort A), bis sie in der Spec stehen.
+  9. **Lesart des Testgerüsts** (Festlegung des Bauenden vom 24.12.2026 nach dem Vorbild des Testgerüsts der
+     Java-Version, `external/CompilerInfrastructure/src/test/java/org/example/compiler/frontend/ipp/IppSourceFileTest.java`
+     und `external/CompilerInfrastructure/src/test/java/org/example/compiler/testing/Stages.java`; Grund: beide
+     Compiler sollen dieselben Testdateien gleich lesen). Genau diese Regeln:
+     - (g1) Eine Zeile im Kopfkommentar, die nur aus Leerraum (Unterschied 2) besteht, gilt als leer und beendet den
+       Kopfkommentar nicht.
+     - (g2) Leerraum hinter der Etappe in der Etappenzeile wird entfernt: `// stage: M1 ` hat die Etappe M1.
+     - (g3) U+FEFF ist kein Leerraum. Beginnt eine Datei mit den Bytes `EF BB BF`, endet der Kopfkommentar vor ihrer
+       ersten Zeile; es gibt also keine Etappenzeile, und der Test schlägt fehl wie bei jedem ungültigen
+       Kopfkommentar.
+     - (g4) Ist eine `.ipp`-Datei kein gültiges UTF-8, schlägt jeder ihrer Tests fehl, an der Stelle der Prüfung des
+       Kopfkommentars (Unterschied 7). Ist `tests/current-stage.txt` kein gültiges UTF-8, enthält sie keine gültige
+       Etappe; jeder Test, der sie braucht, schlägt fehl.
+     - (g5) In einer Datei unter `valid/` werden Warnungen nie verglichen, auch nicht bei einer Markierung
+       `// expect-warning`.
+     - (g6) Eine Datei unter `invalid/` ohne `// expect-error` und ohne `// expect-warning` lässt jeden ihrer
+       Phasen-Tests fehlschlagen (Stelle in der Reihenfolge: Unterschied 7).
+
+     Bewusst anders als in der Java-Version: Für eine Datei unter `invalid/` gibt es vier Phasen-Tests (einen je
+     Phase), Grund (b) gilt nur dort, und kein Test hat ein eigenes Zeitlimit.
 - **Ziel der Phasen-Tests:** wie in der Test-README, `Target` = `win`, `Arch` = `x86_64`, weil die Testdateien dafür
   geschrieben sind.
 - **Jede Prüfung ist ein CTest-Test.**
@@ -500,7 +525,7 @@ Eine `llvm::TargetMachine` für das Ziel schreibt die Objektdatei: COFF unter Wi
   `known-deviations` fehlschlagen.
 - **Was "grün" heißt:** Kein Test schlägt fehl, und kein Test wird übersprungen, außer
   - (a) wegen der Etappe,
-  - (b) weil eine frühere Phase in einer `invalid/`-Datei die erwarteten Fehler meldet,
+  - (b) weil eine frühere Phase in einer `invalid/`-Datei Fehler meldet (Test-README, *Reasons for skipping a test*),
   - (c) weil die Stufe noch nicht gebaut ist, bis zu der Etappe, die sie baut,
   - (d) weil Wine fehlt (nur Tests, die ein Windows-Programm ausführen),
   - (e) wegen eines Eintrags in `tests/known-deviations.txt`,
@@ -558,9 +583,14 @@ Fehler und Warnungen stehen, Ausgabe (außer dem Wortlaut einer Laufzeitmeldung,
   - `[IRGen]`, `[Passes]`, `[Codegen]`, `[Linker]`;
   - `[Driver]` für den Treiber.
 - Jeder neue Typ der obersten Ebene im Hauptcode bekommt einen deutschen Doku-Kommentar (`///`): ein Satz zum Zweck,
-  danach ein Abschnitt **Recherche** mit den Quellen (Spec-Abschnitt, LLVM-Dokumentation, Formatbeschreibung), auf
-  denen er beruht. Verschachtelte Typen und Tests bekommen einen kurzen deutschen Kommentar ohne Recherche.
-- Kommentare in Testdateien und Commit-Nachrichten sind englisch.
+  danach ein Abschnitt **Recherche** mit den Quellen (z.B. Spec-Abschnitt, Test-README, Entwurf,
+  LLVM-Dokumentation, Formatbeschreibung), auf denen er beruht. Das gilt auch für die Typen unter `tests/` (z.B. das Testgerüst). Verschachtelte Typen bekommen
+  einen kurzen deutschen Kommentar ohne Recherche.
+- **Sprache:** Kommentare in `.cpp`- und `.h`-Dateien unter `src/` und `tests/` sind deutsch. Englisch sind:
+  Meldungen, Namen im Code, Kommentare in `.ipp`-Dateien, Kommentare in `.cmake`-Dateien und `CMakeLists.txt` und
+  Commit-Nachrichten. Ein einzelner GoogleTest-Test braucht keinen Kommentar; sein Name sagt, was er prüft (Abschnitt
+  9.1, Regel 10). Beispiel: `/// Liest die aktuelle Etappe aus tests/current-stage.txt.` Gegenbeispiel:
+  `/// Reads the current stage.` in einer `.h`-Datei.
 - Die Regeln dieses Abschnitts prüft `clang-tidy`, soweit Abschnitt 9.1, *Prüfung*, es nennt; jeden anderen Punkt dieses
   Abschnitts prüft der Prüfer jeder Aufgabe.
 
@@ -623,7 +653,8 @@ und 8.
    Gegenbeispiel: "Liest Tokens und prüft die Typen."
 6. **Keine Wiederholungen:** Fünf oder mehr aufeinanderfolgende Zeilen, die an zwei Stellen gleich sind, werden
    zusammengeführt. Gleich heißt: nach dem Entfernen von Leerraum am Anfang und Ende jeder Zeile Zeichen für Zeichen
-   gleich; Zeilen, die nur aus Klammern bestehen, werden beim Zählen übersprungen. Beispiel: Zwei gleiche
+   gleich; leere Zeilen, Zeilen, die nur aus Klammern bestehen, `#include`-Zeilen und Zeilen, die mit `namespace`
+   beginnen, werden vor dem Vergleich entfernt und unterbrechen keine Folge. Beispiel: Zwei gleiche
    Fehlerblöcke werden eine Hilfsfunktion. Gegenbeispiel: dieselben fünf Zeilen in zwei Funktionen.
 7. **Keine magischen Zahlen:** Eine *Konstante* ist eine Variable mit `constexpr` oder `const` und einem Namen in
    `UPPER_CASE` (Abschnitt 9). Zahl-Literale (ganze Zahlen und Gleitkommazahlen) außer `0`, `1`, `-1`, `0.0`, `1.0`
@@ -633,7 +664,7 @@ und 8.
    Beispiel: `constexpr int EXIT_RUNTIME_ERROR = 70;`. Gegenbeispiel: `return 70;`, `const auto bytes = count * 8;`,
    `#define EXIT_RUNTIME_ERROR 70`.
 8. **Kommentare** erklären das Warum, nicht das Was. Kein auskommentierter Code. Ein `TODO` nur mit Verweis auf eine
-   Frage oder Etappe (`L3`, `M4`). Beispiel: `// The spec counts UTF-16 units here (spec 8.5).` Gegenbeispiel:
+   Frage oder Etappe (`L3`, `M4`). Beispiel: `// Die Spec zählt hier UTF-16-Einheiten (Spec 8.5).` Gegenbeispiel:
    `// increment i`.
 9. **Unveränderliche Daten:** Mitglieder und lokale Variablen sind `const`, wo sie nach dem Anlegen nicht mehr
    geändert werden. Beispiel: `const auto tokenCount = tokens.size();`. Gegenbeispiel: `auto tokenCount = …;` ohne
@@ -667,7 +698,9 @@ und 8.
     sieht `#define` nicht; diese Fälle von Regel 7 beurteilt der Prüfer.
   - `readability-braces-around-statements` prüft die Klammerpflicht aus Abschnitt 9.
   - Das Skript prüft Regel 5 (Zeilen je Datei), dass jedes `NOLINTNEXTLINE(readability-function-size)` einen der
-    zwei Texte aus Regel 2 trägt und dass jede Freigabe in Arbeitsplan Teil 2.3 steht.
+    zwei Texte aus Regel 2 trägt, dass jede Freigabe in Arbeitsplan Teil 2.3 steht und dass jedes Vorkommen von
+    `NOLINT` in einem Kommentar eine der zwei Zeilen aus Regel 2 ist (also z.B. kein `// NOLINT`, kein
+    `NOLINTNEXTLINE(*)`). Das Wort `NOLINT` in einer Zeichenkette ist kein Verstoß.
   - Beispiele für Verstöße, an denen sich die Prüfung selbst testet, liegen unter `tests/clean-code/samples/` mit
     der Endung `.cpp.sample` und sind vom Lauf über `src/` und `tests/` ausgenommen. Der Selbsttest prüft sie mit
     `-x c++` und der Konfiguration aus dem Wurzelordner (`--config-file=.clang-tidy`), also mit Regel 7.

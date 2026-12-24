@@ -88,7 +88,9 @@ stehen in Entwurf 1, Tabelle *Dokumente*.
   - lesende `git`-Befehle; `git add` und `git commit` auf dem eigenen Arbeitsbranch;
   - `rm -rf` nur für Build-Ordner (`build/`, `cmake-build-*/` im Worktree) und für `llvm-build/`, wenn die Aufgabe
     es ausdrücklich verlangt;
-  - `clang-tidy` und `clang-format` aus der Sandbox von CLion (`/app/extra/clion/bin/clang/linux/x64/bin/`);
+  - `clang-tidy` und `clang-format` aus der Sandbox von CLion
+    (`/app/extra/clion/bin/clang/linux/x64/bin/clang-tidy`,
+    `/app/extra/clion/plugins/clion-radler/DotFiles/linux-x64/clang-format`);
   - Skripte, die sie selbst geschrieben haben, außerhalb des Repositorys (z.B. im temporären Ordner der Sitzung),
     wenn diese nur Befehle dieser Liste und lesende Befehle aufrufen.
 
@@ -178,14 +180,14 @@ Vorbild der Regeldatei der Java-Version (`external/CompilerInfrastructure/CLAUDE
 
 ## 4. Projektstand (24.12.2026)
 
-- **Aktuelle Etappe:** M0 (Einrichtung). M0.1 ist fertig, als Nächstes kommt M0.2. `tests/current-stage.txt` entsteht in
-  Aufgabe M0.2.
+- **Aktuelle Etappe:** M0 (Einrichtung). M0.1 ist fertig. M0.2 ist auf `ipp-m0` umgesetzt und in Prüfung;
+  `tests/current-stage.txt` enthält `M0`.
 - **Entwurf:** freigegeben am 24.12.2026. L1 bis L3 beantwortet (jeweils A). Offene Fragen: keine.
 - **Java-Version:** Regeln für das Nebeneinander in Entwurf 4.1.
 - **Vorhanden auf `ipp-reference`** (Stand `cae331e`): CMake-Projekt mit Presets, `scripts/build-llvm.sh`, der
   Umgebungs-Test `src/main.cpp` und die CTest-Tests `smoke-linux` und `smoke-windows`.
-- **LLVM:** `llvm-project` Branch `main`, 24.0.0git, gebaut am 12.12.2026 mit lld, Ziel-Backend `X86`, `Release` mit
-  Assertions. Der Neubau mit GoogleTest ist Teil von Aufgabe M0.2.
+- **LLVM:** `llvm-project` Branch `main`, 24.0.0git, mit lld und GoogleTest (`LLVM_INSTALL_GTEST=ON`), Ziel-Backend
+  `X86`, `Release` mit Assertions; neu gebaut am 24.12.2026 in Aufgabe M0.2 (948 s, ein Versuch).
 - **Submodul:** `external/CompilerInfrastructure` auf `fe3eea1` (Branch `ipp-reference` der Java-Version, Commit vom
   10.12.2026).
 

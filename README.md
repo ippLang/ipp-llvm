@@ -70,13 +70,17 @@ The current stage is in `tests/current-stage.txt`. `ctest --preset debug` runs t
   code 77, the reason on standard output).
 - Phase tests `<phase>:<path>`, e.g. `lexer:valid/arrays.ipp`: one per `.ipp` file under `valid/` and `invalid/` of
   the submodule's test folder and per phase (lexer, preprocessor, parser, analyzer), run by `ipp-phase-test`
-  (`tests/harness/`). No stage of the compiler exists yet, and every test file has the stage M1 or later, so every
-  phase test is skipped with the reason `stage M<n> is later than current stage M0`.
-- `known-deviations`: checks the format of `tests/known-deviations.txt` and that every entry names a registered test.
+  (`tests/harness/`). No part of the compiler pipeline exists yet, and every test file belongs to stage M1 or later,
+  so every phase test is skipped with the reason `stage M<n> is later than current stage M0`.
+- `known-deviations`: checks the format of `tests/known-deviations.txt`, that every entry names a registered test
+  and that no test has more than one entry.
 - The unit tests of the harness (`tests/unit/`, GoogleTest from the LLVM installation), one CTest test each.
 - `clean-code`: `scripts/check-clean-code.py` runs CLion's `clang-tidy` with `.clang-tidy` over every `.cpp` file
-  under `src/` and `tests/` and checks the file length and the `NOLINTNEXTLINE` texts; it first tests itself on the
-  samples in `tests/clean-code/samples/`. Outside CLion's sandbox (no `clang-tidy`) it is skipped.
+  under `src/` and `tests/` (and the `.h` files they include from there), and checks every `.cpp` and `.h` file there
+  for the file length, the texts of `NOLINTNEXTLINE(readability-function-size)`,
+  that every approved longer function is listed in the work plan, part 2.3, and that no comment uses another `NOLINT`
+  form. It first tests itself on the samples in `tests/clean-code/samples/`. Outside CLion's sandbox (no
+  `clang-tidy`) it is skipped.
 
 C++ files are formatted with `.clang-format`.
 

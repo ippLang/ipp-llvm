@@ -3,3 +3,4 @@
 /.idea/
 *.o
 *.obj
+__pycache__/
