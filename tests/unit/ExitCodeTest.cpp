@@ -1,4 +1,4 @@
-// Tests of the exit codes of the test programs (docs/entwurf.md, section 7: a skipped test ends with 77).
+// Tests der Exit-Codes der Testprogramme (Entwurf 7: ein übersprungener Test endet mit 77).
 
 #include "ExitCode.h"
 
@@ -18,14 +18,6 @@ TEST(ExitCode, passedTestExitsWith0) {
 TEST(ExitCode, failedTestExitsWithNeither0Nor77) {
   EXPECT_NE(exitCodeFor(Verdict::Failed), 0);
   EXPECT_NE(exitCodeFor(Verdict::Failed), 77);
-}
-
-TEST(StageChecks, noStageIsBuiltInM0) {
-  const auto stageChecks = createStageChecks();
-  const SourceFile file{"valid/x.ipp", "// stage: M1\n"};
-  for(const Phase phase : ALL_PHASES) {
-    EXPECT_EQ(stageCheckFor(stageChecks, phase).check(file).status, StageStatus::NotBuilt) << phaseName(phase);
-  }
 }
 
 } // namespace

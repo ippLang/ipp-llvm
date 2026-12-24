@@ -27,27 +27,26 @@ std::string severityName(Severity severity) {
   return severity == Severity::Error ? "error" : "warning";
 }
 
-std::string mismatch(const std::string& relativePath, Severity severity, const std::set<int>& expectedLines,
-                     const std::vector<Diagnostic>& diagnostics) {
-  return relativePath + ": expected " + severityName(severity) + "s on lines " + describeLines(expectedLines) +
-         ", got " + describeLines(linesWith(diagnostics, severity)) + ": " + describeDiagnostics(diagnostics);
+PhaseTestOutcome mismatch(const std::string& relativePath, Severity severity, const std::set<int>& expectedLines,
+                          const std::vector<Diagnostic>& diagnostics) {
+  return PhaseTestOutcome{Verdict::Failed, relativePath + ": expected " + severityName(severity) + "s on lines " +
+                                               describeLines(expectedLines) + ", got " +
+                                               describeLines(linesWith(diagnostics, severity)) + ": " +
+                                               describeDiagnostics(diagnostics)};
 }
 
 } // namespace
 
 PhaseTestOutcome compareWithMarkers(const MarkerComparisonInput& input, const std::string& relativePath) {
-  const bool isTestOfMarkerPhase = input.testedPhase == markerPhaseOf(input.folder);
-  const std::set<int> expectedErrors =
-      input.folder.invalidPhase == input.testedPhase ? input.markedLines.errorLines : std::set<int>();
+  const bool isTestOfFolderPhase = input.folder.invalidPhase == input.testedPhase;
+  const std::set<int> expectedErrors = isTestOfFolderPhase ? input.markedLines.errorLines : std::set<int>();
   if(linesWith(input.diagnostics, Severity::Error) != expectedErrors) {
-    return PhaseTestOutcome{Verdict::Failed,
-                            mismatch(relativePath, Severity::Error, expectedErrors, input.diagnostics)};
+    return mismatch(relativePath, Severity::Error, expectedErrors, input.diagnostics);
   }
   const std::set<int>& expectedWarnings = input.markedLines.warningLines;
-  const bool comparesWarnings = isTestOfMarkerPhase && !expectedWarnings.empty();
+  const bool comparesWarnings = isTestOfFolderPhase && !expectedWarnings.empty();
   if(comparesWarnings && linesWith(input.diagnostics, Severity::Warning) != expectedWarnings) {
-    return PhaseTestOutcome{Verdict::Failed,
-                            mismatch(relativePath, Severity::Warning, expectedWarnings, input.diagnostics)};
+    return mismatch(relativePath, Severity::Warning, expectedWarnings, input.diagnostics);
   }
   return PhaseTestOutcome{Verdict::Passed, "passed"};
 }

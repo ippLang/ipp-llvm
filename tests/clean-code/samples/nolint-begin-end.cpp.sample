@@ -1,0 +1,7 @@
+// clean-code-sample: expect nolint-text
+// Verstoß: NOLINTBEGIN und NOLINTEND in Block-Kommentaren schalten eine Prüfung ohne Ausnahme aus Regel 2 ab.
+/* NOLINTBEGIN(readability-magic-numbers) */
+int tripled(int value) {
+  return value * 3;
+}
+/* NOLINTEND(readability-magic-numbers) */

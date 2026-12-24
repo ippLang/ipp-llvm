@@ -26,15 +26,15 @@ struct KnownDeviations {
   const std::vector<std::string> formatErrors;
 };
 
-/// Reads the content of tests/known-deviations.txt.
+/// Liest den Inhalt von tests/known-deviations.txt.
 [[nodiscard]] KnownDeviations parseKnownDeviations(std::string_view fileContent);
 
-/// The entry for `testName`, or nullptr. Lines in a wrong format are never entries.
+/// Der Eintrag für `testName` oder nullptr. Zeilen im falschen Format sind nie Einträge.
 [[nodiscard]] const KnownDeviation* findKnownDeviation(const KnownDeviations& knownDeviations,
                                                        std::string_view testName);
 
-/// Every problem of the file for the CTest test known-deviations: the format errors, every entry whose test is not
-/// in `registeredTests`, and every second entry for the same test. Empty if the file is correct.
+/// Jedes Problem der Datei für den CTest-Test known-deviations: die Formatfehler, jeder Eintrag, dessen Test nicht in
+/// `registeredTests` steht, und jeder zweite Eintrag für denselben Test. Leer, wenn die Datei stimmt.
 [[nodiscard]] std::vector<std::string> checkKnownDeviations(const KnownDeviations& knownDeviations,
                                                             const std::set<std::string>& registeredTests);
 

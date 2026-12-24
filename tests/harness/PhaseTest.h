@@ -36,11 +36,12 @@ struct PhaseTestRequest {
   const StageChecks& stageChecks;
 };
 
-/// The CTest name `<phase>:<path relative to ipp/>`, e.g. `lexer:valid/arrays.ipp` (docs/entwurf.md, section 7).
+/// Der CTest-Name `<Phase>:<Pfad relativ zu ipp/>`, z.B. `lexer:valid/arrays.ipp` (Entwurf 7).
 [[nodiscard]] std::string phaseTestName(Phase phase, std::string_view relativePath);
 
-/// Runs one phase test. Order of the checks (docs/entwurf.md, section 7, difference 7): reason (e), the header
-/// comment (invalid: failed), reason (a), reason (b), reason (c); then the markers are compared.
+/// Führt einen Phasen-Test aus. Reihenfolge der Prüfungen (Entwurf 7, Unterschiede 7 und 9): Grund (e), Kopfkommentar
+/// (ungültig: fehlgeschlagen), Grund (a), bei einer Datei unter `invalid/` die Pflicht zu einer Markierung (wie
+/// `IppSourceFileTest.java`), Gründe (b) und (c), zuletzt der Vergleich mit den Markierungen.
 [[nodiscard]] PhaseTestOutcome runPhaseTest(const PhaseTestRequest& request);
 
 } // namespace ipp::test

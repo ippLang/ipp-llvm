@@ -16,7 +16,7 @@ struct CodePointRange {
   const char32_t last;
 };
 
-// The list of docs/entwurf.md, section 7, difference 2; U+00A0, U+2007 and U+202F are deliberately missing.
+// Die Liste aus Entwurf 7, Unterschied 2; U+00A0, U+2007 und U+202F fehlen absichtlich.
 constexpr std::array<CodePointRange, 9> WHITESPACE_RANGES = {{
     {0x0009, 0x000D},
     {0x001C, 0x001F},

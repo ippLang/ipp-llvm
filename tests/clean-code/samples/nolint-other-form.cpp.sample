@@ -1,5 +1,5 @@
 // clean-code-sample: expect nolint-text
-// Violation: a NOLINT in another form switches off a check without one of the exceptions of rule 2.
+// Verstoß: ein NOLINT in anderer Form schaltet eine Prüfung ohne eine der Ausnahmen aus Regel 2 ab.
 int doubled(int value) {
   return value * 2; // NOLINT
 }

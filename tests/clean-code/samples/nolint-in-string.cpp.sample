@@ -1,0 +1,6 @@
+// clean-code-sample: expect none
+// Erlaubt: das Unterdrückungswort von clang-tidy in einer Zeichenkette und einem Raw-String ist kein Kommentar.
+const char* const PLAIN_TEXT = "the word NOLINT in a string // NOLINT";
+const char* const RAW_TEXT = R"text(NOLINTBEGIN // NOLINTEND)text";
+const char QUOTE = '"';
+const int THOUSAND = 1'000;

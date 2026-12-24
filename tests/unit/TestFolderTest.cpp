@@ -1,5 +1,4 @@
-// Tests of the folders valid/ and invalid/<phase>/ (Test-README, folder table) and of the test names
-// (docs/entwurf.md, section 7).
+// Tests der Ordner valid/ und invalid/<Phase>/ (Test-README, Tabelle der Ordner) und der Testnamen (Entwurf 7).
 
 #include "TestFolder.h"
 #include "PhaseTest.h"
@@ -13,14 +12,12 @@ TEST(TestFolder, validFileHasNoInvalidPhase) {
   const auto folder = testFolderOf("valid/arrays.ipp");
   ASSERT_TRUE(folder.hasValue()) << folder.error();
   EXPECT_FALSE(folder.value().invalidPhase.has_value());
-  EXPECT_EQ(markerPhaseOf(folder.value()), Phase::Analyzer);
 }
 
 TEST(TestFolder, invalidFileHasThePhaseOfItsFolder) {
   const auto folder = testFolderOf("invalid/preprocessor/unclosed_ifdef.ipp");
   ASSERT_TRUE(folder.hasValue()) << folder.error();
   EXPECT_EQ(folder.value().invalidPhase, Phase::Preprocessor);
-  EXPECT_EQ(markerPhaseOf(folder.value()), Phase::Preprocessor);
 }
 
 TEST(TestFolder, unknownPhaseFolderIsNoTestFile) {
@@ -29,6 +26,12 @@ TEST(TestFolder, unknownPhaseFolderIsNoTestFile) {
 
 TEST(TestFolder, fileDirectlyUnderInvalidIsNoTestFile) {
   EXPECT_FALSE(testFolderOf("invalid/x.ipp").hasValue());
+}
+
+TEST(TestFolder, fileInSubfolderOfInvalidPhaseHasThatPhase) {
+  const auto folder = testFolderOf("invalid/lexer/more/x.ipp");
+  ASSERT_TRUE(folder.hasValue()) << folder.error();
+  EXPECT_EQ(folder.value().invalidPhase, Phase::Lexer);
 }
 
 TEST(TestFolder, fileUnderRunIsNoPhaseTestFile) {

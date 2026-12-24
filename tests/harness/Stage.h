@@ -19,13 +19,13 @@ struct Stage {
 
 constexpr int LAST_STAGE_NUMBER = 12;
 
-/// Reads exactly `M0` to `M12` (no leading zeros, no whitespace); empty for every other text.
+/// Liest genau `M0` bis `M12` (ohne führende Nullen, ohne Leerraum); leer für jeden anderen Text.
 [[nodiscard]] std::optional<Stage> parseStage(std::string_view text);
 
-/// Writes a stage as `M<n>`.
+/// Schreibt eine Etappe als `M<n>`.
 [[nodiscard]] std::string stageName(Stage stage);
 
-/// The reason text `stage M<d> is later than current stage M<c>` (Test-README, *Which phase tests run*).
+/// Der Grund `stage M<d> is later than current stage M<c>` (Test-README, *Which phase tests run*).
 [[nodiscard]] std::string laterStageReason(Stage laterStage, Stage currentStage);
 
 } // namespace ipp::test

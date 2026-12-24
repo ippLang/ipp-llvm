@@ -9,7 +9,7 @@ namespace {
 
 constexpr std::string_view EXPECT_ERROR = "// expect-error";
 constexpr std::string_view EXPECT_WARNING = "// expect-warning";
-// A marker on the line with index i (0-based) marks the line with number i + 2 (1-based).
+// Eine Markierung in der Zeile mit dem Index i (ab 0) markiert die Zeile mit der Nummer i + 2 (ab 1).
 constexpr int MARKED_LINE_OFFSET = 2;
 
 std::set<int> linesMarkedBy(const std::vector<std::string>& lines, std::string_view marker) {
@@ -26,6 +26,10 @@ std::set<int> linesMarkedBy(const std::vector<std::string>& lines, std::string_v
 
 MarkedLines findMarkedLines(const std::vector<std::string>& lines) {
   return MarkedLines{linesMarkedBy(lines, EXPECT_ERROR), linesMarkedBy(lines, EXPECT_WARNING)};
+}
+
+bool hasAnyMarker(const MarkedLines& markedLines) {
+  return !markedLines.errorLines.empty() || !markedLines.warningLines.empty();
 }
 
 } // namespace ipp::test

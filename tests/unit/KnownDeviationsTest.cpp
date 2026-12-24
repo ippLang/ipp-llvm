@@ -1,4 +1,4 @@
-// Tests of the format of tests/known-deviations.txt (docs/entwurf.md, section 7, "Bekannte Test-Abweichungen").
+// Tests des Formats von tests/known-deviations.txt (Entwurf 7, "Bekannte Test-Abweichungen").
 
 #include "KnownDeviations.h"
 
@@ -9,7 +9,7 @@ namespace {
 
 const std::set<std::string> REGISTERED_TESTS = {"lexer:invalid/lexer/foo.ipp", "parser:valid/arrays.ipp"};
 
-// The example of docs/entwurf.md, section 7.
+// Das Beispiel aus Entwurf 7.
 TEST(KnownDeviations, entwurfExampleIsAnEntry) {
   const auto knownDeviations =
       parseKnownDeviations("lexer:invalid/lexer/foo.ipp\tstage line missing\tArbeitsplan 2.5, Nr. 1\n");
@@ -20,7 +20,7 @@ TEST(KnownDeviations, entwurfExampleIsAnEntry) {
   EXPECT_TRUE(checkKnownDeviations(knownDeviations, REGISTERED_TESTS).empty());
 }
 
-// The counterexample of docs/entwurf.md, section 7: spaces instead of TAB, no reference.
+// Das Gegenbeispiel aus Entwurf 7: Leerzeichen statt TAB, kein Verweis.
 TEST(KnownDeviations, entwurfCounterexampleIsAFormatError) {
   const auto knownDeviations = parseKnownDeviations("lexer:invalid/lexer/foo.ipp stage line missing\n");
   EXPECT_TRUE(knownDeviations.entries.empty());

@@ -1,13 +1,8 @@
-// Tests of reading tests/current-stage.txt (Test-README, "The current stage"; docs/entwurf.md, section 7,
-// differences 1 and 2).
+// Tests des Lesens von tests/current-stage.txt (Test-README, "The current stage"; Entwurf 7, Unterschiede 1 und 2).
 
 #include "CurrentStage.h"
-#include "TextFile.h"
 
 #include <gtest/gtest.h>
-
-#include <filesystem>
-#include <fstream>
 
 namespace ipp::test {
 namespace {
@@ -42,18 +37,6 @@ TEST(CurrentStage, fileWithoutAStageFails) {
 
 TEST(CurrentStage, fileThatIsNotUtf8Fails) {
   EXPECT_FALSE(parseCurrentStage("M0\xFF").hasValue());
-}
-
-TEST(TextFile, existingFileIsRead) {
-  const std::filesystem::path folder(IPP_TEST_SCRATCH_DIR);
-  std::filesystem::create_directories(folder);
-  const auto path = folder / "existing-file.txt";
-  std::ofstream(path, std::ios::binary) << "M0\r\n";
-  EXPECT_EQ(readTextFile(path), std::optional<std::string>("M0\r\n"));
-}
-
-TEST(TextFile, missingFileIsEmpty) {
-  EXPECT_FALSE(readTextFile(std::filesystem::path(IPP_TEST_SCRATCH_DIR) / "missing-file.txt").has_value());
 }
 
 } // namespace

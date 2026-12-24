@@ -1,5 +1,5 @@
 // clean-code-sample: expect none
-// Rule 7, allowed: 0, 1, -1, 0.0, 1.0, -1.0 and a number as the start value of a constant.
+// Regel 7, erlaubt: 0, 1, -1, 0.0, 1.0, -1.0 und eine Zahl als Startwert einer Konstante.
 constexpr int EXIT_RUNTIME_ERROR = 70;
 
 int nextIndex(int index) {

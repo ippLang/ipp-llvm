@@ -1,0 +1,5 @@
+// clean-code-sample: expect none as tests/unit/MagicNumberTest.cpp
+// Regel 7 gilt nicht für Testcode: dasselbe Literal 2 wie in magic-number-2.cpp.sample, geprüft als Datei unter tests/.
+int doubled(int value) {
+  return value * 2;
+}

@@ -15,8 +15,12 @@ struct MarkedLines {
   const std::set<int> warningLines;
 };
 
-/// Finds the marked lines (1-based numbers). A line is a marker when, after stripping whitespace, it starts with
-/// `// expect-error` or `// expect-warning`; it marks the line after it.
+/// Findet die markierten Zeilen (Nummern ab 1). Eine Zeile ist eine Markierung, wenn sie nach dem Entfernen des
+/// Leerraums an Anfang und Ende mit `// expect-error` oder `// expect-warning` beginnt; sie markiert die Zeile danach.
 [[nodiscard]] MarkedLines findMarkedLines(const std::vector<std::string>& lines);
+
+/// Sagt, ob eine Datei mindestens eine Markierung hat. Eine Datei unter `invalid/` ohne Markierung lässt jeden ihrer
+/// Phasen-Tests fehlschlagen wie in `IppSourceFileTest.java` (`assertInvalid`, Entwurf 7, Unterschied 9 (f)).
+[[nodiscard]] bool hasAnyMarker(const MarkedLines& markedLines);
 
 } // namespace ipp::test

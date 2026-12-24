@@ -1,5 +1,5 @@
-// Tests of the order of the checks of a phase test (docs/entwurf.md, section 7, difference 7): reason (e), header
-// comment, reason (a), reason (b), reason (c).
+// Tests der Reihenfolge der Prüfungen eines Phasen-Tests (Entwurf 7, Unterschiede 7 und 9): Grund (e), Kopfkommentar,
+// Grund (a), Pflicht zu einer Markierung, Grund (b), Grund (c).
 
 #include "PhaseTestCase.h"
 
@@ -9,15 +9,16 @@ namespace ipp::test {
 namespace {
 
 constexpr std::string_view INVALID_HEADER = "fn f() { }\n";
-constexpr std::string_view STAGE_M5_FILE = "// stage: M5\nfn f() { }\n";
+constexpr std::string_view STAGE_M5_FILE = "// stage: M5\n// expect-error\nfn f() { }\n";
 constexpr std::string_view STAGE_M1_FILE = "// stage: M1\nfn f() { }\n";
+constexpr std::string_view MARKED_M1_FILE = "// stage: M1\n// expect-error\nfn f() { }\n";
 
 StageChecks noStageBuilt() {
   return fixedStageChecks(notBuiltStage(), notBuiltStage(), notBuiltStage(), notBuiltStage());
 }
 
 StageChecks lexerWithError() {
-  const Diagnostic error{2, Severity::Error, "unknown character"};
+  const Diagnostic error{3, Severity::Error, "unknown character"};
   return fixedStageChecks(builtStage({error}), notBuiltStage(), notBuiltStage(), notBuiltStage());
 }
 
@@ -48,9 +49,23 @@ TEST(PhaseTestOrder, invalidHeaderFailsAlthoughStageWouldSkip) {
   EXPECT_EQ(outcome.message, "valid/x.ipp: no '// stage: M<n>' line in the header comment");
 }
 
-TEST(PhaseTestOrder, fileThatIsNotUtf8Fails) {
-  const PhaseTestCase testCase{Phase::Lexer, "valid/x.ipp", "// stage: M1\n\xFF\n"};
-  EXPECT_EQ(runPhaseTestCase(testCase, noStageBuilt()).verdict, Verdict::Failed);
+// Entwurf 7, Unterschied 9 (d), wie Java: `Files.readAllLines` wirft bei ungültigem UTF-8 eine
+// `MalformedInputException`; der Test schlägt an der Stelle des Kopfkommentars fehl, auch in einer Phase, die wegen der
+// Etappe übersprungen würde.
+TEST(PhaseTestOrder, javaFileThatIsNotUtf8Fails) {
+  const PhaseTestCase testCase{Phase::Analyzer, "valid/x.ipp", "// stage: M5\n\xFF\n"};
+  const auto outcome = runPhaseTestCase(testCase, noStageBuilt());
+  EXPECT_EQ(outcome.verdict, Verdict::Failed);
+  EXPECT_EQ(outcome.message, "valid/x.ipp: the file is not valid UTF-8");
+}
+
+// Entwurf 7, Unterschied 9 (c), wie Java: Mit BOM findet `Stages.ofFile` die Etappenzeile nicht, der Test schlägt
+// fehl wie bei jedem ungültigen Kopfkommentar.
+TEST(PhaseTestOrder, javaFileWithByteOrderMarkFails) {
+  const PhaseTestCase testCase{Phase::Lexer, "valid/x.ipp", "\xEF\xBB\xBF// stage: M1\nfn f() { }\n"};
+  const auto outcome = runPhaseTestCase(testCase, noStageBuilt());
+  EXPECT_EQ(outcome.verdict, Verdict::Failed);
+  EXPECT_EQ(outcome.message, "valid/x.ipp: no '// stage: M<n>' line in the header comment");
 }
 
 TEST(PhaseTestOrder, laterStageSkipsBeforeEarlierPhaseErrors) {
@@ -67,8 +82,38 @@ TEST(PhaseTestOrder, missingCurrentStageFailsWhenItIsNeeded) {
   EXPECT_EQ(outcome.message, "tests/current-stage.txt is missing");
 }
 
+// Entwurf 7, Unterschied 7, wie Java: `assertInvalid` prüft die Markierungen nach der Etappe (Grund (a)).
+TEST(PhaseTestOrder, javaLaterStageSkipsBeforeMissingMarker) {
+  const PhaseTestCase testCase{Phase::Lexer, "invalid/lexer/x.ipp", "// stage: M5\nfn f() { }\n", "M0\n"};
+  EXPECT_EQ(runPhaseTestCase(testCase, noStageBuilt()).verdict, Verdict::Skipped);
+}
+
+// Entwurf 7, Unterschied 9 (f), wie Java: `assertInvalid` lässt eine Datei unter invalid/ ohne Markierung fehlschlagen,
+// bevor eine Phase läuft (vor den Gründen (b) und (c)).
+TEST(PhaseTestOrder, javaMissingMarkerFailsBeforeNotBuiltPhase) {
+  const PhaseTestCase testCase{Phase::Lexer, "invalid/lexer/x.ipp", std::string(STAGE_M1_FILE), "M1\n"};
+  const auto outcome = runPhaseTestCase(testCase, noStageBuilt());
+  EXPECT_EQ(outcome.verdict, Verdict::Failed);
+  EXPECT_EQ(outcome.message, "invalid/lexer/x.ipp: the file has no // expect-error or // expect-warning marker");
+}
+
+// Entwurf 7, Unterschied 9 (f): Anders als Java gibt es vier Tests je Datei unter invalid/; jeder schlägt ohne
+// Markierung fehl, auch der einer anderen Phase als der des Ordners.
+TEST(PhaseTestOrder, javaMissingMarkerFailsEveryPhaseTest) {
+  for(const Phase phase : ALL_PHASES) {
+    const PhaseTestCase testCase{phase, "invalid/parser/x.ipp", std::string(STAGE_M1_FILE), "M1\n"};
+    const auto outcome = runPhaseTestCase(testCase, lexerWithError());
+    EXPECT_EQ(outcome.verdict, Verdict::Failed) << phaseName(phase);
+  }
+}
+
+TEST(PhaseTestOrder, validFileWithoutMarkerIsNotFailedForIt) {
+  const PhaseTestCase testCase{Phase::Lexer, "valid/x.ipp", std::string(STAGE_M1_FILE), "M1\n"};
+  EXPECT_EQ(runPhaseTestCase(testCase, noStageBuilt()).verdict, Verdict::Skipped);
+}
+
 TEST(PhaseTestOrder, earlierPhaseErrorsSkipBeforeNotBuiltPhase) {
-  const PhaseTestCase testCase{Phase::Parser, "invalid/parser/x.ipp", std::string(STAGE_M1_FILE), "M1\n"};
+  const PhaseTestCase testCase{Phase::Parser, "invalid/parser/x.ipp", std::string(MARKED_M1_FILE), "M1\n"};
   const auto outcome = runPhaseTestCase(testCase, lexerWithError());
   EXPECT_EQ(outcome.verdict, Verdict::Skipped);
   EXPECT_EQ(outcome.message, "phase lexer reports errors, see test lexer:invalid/parser/x.ipp");

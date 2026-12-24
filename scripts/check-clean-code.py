@@ -2,17 +2,20 @@
 """Clean-code check of this repository (docs/entwurf.md, section 9.1, "Prüfung"); the CTest test clean-code.
 
 1. Self-test: every sample tests/clean-code/samples/*.cpp.sample names the one finding it must produce (or "none")
-   in its first line, "// clean-code-sample: expect <finding>". The samples are checked with clang-tidy
-   (-x c++, --config-file=.clang-tidy, so with rule 7) and with the checks of this script, against the sample work
-   plan tests/clean-code/samples/arbeitsplan.md.sample.
+   in its first line, "// clean-code-sample: expect <finding>" or "// clean-code-sample: expect <finding> as <path>".
+   The samples are checked with clang-tidy (-x c++, --config-file=.clang-tidy, so with rule 7) and with the checks
+   of this script, against the sample work plan tests/clean-code/samples/arbeitsplan.md.sample. "as <path>" checks
+   the sample with the clang-tidy arguments of a file at <path> (e.g. under tests/, without magic numbers); without
+   it the arguments of a file under src/ are used.
 2. clang-tidy with .clang-tidy on every .cpp file under src/ and tests/ (except the samples), with the compiler flags
    of compile_commands.json in the build folder; for files under tests/ without readability-magic-numbers
    (rule 7 does not apply there). CLion's clang-tidy comes without clang's own headers (stddef.h …), so the folder
    of these headers of the build's compiler is added with --compiler-headers.
 3. The checks of this script on every .cpp and .h file under src/ and tests/ (except the samples):
    rule 5 (at most 500 lines per file), the two texts of rule 2 after NOLINTNEXTLINE(readability-function-size),
-   and every approval of a longer function in docs/arbeitsplan.md, part 2.3. Any other NOLINT form is a finding,
-   because it would switch off a check without one of the two exceptions of rule 2.
+   every approval of a longer function in docs/arbeitsplan.md, part 2.3, and that no comment holds another NOLINT
+   form (NOLINT, NOLINTBEGIN, NOLINTEND, NOLINTNEXTLINE for another check). The word NOLINT in a string or character
+   literal is not a finding (docs/entwurf.md, section 9.1, "Prüfung").
 
 Exit code: 0 without findings, 1 with findings, 77 (skipped) if clang-tidy does not exist, e.g. when ctest runs
 outside CLion's Flatpak sandbox.
@@ -39,13 +42,15 @@ WORK_PLAN = Path("docs/arbeitsplan.md")
 CHECKED_FOLDERS = (Path("src"), Path("tests"))
 FOLDERS_WITHOUT_MAGIC_NUMBERS = (Path("tests"),)
 
-SAMPLE_EXPECTATION = re.compile(r"^// clean-code-sample: expect (\S+)$")
+SAMPLE_EXPECTATION = re.compile(r"^// clean-code-sample: expect (\S+)(?: as (\S+))?$")
+SAMPLE_DEFAULT_LOCATION = Path("src/sample.cpp")
 NO_FINDING = "none"
 # Every automatic rule has a sample that violates it and one at the allowed boundary (task M0.2, item 5).
 REQUIRED_SAMPLE_EXPECTATIONS = {
     NO_FINDING, "function-size-lines", "function-size-nesting", "function-size-parameters", "magic-number",
     "braces", "file-length", "nolint-text", "nolint-approval",
 }
+NOLINT_WORD = re.compile(r"\bNOLINT")
 
 DISPATCHER_SUPPRESSION = "// NOLINTNEXTLINE(readability-function-size): Verteiler"
 APPROVAL_SUPPRESSION = re.compile(
@@ -140,11 +145,21 @@ def run_clang_tidy(command, checked_file, source_dir):
 
 
 def run_in_parallel(jobs, source_dir):
-    """Runs (command, relative path) jobs of clang-tidy in parallel and collects all findings in job order. A
-    diagnostic in a header included by several files is reported once."""
+    """Runs (command, relative path) jobs of clang-tidy in parallel; returns the findings of each job, in job order."""
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as executor:
-        results = executor.map(lambda job: run_clang_tidy(job[0], job[1], source_dir), jobs)
-        return list(dict.fromkeys(finding for findings in results for finding in findings))
+        return list(executor.map(lambda job: run_clang_tidy(job[0], job[1], source_dir), jobs))
+
+
+def tidy_arguments(arguments, location):
+    """The clang-tidy arguments for a file at `location` (relative to the repository): the compiler headers and, under
+    tests/, no readability-magic-numbers (rule 7 does not apply to test code)."""
+    extra = []
+    if arguments.compiler_headers:
+        # After every other include folder, like clang's own headers, which CLion's clang-tidy does not bring.
+        extra.append(f"--extra-arg=-idirafter{arguments.compiler_headers}")
+    if any(folder in location.parents for folder in FOLDERS_WITHOUT_MAGIC_NUMBERS):
+        extra.append("--checks=-readability-magic-numbers")
+    return extra
 
 
 # ---- Checks of this script -----------------------------------------------------------------------------------------
@@ -193,23 +208,57 @@ def is_listed_approval(relative_path, match, next_line, approvals):
     return False
 
 
+def end_of_literal(text, start):
+    """Index after the string or character literal that starts at `start` (a quote). A raw string R"d(...)d" ends at
+    its delimiter; any other literal ends at the next unescaped quote of the same kind or at the end of the line."""
+    quote = text[start]
+    if quote == '"' and start > 0 and text[start - 1] == "R":
+        opening = text.find("(", start)
+        closing = text.find(")" + text[start + 1:opening] + '"', opening) if opening != -1 else -1
+        return len(text) if closing == -1 else closing + opening - start + 1
+    index = start + 1
+    while index < len(text) and text[index] not in (quote, "\n"):
+        index += 2 if text[index] == "\\" else 1
+    return min(index + 1, len(text))
+
+
+def comments_of(text):
+    """(line number, comment text) for every line part that is inside a // or /* */ comment."""
+    comments = []
+    index = 0
+    while index < len(text):
+        is_digit_separator = text[index] == "'" and index > 0 and text[index - 1].isalnum()
+        if text.startswith("//", index) or text.startswith("/*", index):
+            closing = text.find("\n", index) if text[index + 1] == "/" else text.find("*/", index + 2)
+            end = len(text) if closing == -1 else closing + (0 if text[index + 1] == "/" else 2)
+            first_line = text.count("\n", 0, index) + 1
+            comments += [(first_line + offset, part) for offset, part in enumerate(text[index:end].split("\n"))]
+            index = end
+        elif text[index] in "\"'" and not is_digit_separator:
+            index = end_of_literal(text, index)
+        else:
+            index += 1
+    return comments
+
+
 def check_suppressions(relative_path, text, approvals):
-    """Every NOLINT carries one of the two texts of rule 2; every approval is listed in part 2.3."""
+    """Every NOLINT in a comment is a whole-line comment with one of the two texts of rule 2; every approval is listed
+    in part 2.3. NOLINT in a string or character literal is not a comment and not checked."""
     findings = []
-    lines = text.splitlines()
-    for index, line in enumerate(lines):
-        if "NOLINT" not in line:
+    lines = text.split("\n")
+    for line_number, comment in comments_of(text):
+        line = lines[line_number - 1].strip()
+        if not NOLINT_WORD.search(comment):
             continue
-        stripped = line.strip()
-        match = APPROVAL_SUPPRESSION.match(stripped)
-        next_line = lines[index + 1] if index + 1 < len(lines) else ""
-        if stripped == DISPATCHER_SUPPRESSION:
+        match = APPROVAL_SUPPRESSION.match(line) if line == comment.strip() else None
+        if line == DISPATCHER_SUPPRESSION:
             continue
         if not match:
-            findings.append(Finding(relative_path, index + 1, "nolint-text",
-                                    f"'{stripped}' is not one of the two texts of rule 2"))
-        elif not is_listed_approval(relative_path, match, next_line, approvals):
-            findings.append(Finding(relative_path, index + 1, "nolint-approval",
+            findings.append(Finding(relative_path, line_number, "nolint-text",
+                                    f"'{line}' is not one of the two texts of rule 2"))
+        elif not is_listed_approval(relative_path, match, lines[line_number] if line_number < len(lines) else "",
+                                    approvals):
+            findings.append(Finding(relative_path, line_number, "nolint-approval",
                                     "the approval is missing in docs/arbeitsplan.md, part 2.3 (rule 2)"))
     return findings
 
@@ -223,27 +272,34 @@ def check_with_script(source_dir, path, approvals):
 # ---- Self-test with the samples ------------------------------------------------------------------------------------
 
 def sample_expectation(path):
+    """The expected finding of a sample and the location it is checked as; (None, default) without a first line."""
     first_line = path.read_text(encoding="utf-8").split("\n", 1)[0]
     match = SAMPLE_EXPECTATION.match(first_line)
-    return match.group(1) if match else None
+    if not match:
+        return None, SAMPLE_DEFAULT_LOCATION
+    return match.group(1), Path(match.group(2)) if match.group(2) else SAMPLE_DEFAULT_LOCATION
 
 
-def self_test(source_dir, clang_tidy):
-    """Checks every sample and returns the problems of the check itself (empty if it works)."""
+def sample_job(source_dir, arguments, sample):
+    _, location = sample_expectation(sample)
+    command = [arguments.clang_tidy, "--quiet", f"--config-file={source_dir / '.clang-tidy'}"]
+    command += tidy_arguments(arguments, location)
+    return command + [str(sample), "--", "-x", "c++", "-std=c++20"], sample.relative_to(source_dir).as_posix()
+
+
+def self_test(source_dir, arguments):
+    """Checks every sample and returns the problems of the check itself (empty if it works). A finding in a header
+    that a sample includes belongs to that sample."""
     samples = sorted((source_dir / SAMPLES_FOLDER).glob("*.cpp.sample"))
     approvals = read_approvals(source_dir / SAMPLE_PLAN)
-    config = f"--config-file={source_dir / '.clang-tidy'}"
-    jobs = [([clang_tidy, "--quiet", config, str(sample), "--", "-x", "c++", "-std=c++20"],
-             sample.relative_to(source_dir).as_posix()) for sample in samples]
-    tidy_findings = run_in_parallel(jobs, source_dir)
+    tidy_findings = run_in_parallel([sample_job(source_dir, arguments, sample) for sample in samples], source_dir)
     problems = []
     expectations = set()
-    for sample in samples:
+    for sample, sample_findings in zip(samples, tidy_findings):
         relative_path = sample.relative_to(source_dir).as_posix()
-        expected = sample_expectation(sample)
+        expected, _ = sample_expectation(sample)
         expectations.add(expected)
-        found = [finding for finding in tidy_findings if finding.path == relative_path]
-        found += check_with_script(source_dir, sample, approvals)
+        found = sample_findings + check_with_script(source_dir, sample, approvals)
         expected_kinds = set() if expected == NO_FINDING else {expected}
         if expected is None or {finding.kind for finding in found} != expected_kinds:
             details = "".join(f"\n    {finding}" for finding in found) or " no finding"
@@ -275,12 +331,7 @@ def clang_tidy_job(source_dir, arguments, path):
     relative = path.relative_to(source_dir)
     command = [arguments.clang_tidy, "--quiet", f"--config-file={source_dir / '.clang-tidy'}",
                "-p", str(arguments.build_dir.resolve())]
-    if arguments.compiler_headers:
-        # After every other include folder, like clang's own headers, which CLion's clang-tidy does not bring.
-        command.append(f"--extra-arg=-idirafter{arguments.compiler_headers}")
-    if any(folder in relative.parents for folder in FOLDERS_WITHOUT_MAGIC_NUMBERS):
-        command.append("--checks=-readability-magic-numbers")
-    return command + [str(path)], relative.as_posix()
+    return command + tidy_arguments(arguments, relative) + [str(path)], relative.as_posix()
 
 
 def check_repository(source_dir, arguments):
@@ -290,7 +341,8 @@ def check_repository(source_dir, arguments):
                         "not in compile_commands.json, so clang-tidy cannot check it")
                 for path in sources if path.resolve() not in compiled]
     jobs = [clang_tidy_job(source_dir, arguments, path) for path in sources if path.resolve() in compiled]
-    findings += run_in_parallel(jobs, source_dir)
+    # A diagnostic in a header included by several files is reported once.
+    findings += dict.fromkeys(finding for job_findings in run_in_parallel(jobs, source_dir) for finding in job_findings)
     approvals = read_approvals(source_dir / WORK_PLAN)
     all_files = checked_files(source_dir, {".cpp", ".h"})
     for path in all_files:
@@ -310,7 +362,7 @@ def main():
         print(f"clang-tidy not found at {arguments.clang_tidy} (run ctest inside CLion's Flatpak sandbox)")
         return EXIT_SKIPPED
 
-    problems, sample_count = self_test(source_dir, arguments.clang_tidy)
+    problems, sample_count = self_test(source_dir, arguments)
     for problem in problems:
         print(f"self-test: {problem}")
     findings, cpp_count, file_count = check_repository(source_dir, arguments)

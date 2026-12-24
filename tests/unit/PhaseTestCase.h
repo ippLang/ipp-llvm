@@ -17,20 +17,20 @@ struct PhaseTestCase {
   const std::string relativePath;
   const std::string text;
   const std::optional<std::string> currentStageFileContent = "M0\n";
-  const std::string knownDeviationsContent;
+  const std::string knownDeviationsContent{};
 };
 
-/// A report of a built stage with these diagnostics.
+/// Die Antwort einer gebauten Stufe mit diesen Meldungen.
 [[nodiscard]] StageReport builtStage(const std::vector<Diagnostic>& diagnostics = {});
 
-/// The report of a stage that is not built.
+/// Die Antwort einer Stufe, die noch nicht gebaut ist.
 [[nodiscard]] StageReport notBuiltStage();
 
-/// Stage checks that answer with fixed reports, one per phase.
+/// Prüf-Schnittstellen, die mit festen Antworten antworten, eine je Phase.
 [[nodiscard]] StageChecks fixedStageChecks(const StageReport& lexer, const StageReport& preprocessor,
                                            const StageReport& parser, const StageReport& analyzer);
 
-/// Runs the phase test of `testCase` against `stageChecks`.
+/// Führt den Phasen-Test `testCase` mit den Prüf-Schnittstellen `stageChecks` aus.
 [[nodiscard]] PhaseTestOutcome runPhaseTestCase(const PhaseTestCase& testCase, const StageChecks& stageChecks);
 
 } // namespace ipp::test

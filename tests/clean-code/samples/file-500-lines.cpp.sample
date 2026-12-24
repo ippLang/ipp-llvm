@@ -1,500 +1,500 @@
 // clean-code-sample: expect none
-// Rule 5, allowed boundary: exactly 500 lines.
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
-// filler line
+// Regel 5, erlaubte Grenze: genau 500 Zeilen.
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile
+// Füllzeile

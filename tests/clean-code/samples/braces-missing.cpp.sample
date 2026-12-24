@@ -1,5 +1,5 @@
 // clean-code-sample: expect braces
-// Section 9, violation: an if body without braces (the counterexample of section 9).
+// Abschnitt 9, Verstoß: ein if-Rumpf ohne Klammern (das Gegenbeispiel aus Abschnitt 9).
 void stopAtZero(int count) {
   if(count == 0) return;
   --count;

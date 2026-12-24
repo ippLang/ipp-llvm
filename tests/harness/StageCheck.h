@@ -34,7 +34,7 @@ public:
   StageCheck& operator=(StageCheck&&) = delete;
   virtual ~StageCheck() = default;
 
-  /// Runs the stage on `file` for the target `Target` = `win`, `Arch` = `x86_64` (docs/entwurf.md, section 7).
+  /// Lässt die Stufe `file` für das Ziel `Target` = `win`, `Arch` = `x86_64` prüfen (Entwurf 7).
   [[nodiscard]] virtual StageReport check(const SourceFile& file) const = 0;
 };
 

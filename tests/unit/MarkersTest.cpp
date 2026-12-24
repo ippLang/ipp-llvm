@@ -1,4 +1,4 @@
-// Tests of finding the marked lines (Test-README, "Markers").
+// Tests des Findens der markierten Zeilen (Test-README, "Markers"; Entwurf 7, Unterschied 2).
 
 #include "Markers.h"
 #include "TextLines.h"
@@ -20,6 +20,14 @@ TEST(Markers, indentedMarkerCounts) {
   EXPECT_EQ(markedLinesOf("fn f() {\n  \t// expect-warning\n  i32 x;\n}\n").warningLines, (std::set<int>{3}));
 }
 
+TEST(Markers, markerAfterIdeographicSpaceCounts) {
+  EXPECT_EQ(markedLinesOf("\xE3\x80\x80// expect-error\nx\n").errorLines, (std::set<int>{2}));
+}
+
+TEST(Markers, markerAfterNoBreakSpaceDoesNotCount) {
+  EXPECT_TRUE(markedLinesOf("\xC2\xA0// expect-error\nx\n").errorLines.empty());
+}
+
 TEST(Markers, readmeMarkerInsideBlockCommentCounts) {
   const auto marked = markedLinesOf("#define X 1 /* the line break in this comment ends the directive\n"
                                     "// expect-error\n"
@@ -39,6 +47,14 @@ TEST(Markers, errorMarkerIsNoWarningMarker) {
 
 TEST(Markers, markerWithoutSpaceAfterSlashesDoesNotCount) {
   EXPECT_TRUE(markedLinesOf("//expect-error\nx\n").errorLines.empty());
+}
+
+TEST(Markers, fileWithOnlyAWarningMarkerHasAMarker) {
+  EXPECT_TRUE(hasAnyMarker(markedLinesOf("// expect-warning\nx\n")));
+}
+
+TEST(Markers, fileWithoutMarkerHasNoMarker) {
+  EXPECT_FALSE(hasAnyMarker(markedLinesOf("// stage: M1\nx\n")));
 }
 
 } // namespace

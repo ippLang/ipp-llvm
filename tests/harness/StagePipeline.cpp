@@ -5,6 +5,8 @@
 #include <llvm/Support/ErrorHandling.h>
 
 #include <algorithm>
+#include <iterator>
+#include <string>
 
 namespace ipp::test {
 namespace {
@@ -12,6 +14,10 @@ namespace {
 bool hasErrors(const std::vector<Diagnostic>& diagnostics) {
   return std::any_of(diagnostics.begin(), diagnostics.end(),
                      [](const Diagnostic& diagnostic) { return diagnostic.severity == Severity::Error; });
+}
+
+PhaseTestOutcome notBuilt(Phase phase) {
+  return PhaseTestOutcome{Verdict::Skipped, "phase " + std::string(phaseName(phase)) + " is not built yet"};
 }
 
 PhaseTestOutcome earlierPhaseReportedErrors(const PhaseTestRequest& request, const TestFolder& folder,
@@ -28,21 +34,19 @@ PhaseTestOutcome earlierPhaseReportedErrors(const PhaseTestRequest& request, con
 
 } // namespace
 
-PhaseTestOutcome runStagesAndCompare(const PhaseTestRequest& request, const TestFolder& folder,
-                                     const std::vector<std::string>& lines) {
+StageRun runStagesUpTo(const PhaseTestRequest& request, const TestFolder& folder) {
   std::vector<Diagnostic> collected;
   for(const Phase phase : ALL_PHASES) {
     const StageReport report = stageCheckFor(request.stageChecks, phase).check(request.file);
     if(report.status == StageStatus::NotBuilt) {
-      return PhaseTestOutcome{Verdict::Skipped, "phase " + std::string(phaseName(phase)) + " is not built yet"};
+      return StageRun{notBuilt(phase), {}};
     }
     std::copy(report.diagnostics.begin(), report.diagnostics.end(), std::back_inserter(collected));
     if(phase == request.phase) {
-      return compareWithMarkers(MarkerComparisonInput{request.phase, folder, findMarkedLines(lines), collected},
-                                request.file.relativePath);
+      return StageRun{std::nullopt, collected};
     }
     if(hasErrors(report.diagnostics)) {
-      return earlierPhaseReportedErrors(request, folder, phase, report.diagnostics);
+      return StageRun{earlierPhaseReportedErrors(request, folder, phase, report.diagnostics), {}};
     }
   }
   llvm_unreachable("the tested phase is one of ALL_PHASES");

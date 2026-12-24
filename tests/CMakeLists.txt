@@ -52,9 +52,11 @@ add_executable(ipp-unit-tests
   unit/PhaseTestCase.cpp
   unit/PhaseTestOrderTest.cpp
   unit/PhaseTestStagesTest.cpp
+  unit/StageChecksTest.cpp
   unit/StageRequirementTest.cpp
   unit/StageTest.cpp
   unit/TestFolderTest.cpp
+  unit/TextFileTest.cpp
   unit/TextLinesTest.cpp
   unit/Utf8Test.cpp
   unit/WhitespaceTest.cpp)
@@ -84,10 +86,13 @@ execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=include
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
   # The script itself exits with 77 when IPP_CLANG_TIDY does not exist, e.g. when ctest runs on the host.
+  set(IPP_CLEAN_CODE_ARGUMENTS
+    --source-dir "${CMAKE_SOURCE_DIR}" --build-dir "${CMAKE_BINARY_DIR}" --clang-tidy "${IPP_CLANG_TIDY}")
+  if(IPP_COMPILER_HEADERS_DIR)
+    list(APPEND IPP_CLEAN_CODE_ARGUMENTS --compiler-headers "${IPP_COMPILER_HEADERS_DIR}")
+  endif()
   add_test(NAME clean-code
-    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check-clean-code.py
-      --source-dir ${CMAKE_SOURCE_DIR} --build-dir ${CMAKE_BINARY_DIR} --clang-tidy ${IPP_CLANG_TIDY}
-      --compiler-headers ${IPP_COMPILER_HEADERS_DIR})
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check-clean-code.py ${IPP_CLEAN_CODE_ARGUMENTS})
   set_tests_properties(clean-code PROPERTIES SKIP_RETURN_CODE 77)
 else()
   ipp_add_skipped_test(clean-code "clean-code needs python3, which was not found")

@@ -1,4 +1,5 @@
-// Tests of the UTF-8 decoding that the harness needs for whitespace (spec 1: a .ipp file is valid UTF-8).
+// Tests der UTF-8-Dekodierung, die das Testgerüst für den Leerraum braucht (Spec 1: eine .ipp-Datei ist gültiges
+// UTF-8).
 
 #include "Utf8.h"
 
@@ -18,7 +19,7 @@ TEST(Utf8, asciiAndFourByteTextIsValid) {
   EXPECT_TRUE(isValidUtf8("abc \xF0\x9F\x98\x80"));
 }
 
-// Counterexample of spec 1: the byte FF is never valid in UTF-8.
+// Gegenbeispiel aus Spec 1: Das Byte FF ist in UTF-8 nie gültig.
 TEST(Utf8, byteFfIsInvalid) {
   EXPECT_FALSE(isValidUtf8("a\xFF"));
 }

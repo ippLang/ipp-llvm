@@ -20,8 +20,8 @@ struct StageRequirement {
   const std::string message;
 };
 
-/// Decides about a unit test of stage `requiredStageText` (e.g. `M1`) for the content of tests/current-stage.txt
-/// (empty: the file is missing).
+/// Entscheidet über einen Einheitentest der Etappe `requiredStageText` (z.B. `M1`) beim Inhalt von
+/// tests/current-stage.txt (leer: die Datei fehlt).
 [[nodiscard]] StageRequirement checkStageRequirement(std::string_view requiredStageText,
                                                      const std::optional<std::string>& currentStageFileContent);
 

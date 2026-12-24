@@ -1,5 +1,5 @@
 // clean-code-sample: expect none
-// Rule 2, allowed: an approval that is listed in part 2.3 of the (sample) work plan arbeitsplan.md.sample.
+// Regel 2, erlaubt: eine Freigabe, die in Teil 2.3 des Beispiel-Arbeitsplans arbeitsplan.md.sample steht.
 // NOLINTNEXTLINE(readability-function-size): Länge freigegeben vom Besitzer am 05.01.2027: Escape-Folgen
 int approvedFunction(int first, int second, int third, int fourth, int fifth) {
   return first + second + third + fourth + fifth;

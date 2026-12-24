@@ -1,5 +1,5 @@
 // clean-code-sample: expect none
-// Rule 3, allowed boundary: blocks on levels 1, 2 and 3.
+// Regel 3, erlaubte Grenze: Blöcke auf den Ebenen 1, 2 und 3.
 void levelThree(int value) {
   for(;;) {
     if(value > 0) {

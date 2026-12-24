@@ -8,8 +8,8 @@
 
 namespace ipp::test {
 
-/// Reads the current stage from the content of tests/current-stage.txt (empty: the file is missing). Whitespace
-/// around the stage is ignored (Test-README, *The current stage*; docs/entwurf.md, section 7, difference 2).
+/// Liest die aktuelle Etappe aus dem Inhalt von tests/current-stage.txt (leer: die Datei fehlt). Leerraum um die Etappe
+/// wird ignoriert (Test-README, *The current stage*; Entwurf 7, Unterschied 2; wie `Stages.current` in Java).
 [[nodiscard]] Expected<Stage> parseCurrentStage(const std::optional<std::string>& fileContent);
 
 } // namespace ipp::test

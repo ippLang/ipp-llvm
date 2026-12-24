@@ -10,8 +10,9 @@ namespace {
 constexpr std::string_view STAGE_LINE_START = "// stage: ";
 constexpr std::string_view LINE_COMMENT_START = "//";
 
-// Java's reference test strips the line before it checks for "empty", so a line of whitespace does not end the
-// header comment either.
+// Wie `Stages.ofFile` in Java: Die Zeile wird vor der Prüfung auf "leer" gestrippt, also beendet eine Zeile nur aus
+// Leerraum den Kopfkommentar nicht (Entwurf 7, Unterschied 9 (a)). Der Rest der Etappenzeile ist ebenfalls gestrippt,
+// so dass Leerraum hinter der Etappe entfernt wird (b).
 bool endsHeaderComment(std::string_view strippedLine) {
   return !strippedLine.empty() && !strippedLine.starts_with(LINE_COMMENT_START);
 }

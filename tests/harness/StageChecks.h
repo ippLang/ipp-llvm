@@ -18,10 +18,10 @@ struct StageChecks {
   const std::unique_ptr<const StageCheck> analyzer;
 };
 
-/// The stage check of `phase`.
+/// Die Prüf-Schnittstelle der Stufe von `phase`.
 [[nodiscard]] const StageCheck& stageCheckFor(const StageChecks& stageChecks, Phase phase);
 
-/// The stage checks of this build. In M0 no stage is built (docs/arbeitsplan.md, task M0.2, item 3).
+/// Die Prüf-Schnittstellen dieses Builds. In M0 ist keine Stufe gebaut (Arbeitsplan, Aufgabe M0.2, Nr. 3).
 [[nodiscard]] StageChecks createStageChecks();
 
 } // namespace ipp::test

@@ -6,7 +6,7 @@
 
 namespace ipp::test {
 
-/// Reads a whole file as bytes; empty if the file does not exist or cannot be read.
+/// Liest eine ganze Datei als Bytes; leer, wenn die Datei fehlt oder nicht lesbar ist.
 [[nodiscard]] std::optional<std::string> readTextFile(const std::filesystem::path& path);
 
 } // namespace ipp::test

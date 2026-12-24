@@ -14,10 +14,10 @@ enum class Phase { Lexer, Preprocessor, Parser, Analyzer };
 
 constexpr std::array<Phase, 4> ALL_PHASES = {Phase::Lexer, Phase::Preprocessor, Phase::Parser, Phase::Analyzer};
 
-/// The lower-case name used in test names and folder names, e.g. `preprocessor`.
+/// Der kleingeschriebene Name in Testnamen und Ordnernamen, z.B. `preprocessor`.
 [[nodiscard]] std::string_view phaseName(Phase phase);
 
-/// The phase with this lower-case name; empty for every other text.
+/// Die Phase mit diesem kleingeschriebenen Namen; leer für jeden anderen Text.
 [[nodiscard]] std::optional<Phase> parsePhase(std::string_view name);
 
 } // namespace ipp::test

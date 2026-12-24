@@ -1,5 +1,5 @@
 // clean-code-sample: expect function-size-nesting
-// Rule 3, violation: a block on level 4.
+// Regel 3, Verstoß: ein Block auf Ebene 4.
 void levelFour(int value) {
   for(;;) {
     if(value > 0) {
