@@ -27,7 +27,8 @@ cmake -S "$ROOT/llvm-project/llvm" -B "$ROOT/llvm-build" -G Ninja \
   -DLLVM_ENABLE_ZLIB=OFF \
   -DLLVM_ENABLE_ZSTD=OFF \
   -DLLVM_ENABLE_LIBXML2=OFF \
-  -DLLVM_ENABLE_LIBEDIT=OFF
+  -DLLVM_ENABLE_LIBEDIT=OFF \
+  -DLLVM_INSTALL_GTEST=ON
 
 cmake --build "$ROOT/llvm-build"
 cmake --install "$ROOT/llvm-build"

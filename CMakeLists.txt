@@ -1,65 +1,49 @@
-cmake_minimum_required(VERSION 3.20)
+# 3.29: cmake/skip-test.cmake ends a skipped test with cmake_language(EXIT 77).
+cmake_minimum_required(VERSION 3.29)
 project(ipp-llvm LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+# No C++20 modules: without this, CMake adds GCC's module-scanning flags to compile_commands.json, which clang-tidy
+# rejects as unknown arguments.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+# clang-tidy reads the compiler flags of every file from compile_commands.json (test clean-code).
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # LLVM is found through LLVM_DIR, which must point to <llvm-install>/lib/cmake/llvm.
-# Default: the llvm-install folder next to this project (README.md, "Folder layout").
+# Default: the llvm-install folder next to this project (README.md, "Folder layout"), so that CLion's own profile
+# works without the presets.
 if(NOT LLVM_DIR)
   set(LLVM_DIR "${CMAKE_SOURCE_DIR}/../llvm-install/lib/cmake/llvm" CACHE PATH "LLVM CMake package folder")
 endif()
 find_package(LLVM REQUIRED CONFIG)
 message(STATUS "Using LLVM ${LLVM_PACKAGE_VERSION} from ${LLVM_DIR}")
 
-add_executable(ippc src/main.cpp)
-
-target_include_directories(ippc SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
-separate_arguments(LLVM_DEFINITIONS_LIST NATIVE_COMMAND ${LLVM_DEFINITIONS})
-target_compile_definitions(ippc PRIVATE ${LLVM_DEFINITIONS_LIST})
-
-# LLVM is built without RTTI and exceptions (default); code that derives from
-# LLVM classes has to match that.
+# Every target of this repository (docs/entwurf.md, section 9): -Werror=switch turns a forgotten case of an
+# enum class into a compile error.
+add_compile_options(-Wall -Wextra -Werror=switch)
+# LLVM is built without RTTI (its default); code that uses LLVM classes or links LLVM libraries has to match.
 if(NOT LLVM_ENABLE_RTTI)
-  target_compile_options(ippc PRIVATE -fno-rtti)
+  add_compile_options(-fno-rtti)
 endif()
 
-llvm_map_components_to_libnames(IPP_LLVM_LIBS
+separate_arguments(IPP_LLVM_DEFINITIONS NATIVE_COMMAND "${LLVM_DEFINITIONS}")
+
+# Makes the LLVM headers usable in a target; SYSTEM keeps the warnings of LLVM's headers out of our build.
+function(ipp_use_llvm_headers target_name)
+  target_include_directories(${target_name} SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
+  target_compile_definitions(${target_name} PRIVATE ${IPP_LLVM_DEFINITIONS})
+endfunction()
+
+add_executable(ippc src/main.cpp)
+ipp_use_llvm_headers(ippc)
+llvm_map_components_to_libnames(IPP_LLVM_LIBRARIES
   core support irreader passes target targetparser
   x86codegen x86asmparser x86desc x86info)
-target_link_libraries(ippc PRIVATE ${IPP_LLVM_LIBS})
+target_link_libraries(ippc PRIVATE ${IPP_LLVM_LIBRARIES})
 
 # ---- Tests (CTest) ----------------------------------------------------------
 enable_testing()
-
-add_test(NAME smoke-linux
-  COMMAND ${CMAKE_COMMAND}
-    -DIPPC=$<TARGET_FILE:ippc> -DWORK_DIR=${CMAKE_BINARY_DIR}/smoke-linux -DPLATFORM=linux
-    -DLINKER=${CMAKE_CXX_COMPILER}
-    -P ${CMAKE_SOURCE_DIR}/cmake/smoke-test.cmake)
-
-# Windows: link with lld-link from the LLVM build, run with Wine. Inside a Flatpak
-# (CLion) Wine is not in the sandbox, so it is started on the host.
-find_program(IPP_LLD_LINK lld-link HINTS ${LLVM_TOOLS_BINARY_DIR} NO_DEFAULT_PATH)
-find_program(IPP_WINE wine)
-set(IPP_WINE_COMMAND "")
-if(IPP_WINE)
-  set(IPP_WINE_COMMAND "${IPP_WINE}")
-elseif(DEFINED ENV{FLATPAK_ID})
-  execute_process(COMMAND flatpak-spawn --host sh -c "command -v wine"
-    RESULT_VARIABLE IPP_HOST_WINE_RC OUTPUT_QUIET ERROR_QUIET)
-  if(IPP_HOST_WINE_RC EQUAL 0)
-    set(IPP_WINE_COMMAND "flatpak-spawn|--host|wine")   # "|" separates the arguments
-  endif()
-endif()
-
-if(IPP_LLD_LINK AND IPP_WINE_COMMAND)
-  add_test(NAME smoke-windows
-    COMMAND ${CMAKE_COMMAND}
-      -DIPPC=$<TARGET_FILE:ippc> -DWORK_DIR=${CMAKE_BINARY_DIR}/smoke-windows -DPLATFORM=windows
-      -DLLD_LINK=${IPP_LLD_LINK} -DWINE=${IPP_WINE_COMMAND}
-      -P ${CMAKE_SOURCE_DIR}/cmake/smoke-test.cmake)
-else()
-  message(STATUS "smoke-windows test disabled (lld-link: ${IPP_LLD_LINK}, wine: '${IPP_WINE_COMMAND}')")
-endif()
+include(cmake/SkippedTest.cmake)
+include(cmake/SmokeTests.cmake)
