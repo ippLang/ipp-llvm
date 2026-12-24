@@ -1,4 +1,5 @@
-// Tests der Ordner valid/ und invalid/<Phase>/ (Test-README, Tabelle der Ordner) und der Testnamen (Entwurf 7).
+// Tests of the folders valid/ and invalid/<phase>/ (test README, table of the folders) and of the test names
+// (docs/entwurf.md, section 7).
 
 #include "TestFolder.h"
 #include "PhaseTest.h"
@@ -14,7 +15,7 @@ TEST(TestFolder, validFileHasNoInvalidPhase) {
   EXPECT_FALSE(folder.value().invalidPhase.has_value());
 }
 
-// Entwurf 7, Unterschied 9 (g9): Ein Unterordner von valid/ gilt wie valid/ selbst.
+// docs/entwurf.md, section 7, difference 9 (g9): a subfolder of valid/ counts as valid/ itself.
 TEST(TestFolder, fileInSubfolderOfValidIsAccepted) {
   const auto folder = testFolderOf("valid/more/x.ipp");
   ASSERT_TRUE(folder.hasValue()) << folder.error();

@@ -4,9 +4,9 @@
 
 namespace ipp::test {
 
-/// Eine `.ipp`-Testdatei: ihr Pfad relativ zum Ordner `ipp/` des Submoduls und ihr Inhalt als Bytes.
+/// A `.ipp` test file: its path relative to the folder `ipp/` of the submodule and its content as bytes.
 ///
-/// **Recherche:** Entwurf 7 (Testname `<Phase>:<Pfad relativ zu ipp/>`); Spec 1 (eine Datei ist UTF-8).
+/// **Sources:** docs/entwurf.md, section 7 (test name `<phase>:<path relative to ipp/>`); spec 1 (a file is UTF-8).
 struct SourceFile {
   const std::string relativePath;
   const std::string text;

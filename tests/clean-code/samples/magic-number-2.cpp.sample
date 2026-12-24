@@ -1,5 +1,5 @@
 // clean-code-sample: expect magic-number
-// Regel 7, Verstoß: das Literal 2 in einer Datei unter src/.
+// Rule 7, violation: the literal 2 in a file under src/.
 int doubled(int value) {
   return value * 2;
 }

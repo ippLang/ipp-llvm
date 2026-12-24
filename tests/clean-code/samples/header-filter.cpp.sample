@@ -1,5 +1,5 @@
 // clean-code-sample: expect braces
-// HeaderFilterRegex: der Verstoß steht in einer eingebundenen .h-Datei unter tests/ und wird gemeldet.
+// HeaderFilterRegex: the violation is in an included .h file under tests/ and is reported.
 #include "include/BracesMissingInHeader.h"
 
 void callHeader() {

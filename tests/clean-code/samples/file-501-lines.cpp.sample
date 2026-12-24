@@ -1,501 +1,501 @@
 // clean-code-sample: expect file-length
-// Regel 5, Verstoß: 501 Zeilen.
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
-// Füllzeile
+// Rule 5, violation: 501 lines.
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line
+// filler line

@@ -1,4 +1,4 @@
-// Tests der Zeilenumbrüche aus Spec 1, so wie das Testgerüst Zeilen zählt (wie `Files.readAllLines` in Java).
+// Tests of the line breaks from spec 1, the way the test harness counts lines (like `Files.readAllLines` in Java).
 
 #include "TextLines.h"
 

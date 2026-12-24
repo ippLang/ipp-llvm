@@ -9,7 +9,7 @@ namespace {
 
 constexpr std::string_view EXPECT_ERROR = "// expect-error";
 constexpr std::string_view EXPECT_WARNING = "// expect-warning";
-// Eine Markierung in der Zeile mit dem Index i (ab 0) markiert die Zeile mit der Nummer i + 2 (ab 1).
+// A marker on the line with the index i (from 0) marks the line with the number i + 2 (from 1).
 constexpr int MARKED_LINE_OFFSET = 2;
 
 std::set<int> linesMarkedBy(const std::vector<std::string>& lines, std::string_view marker) {

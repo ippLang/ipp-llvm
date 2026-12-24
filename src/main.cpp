@@ -1,11 +1,11 @@
-// Rauchtest der Umgebung, noch nicht der i++-Compiler.
+// Smoke test of the environment, not the i++ compiler yet.
 //
-// Baut die LLVM-IR einer Funktion `main`, die 42 zurückgibt, prüft sie und schreibt sie als Objektdatei. Zeigt, dass
-// Header, Bibliotheken und das X86-Backend des LLVM-Builds funktionieren (README.md, "Current state").
+// Builds the LLVM IR of a function `main` that returns 42, verifies it and writes it as an object file. Shows that the
+// headers, the libraries and the X86 backend of the LLVM build work (README.md, "Current state").
 //
 //   ippc <output.o> [target-triple]
 //
-// Ohne Triple gilt das Triple des Rechners.
+// Without a triple, the triple of this machine is used.
 
 #include <llvm/IR/IRBuilder.h>
 #include <llvm/IR/LLVMContext.h>
@@ -29,7 +29,7 @@
 
 namespace {
 
-/// Der Exit-Code, den das Programm des Rauchtests zurückgibt; cmake/smoke-test.cmake erwartet ihn.
+/// The exit code that the program of the smoke test returns; cmake/smoke-test.cmake expects it.
 constexpr int SMOKE_EXIT_CODE = 42;
 constexpr int EXIT_SUCCESS_CODE = 0;
 constexpr int EXIT_ERROR_CODE = 1;

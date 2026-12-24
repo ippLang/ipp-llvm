@@ -4,12 +4,12 @@
 
 namespace ipp::test {
 
-/// Sagt, ob `codePoint` Leerraum im Sinn von Entwurf 7, Unterschied 2 ist (die Zeichen, für die Javas
-/// `Character.isWhitespace` wahr ist).
+/// Tells whether `codePoint` is whitespace in the sense of docs/entwurf.md, section 7, difference 2 (the characters for
+/// which Java's `Character.isWhitespace` is true).
 [[nodiscard]] bool isJavaWhitespace(char32_t codePoint);
 
-/// Entfernt den Leerraum (wie `isJavaWhitespace`) am Anfang und Ende einer UTF-8-Zeile, wie Javas `String.strip()`.
-/// Ein Byte, das kein gültiges UTF-8 ist, zählt als Zeichen, das kein Leerraum ist.
+/// Removes the whitespace (as in `isJavaWhitespace`) at the start and end of a UTF-8 line, like Java's
+/// `String.strip()`. A byte that is not valid UTF-8 counts as a character that is not whitespace.
 [[nodiscard]] std::string_view stripJavaWhitespace(std::string_view line);
 
 } // namespace ipp::test

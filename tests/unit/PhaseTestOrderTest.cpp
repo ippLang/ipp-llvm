@@ -1,5 +1,5 @@
-// Tests der Reihenfolge der Prüfungen eines Phasen-Tests (Entwurf 7, Unterschiede 7 und 9): Grund (e), Kopfkommentar,
-// Grund (a), Pflicht zu einer Markierung, Grund (b), Grund (c).
+// Tests of the order of the checks of a phase test (docs/entwurf.md, section 7, differences 7 and 9): reason (e),
+// header comment, reason (a), required marker, reason (b), reason (c).
 
 #include "PhaseTestCase.h"
 
@@ -60,9 +60,9 @@ TEST(PhaseTestOrder, invalidHeaderFailsAlthoughStageWouldSkip) {
   EXPECT_EQ(outcome.message, "valid/x.ipp: no '// stage: M<n>' line in the header comment");
 }
 
-// Entwurf 7, Unterschied 9 (g4), wie Java: `Files.readAllLines` wirft bei ungültigem UTF-8 eine
-// `MalformedInputException`; der Test schlägt an der Stelle des Kopfkommentars fehl, auch in einer Phase, die wegen der
-// Etappe übersprungen würde.
+// docs/entwurf.md, section 7, difference 9 (g4), like Java: `Files.readAllLines` throws a `MalformedInputException` for
+// invalid UTF-8; the test fails at the place of the header comment, also in a phase that would be skipped because of
+// the stage.
 TEST(PhaseTestOrder, javaFileThatIsNotUtf8Fails) {
   const PhaseTestCase testCase{Phase::Analyzer, "valid/x.ipp", "// stage: M5\n\xFF\n"};
   const auto outcome = runPhaseTestCase(testCase, noStageBuilt());
@@ -70,8 +70,8 @@ TEST(PhaseTestOrder, javaFileThatIsNotUtf8Fails) {
   EXPECT_EQ(outcome.message, "valid/x.ipp: the file is not valid UTF-8");
 }
 
-// Entwurf 7, Unterschied 9 (g3), wie Java: Mit BOM findet `Stages.ofFile` die Etappenzeile nicht, der Test schlägt
-// fehl wie bei jedem ungültigen Kopfkommentar.
+// docs/entwurf.md, section 7, difference 9 (g3), like Java: with a BOM `Stages.ofFile` does not find the stage line,
+// the test fails as for every invalid header comment.
 TEST(PhaseTestOrder, javaFileWithByteOrderMarkFails) {
   const PhaseTestCase testCase{Phase::Lexer, "valid/x.ipp", "\xEF\xBB\xBF// stage: M1\nfn f() { }\n"};
   const auto outcome = runPhaseTestCase(testCase, noStageBuilt());
@@ -93,14 +93,14 @@ TEST(PhaseTestOrder, missingCurrentStageFailsWhenItIsNeeded) {
   EXPECT_EQ(outcome.message, "tests/current-stage.txt is missing");
 }
 
-// Entwurf 7, Unterschied 7, wie Java: `assertInvalid` prüft die Markierungen nach der Etappe (Grund (a)).
+// docs/entwurf.md, section 7, difference 7, like Java: `assertInvalid` checks the markers after the stage (reason (a)).
 TEST(PhaseTestOrder, javaLaterStageSkipsBeforeMissingMarker) {
   const PhaseTestCase testCase{Phase::Lexer, "invalid/lexer/x.ipp", "// stage: M5\nfn f() { }\n", "M0\n"};
   EXPECT_EQ(runPhaseTestCase(testCase, noStageBuilt()).verdict, Verdict::Skipped);
 }
 
-// Entwurf 7, Unterschied 9 (g6), wie Java: `assertInvalid` lässt eine Datei unter invalid/ ohne Markierung
-// fehlschlagen, bevor eine Phase läuft (vor den Gründen (b) und (c)).
+// docs/entwurf.md, section 7, difference 9 (g6), like Java: `assertInvalid` makes a file under invalid/ without a
+// marker fail before a phase runs (before the reasons (b) and (c)).
 TEST(PhaseTestOrder, javaMissingMarkerFailsBeforeNotBuiltPhase) {
   const PhaseTestCase testCase{Phase::Lexer, "invalid/lexer/x.ipp", std::string(STAGE_M1_FILE), "M1\n"};
   const auto outcome = runPhaseTestCase(testCase, noStageBuilt());
@@ -108,8 +108,8 @@ TEST(PhaseTestOrder, javaMissingMarkerFailsBeforeNotBuiltPhase) {
   EXPECT_EQ(outcome.message, "invalid/lexer/x.ipp: the file has no // expect-error or // expect-warning marker");
 }
 
-// Entwurf 7, Unterschied 9 (g6) und (g7): Anders als in Java gibt es vier Tests je Datei unter invalid/; jeder schlägt
-// ohne Markierung fehl, auch der einer anderen Phase als der des Ordners.
+// docs/entwurf.md, section 7, difference 9 (g6) and (g7): unlike in Java there are four tests per file under invalid/;
+// without a marker each of them fails, also that of a phase other than the one of the folder.
 TEST(PhaseTestOrder, missingMarkerFailsEveryPhaseTest) {
   for(const Phase phase : ALL_PHASES) {
     const PhaseTestCase testCase{phase, "invalid/parser/x.ipp", std::string(STAGE_M1_FILE), "M1\n"};
@@ -130,7 +130,8 @@ TEST(PhaseTestOrder, earlierPhaseErrorsSkipBeforeNotBuiltPhase) {
   EXPECT_EQ(outcome.message, "phase lexer reports errors, see test lexer:invalid/parser/x.ipp");
 }
 
-// Entwurf 7, Unterschied 9 (g7): Grund (b) gilt auch im Test einer Phase hinter der des Ordners.
+// docs/entwurf.md, section 7, difference 9 (g7): reason (b) also applies in the test of a phase after the one of the
+// folder.
 TEST(PhaseTestOrder, folderPhaseErrorsSkipLaterPhaseTest) {
   const PhaseTestCase testCase{Phase::Parser, "invalid/lexer/x.ipp", std::string(MARKED_M1_FILE), "M1\n"};
   const auto outcome = runPhaseTestCase(testCase, lexerWithError());
@@ -138,7 +139,8 @@ TEST(PhaseTestOrder, folderPhaseErrorsSkipLaterPhaseTest) {
   EXPECT_EQ(outcome.message, "phase lexer reports errors, see test lexer:invalid/lexer/x.ipp");
 }
 
-// Entwurf 7, Unterschied 9 (g8): Unter valid/ schlägt der Test an der Stelle von Grund (b) fehl, also vor Grund (c).
+// docs/entwurf.md, section 7, difference 9 (g8): under valid/ the test fails at the place of reason (b), so before
+// reason (c).
 TEST(PhaseTestOrder, earlierPhaseErrorsFailValidFileBeforeNotBuiltPhase) {
   const PhaseTestCase testCase{Phase::Parser, "valid/x.ipp", std::string(STAGE_M1_FILE), "M1\n"};
   EXPECT_EQ(runPhaseTestCase(testCase, lexerWithError()).verdict, Verdict::Failed);
@@ -161,12 +163,13 @@ TEST(PhaseTestOrder, everyPhaseTestIsSkippedInM0WithTheStageReason) {
   }
 }
 
-// Entwurf 7, Unterschied 9 (g9): Der falsche Ordner fällt an der Stelle des Kopfkommentars auf, also vor Grund (a).
+// docs/entwurf.md, section 7, difference 9 (g9): the wrong folder is noticed at the place of the header comment, so
+// before reason (a).
 TEST(PhaseTestOrder, fileDirectlyUnderInvalidFailsEveryPhaseTestBeforeLaterStage) {
   expectWrongFolderFailsEveryPhaseTest("invalid/x.ipp");
 }
 
-// Entwurf 7, Unterschied 9 (g9), ebenso für einen Ordner unter invalid/, der keine Phase nennt.
+// docs/entwurf.md, section 7, difference 9 (g9), likewise for a folder under invalid/ that does not name a phase.
 TEST(PhaseTestOrder, fileInUnknownInvalidFolderFailsEveryPhaseTestBeforeLaterStage) {
   expectWrongFolderFailsEveryPhaseTest("invalid/codegen/x.ipp");
 }

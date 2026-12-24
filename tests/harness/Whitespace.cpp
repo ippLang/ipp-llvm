@@ -8,15 +8,15 @@
 namespace ipp::test {
 namespace {
 
-/// Ein Bereich von Unicode-Zeichen, beide Grenzen eingeschlossen.
+/// A range of Unicode characters, both ends included.
 ///
-/// **Recherche:** Entwurf 7, Unterschied 2 (die Liste ist in Bereichen angegeben).
+/// **Sources:** docs/entwurf.md, section 7, difference 2 (the list is given in ranges).
 struct CodePointRange {
   const char32_t first;
   const char32_t last;
 };
 
-// Die Liste aus Entwurf 7, Unterschied 2; U+00A0, U+2007 und U+202F fehlen absichtlich.
+// The list from docs/entwurf.md, section 7, difference 2; U+00A0, U+2007 and U+202F are missing on purpose.
 constexpr std::array<CodePointRange, 9> WHITESPACE_RANGES = {{
     {0x0009, 0x000D},
     {0x001C, 0x001F},

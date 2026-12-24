@@ -1,6 +1,6 @@
-// Tests der Etappe einer .ipp-Datei (Test-README, "The stage of a .ipp file"); die Dateien sind die Beispiele der
-// Test-README. Wo die Test-README offen ist, gilt das Verhalten von `Stages.ofFile` in Java (Entwurf 7,
-// Unterschied 9).
+// Tests of the stage of a .ipp file (test README, "The stage of a .ipp file"); the files are the examples of the test
+// README. Where the test README leaves something open, the behavior of `Stages.ofFile` in Java applies
+// (docs/entwurf.md, section 7, difference 9).
 
 #include "HeaderComment.h"
 #include "TextLines.h"
@@ -36,34 +36,35 @@ TEST(HeaderComment, readmeTwoStageLinesFail) {
   EXPECT_EQ(stage.error(), "more than one '// stage:' line in the header comment");
 }
 
-// Entwurf 7, Unterschied 9 (g1), wie Java: `Stages.ofFile` strippt jede Zeile vor `isEmpty()`, also beendet eine Zeile
-// nur aus Leerraum den Kopfkommentar nicht.
+// docs/entwurf.md, section 7, difference 9 (g1), like Java: `Stages.ofFile` strips every line before `isEmpty()`, so a
+// line of whitespace only does not end the header comment.
 TEST(HeaderComment, javaWhitespaceOnlyLineDoesNotEndHeader) {
   const auto stage = stageOfText("// a comment\n   \n\t\n\xE3\x80\x80\n// stage: M2\nfn f() { }\n");
   ASSERT_TRUE(stage.hasValue()) << stage.error();
   EXPECT_EQ(stage.value().number, 2);
 }
 
-// Gegenfall zur Leerraum-Zeile: U+00A0 ist kein Leerraum (Entwurf 7, Unterschied 2), die Zeile beendet den Kopf.
+// Opposite case to the whitespace line: U+00A0 is not whitespace (docs/entwurf.md, section 7, difference 2), the line
+// ends the header.
 TEST(HeaderComment, noBreakSpaceOnlyLineEndsHeader) {
   EXPECT_FALSE(stageOfText("// a comment\n\xC2\xA0\n// stage: M2\n").hasValue());
 }
 
-// Entwurf 7, Unterschied 9 (g2), wie Java: `Stages.ofFile` nimmt den Rest der gestrippten Zeile, also wird Leerraum
-// hinter der Etappe entfernt.
+// docs/entwurf.md, section 7, difference 9 (g2), like Java: `Stages.ofFile` takes the rest of the stripped line, so
+// whitespace after the stage is removed.
 TEST(HeaderComment, javaWhitespaceAfterStageIsRemoved) {
   const auto stage = stageOfText("// stage: M4 \t\xE2\x80\x80\n");
   ASSERT_TRUE(stage.hasValue()) << stage.error();
   EXPECT_EQ(stage.value().number, 4);
 }
 
-// Gegenfall: U+00A0 hinter der Etappe ist kein Leerraum und bleibt Teil des Rests, der dann keine Etappe ist.
+// Opposite case: U+00A0 after the stage is not whitespace and stays part of the rest, which then is not a stage.
 TEST(HeaderComment, noBreakSpaceAfterStageFails) {
   EXPECT_FALSE(stageOfText("// stage: M4\xC2\xA0\n").hasValue());
 }
 
-// Entwurf 7, Unterschied 9 (g3), wie Java: `Files.readAllLines` lässt ein BOM als U+FEFF am Anfang der ersten Zeile
-// stehen; `strip()` entfernt es nicht, also endet der Kopfkommentar in Zeile 1 und die Etappenzeile fehlt.
+// docs/entwurf.md, section 7, difference 9 (g3), like Java: `Files.readAllLines` leaves a BOM as U+FEFF at the start of
+// the first line; `strip()` does not remove it, so the header comment ends in line 1 and the stage line is missing.
 TEST(HeaderComment, javaByteOrderMarkHidesStageLine) {
   const auto stage = stageOfText("\xEF\xBB\xBF// stage: M1\nfn f() { }\n");
   ASSERT_FALSE(stage.hasValue());

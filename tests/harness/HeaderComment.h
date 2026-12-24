@@ -8,9 +8,9 @@
 
 namespace ipp::test {
 
-/// Liest die Etappe einer `.ipp`-Datei aus der Zeile `// stage: M<n>` ihres Kopfkommentars (Test-README, *The stage
-/// of a `.ipp` file*; wie `Stages.ofFile` in Java, Entwurf 7, Unterschied 9). Schlägt fehl, wenn die Zeile fehlt,
-/// zweimal steht oder ihr Rest keine Etappe ist.
+/// Reads the stage of a `.ipp` file from the line `// stage: M<n>` of its header comment (test README, *The stage of a
+/// `.ipp` file*; like `Stages.ofFile` in Java, docs/entwurf.md, section 7, difference 9). Fails if the line is missing,
+/// appears twice or its rest is not a stage.
 [[nodiscard]] Expected<Stage> stageOfFile(const std::vector<std::string>& lines);
 
 } // namespace ipp::test

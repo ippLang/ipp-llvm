@@ -4,15 +4,15 @@
 
 namespace ipp::test {
 
-/// Art einer Meldung, die eine Stufe dem Testgerüst gibt.
+/// Kind of a diagnostic that a compiler stage gives to the test harness.
 ///
-/// **Recherche:** Test-README, Abschnitt *Markers* (`// expect-error`, `// expect-warning`).
+/// **Sources:** test README, section *Markers* (`// expect-error`, `// expect-warning`).
 enum class Severity { Error, Warning };
 
-/// Eine Meldung einer Stufe zu einer Datei: Zeile (ab 1), Art und Text.
+/// A diagnostic of a compiler stage about a file: line (from 1), kind and text.
 ///
-/// **Recherche:** Arbeitsplan, Aufgabe M0.2, Nr. 3 (Meldungen mit Zeile, Fehler oder Warnung); Test-README,
-/// Abschnitt *Markers* (verglichen wird die Menge der Zeilen).
+/// **Sources:** work plan, task M0.2, item 3 (diagnostics with line, error or warning); test README, section *Markers*
+/// (the set of lines is compared).
 struct Diagnostic {
   const int line;
   const Severity severity;

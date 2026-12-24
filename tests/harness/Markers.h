@@ -6,21 +6,21 @@
 
 namespace ipp::test {
 
-/// Die Zeilen einer `.ipp`-Datei, die eine Markierung `// expect-error` oder `// expect-warning` kennzeichnet.
+/// The lines of a `.ipp` file that a marker `// expect-error` or `// expect-warning` marks.
 ///
-/// **Recherche:** Test-README, Abschnitt *Markers* (eine Markierung gilt für die nächste Zeile, auch in einem
-/// Block-Kommentar); Entwurf 7, Unterschied 2 (Leerraum).
+/// **Sources:** test README, section *Markers* (a marker applies to the next line, also inside a block comment);
+/// docs/entwurf.md, section 7, difference 2 (whitespace).
 struct MarkedLines {
   const std::set<int> errorLines;
   const std::set<int> warningLines;
 };
 
-/// Findet die markierten Zeilen (Nummern ab 1). Eine Zeile ist eine Markierung, wenn sie nach dem Entfernen des
-/// Leerraums an Anfang und Ende mit `// expect-error` oder `// expect-warning` beginnt; sie markiert die Zeile danach.
+/// Finds the marked lines (numbers from 1). A line is a marker if, after removing the whitespace at its start and end,
+/// it starts with `// expect-error` or `// expect-warning`; it marks the line after it.
 [[nodiscard]] MarkedLines findMarkedLines(const std::vector<std::string>& lines);
 
-/// Sagt, ob eine Datei mindestens eine Markierung hat. Eine Datei unter `invalid/` ohne Markierung lässt jeden ihrer
-/// Phasen-Tests fehlschlagen wie in `IppSourceFileTest.java` (`assertInvalid`, Entwurf 7, Unterschied 9 (g6)).
+/// Tells whether a file has at least one marker. A file under `invalid/` without a marker makes each of its phase tests
+/// fail, like in `IppSourceFileTest.java` (`assertInvalid`, docs/entwurf.md, section 7, difference 9 (g6)).
 [[nodiscard]] bool hasAnyMarker(const MarkedLines& markedLines);
 
 } // namespace ipp::test

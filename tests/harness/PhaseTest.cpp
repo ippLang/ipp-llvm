@@ -14,9 +14,9 @@
 namespace ipp::test {
 namespace {
 
-/// Eine gelesene Testdatei: ihre Etappe, ihr Ordner und ihre markierten Zeilen.
+/// A test file after reading: its stage, its folder and its marked lines.
 ///
-/// **Recherche:** Test-README, *The stage of a `.ipp` file* und *Markers*; Entwurf 7, Unterschied 9.
+/// **Sources:** test README, *The stage of a `.ipp` file* and *Markers*; docs/entwurf.md, section 7, difference 9.
 struct ReadTestFile {
   const Stage stage;
   const TestFolder folder;
@@ -27,8 +27,9 @@ PhaseTestOutcome failedFor(const SourceFile& file, const std::string& message) {
   return PhaseTestOutcome{Verdict::Failed, file.relativePath + ": " + message};
 }
 
-// Wie `Files.readAllLines` in IppSourceFileTest.java: Ungültiges UTF-8 lässt den Test an der Stelle des Kopfkommentars
-// fehlschlagen (Entwurf 7, Unterschied 9 (g4)), und ein BOM bleibt als U+FEFF am Anfang der ersten Zeile stehen (g3).
+// Like `Files.readAllLines` in IppSourceFileTest.java: invalid UTF-8 makes the test fail at the place of the header
+// comment (docs/entwurf.md, section 7, difference 9 (g4)), and a BOM stays as U+FEFF at the start of the first line
+// (g3).
 Expected<ReadTestFile> readTestFile(const SourceFile& file) {
   if(!isValidUtf8(file.text)) {
     return Expected<ReadTestFile>::failure("the file is not valid UTF-8");
@@ -45,8 +46,8 @@ Expected<ReadTestFile> readTestFile(const SourceFile& file) {
   return Expected<ReadTestFile>::success(ReadTestFile{stage.value(), folder.value(), findMarkedLines(lines)});
 }
 
-// Wie `assertInvalid` in IppSourceFileTest.java: Eine Datei unter invalid/ braucht mindestens eine Markierung, sonst
-// schlägt jeder ihrer Phasen-Tests fehl (Entwurf 7, Unterschied 9 (g6)).
+// Like `assertInvalid` in IppSourceFileTest.java: a file under invalid/ needs at least one marker, otherwise each of
+// its phase tests fails (docs/entwurf.md, section 7, difference 9 (g6)).
 bool lacksRequiredMarker(const ReadTestFile& testFile) {
   return testFile.folder.invalidPhase.has_value() && !hasAnyMarker(testFile.markedLines);
 }

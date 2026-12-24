@@ -6,22 +6,23 @@
 
 namespace ipp::test {
 
-/// Was `IPP_REQUIRE_STAGE` mit einem Einheitentest macht.
+/// What `IPP_REQUIRE_STAGE` does with a unit test.
 ///
-/// **Recherche:** Entwurf 5, *Etappe eines Einheitentests*.
+/// **Sources:** docs/entwurf.md, section 5, "Etappe eines Einheitentests".
 enum class RequirementVerdict { Run, Skip, Fail };
 
-/// Ergebnis von `IPP_REQUIRE_STAGE`: laufen lassen, überspringen (mit Grund) oder fehlschlagen (mit Meldung).
+/// Result of `IPP_REQUIRE_STAGE`: run, skip (with a reason) or fail (with a message).
 ///
-/// **Recherche:** Entwurf 5, *Etappe eines Einheitentests* (Grund `stage M<n> is later than current stage M<c>`);
-/// Test-README, *The current stage* (ein Test, der die aktuelle Etappe braucht, schlägt fehl, wenn sie fehlt).
+/// **Sources:** docs/entwurf.md, section 5, "Etappe eines Einheitentests" (reason
+/// `stage M<n> is later than current stage M<c>`); test README, *The current stage* (a test that needs the current
+/// stage fails if it is missing).
 struct StageRequirement {
   const RequirementVerdict verdict;
   const std::string message;
 };
 
-/// Entscheidet über einen Einheitentest der Etappe `requiredStageText` (z.B. `M1`) beim Inhalt von
-/// tests/current-stage.txt (leer: die Datei fehlt).
+/// Decides about a unit test of the stage `requiredStageText` (e.g. `M1`) for the content of tests/current-stage.txt
+/// (empty: the file is missing).
 [[nodiscard]] StageRequirement checkStageRequirement(std::string_view requiredStageText,
                                                      const std::optional<std::string>& currentStageFileContent);
 

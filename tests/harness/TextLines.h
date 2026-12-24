@@ -6,9 +6,9 @@
 
 namespace ipp::test {
 
-/// Teilt einen Text in Zeilen ohne ihre Zeilenumbrüche. Ein Zeilenumbruch ist U+000A, U+000D U+000A oder ein U+000D,
-/// auf das kein U+000A folgt (Spec 1, wie Javas `BufferedReader.readLine` in `Files.readAllLines`). Ein Zeilenumbruch
-/// ganz am Ende beginnt keine weitere Zeile.
+/// Splits a text into lines without their line breaks. A line break is U+000A, U+000D U+000A or a U+000D that is not
+/// followed by U+000A (spec 1, like Java's `BufferedReader.readLine` in `Files.readAllLines`). A line break at the very
+/// end does not start another line.
 [[nodiscard]] std::vector<std::string> splitLines(std::string_view text);
 
 } // namespace ipp::test

@@ -1,6 +1,6 @@
-// ipp-phase-test <phase> <file>: ein Phasen-Test einer .ipp-Datei (Entwurf 7). <file> ist der Pfad relativ zum Ordner
-// ipp/ des Submoduls, z.B. valid/arrays.ipp. Schreibt den Grund des Überspringens oder die Meldung des Fehlschlags auf
-// die Standardausgabe; endet mit 0 (bestanden), 77 (übersprungen) oder 1 (fehlgeschlagen).
+// ipp-phase-test <phase> <file>: one phase test of a .ipp file (docs/entwurf.md, section 7). <file> is the path
+// relative to the folder ipp/ of the submodule, e.g. valid/arrays.ipp. Writes the reason for skipping or the message of
+// the failure to standard output; ends with 0 (passed), 77 (skipped) or 1 (failed).
 
 #include "ExitCode.h"
 #include "PhaseTest.h"
@@ -23,7 +23,7 @@ int runTest(ipp::test::Phase phase, const std::string& relativePath) {
   }
   const ipp::test::SourceFile file{relativePath, *fileContent};
   const auto currentStageFileContent = ipp::test::readTextFile(IPP_CURRENT_STAGE_FILE);
-  // Fehlt tests/known-deviations.txt, gibt es keine Einträge; das meldet der Test known-deviations.
+  // If tests/known-deviations.txt is missing, there are no entries; the test known-deviations reports that.
   const auto knownDeviationsContent = ipp::test::readTextFile(IPP_KNOWN_DEVIATIONS_FILE).value_or("");
   const auto knownDeviations = ipp::test::parseKnownDeviations(knownDeviationsContent);
   const auto stageChecks = ipp::test::createStageChecks();

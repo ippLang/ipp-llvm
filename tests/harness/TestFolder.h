@@ -8,17 +8,17 @@
 
 namespace ipp::test {
 
-/// Der Ordner einer `.ipp`-Datei: `valid/` oder `invalid/<Phase>/`.
+/// The folder of a `.ipp` file: `valid/` or `invalid/<phase>/`.
 ///
-/// **Recherche:** Test-README, Tabelle der Ordner (`valid/`, `invalid/lexer/` … `invalid/analyzer/`); Entwurf 7,
-/// *Phasen-Tests*.
+/// **Sources:** test README, table of the folders (`valid/`, `invalid/lexer/` … `invalid/analyzer/`); docs/entwurf.md,
+/// section 7, "Phasen-Tests".
 struct TestFolder {
-  /// Leer für eine Datei unter `valid/`, sonst die Phase, die die markierten Fehler melden muss.
+  /// Empty for a file under `valid/`, otherwise the phase that must report the marked errors.
   const std::optional<Phase> invalidPhase;
 };
 
-/// Liest den Ordner einer Datei aus ihrem Pfad relativ zu `ipp/`, z.B. `invalid/parser/x.ipp`. Eine Datei in einem
-/// Unterordner von `valid/` oder `invalid/<Phase>/` gehört zu diesem Ordner.
+/// Reads the folder of a file from its path relative to `ipp/`, e.g. `invalid/parser/x.ipp`. A file in a subfolder of
+/// `valid/` or `invalid/<phase>/` belongs to that folder.
 [[nodiscard]] Expected<TestFolder> testFolderOf(std::string_view relativePath);
 
 } // namespace ipp::test

@@ -1,5 +1,5 @@
-// Tests von Grund (a) (Test-README, "Which phase tests run" und "Reasons for skipping a test"); die Fälle sind die
-// Beispiele und Gegenbeispiele der Test-README.
+// Tests of reason (a) (test README, "Which phase tests run" and "Reasons for skipping a test"); the cases are the
+// examples and counterexamples of the test README.
 
 #include "PhaseStageRule.h"
 

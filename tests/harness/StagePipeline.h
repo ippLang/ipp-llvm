@@ -9,21 +9,21 @@
 
 namespace ipp::test {
 
-/// Ergebnis des Laufs der Stufen bis zur getesteten Phase: ein vorzeitiger Ausgang nach Grund (b) oder (c), oder die
-/// gesammelten Meldungen.
+/// Result of running the compiler stages up to the tested phase: an early outcome for reason (b) or (c), or the
+/// collected diagnostics.
 ///
-/// **Recherche:** Entwurf 7, Unterschied 7 (Reihenfolge der Gründe) und Gründe (b) und (c); Test-README, Tabelle der
-/// Ordner und *Reasons for skipping a test*.
+/// **Sources:** docs/entwurf.md, section 7, difference 7 (order of the reasons) and reasons (b) and (c); test README,
+/// table of the folders and *Reasons for skipping a test*.
 struct StageRun {
   const std::optional<PhaseTestOutcome> earlyOutcome;
-  /// Die Meldungen aller Phasen vom Lexer bis zur getesteten Phase; leer bei einem vorzeitigen Ausgang.
+  /// The diagnostics of all phases from the lexer up to the tested phase; empty for an early outcome.
   const std::vector<Diagnostic> diagnostics;
 };
 
-/// Lässt die Stufen vom Lexer bis zur getesteten Phase die Datei prüfen, Phase für Phase. Eine Stufe, die noch nicht
-/// gebaut ist, überspringt den Test mit `phase <name> is not built yet` (Grund (c)). Meldet eine frühere Phase Fehler,
-/// wird der Test einer Datei unter `invalid/` übersprungen (Grund (b)); der Test einer Datei unter `valid/` schlägt
-/// fehl, weil dort keine Phase einen Fehler melden darf (Test-README, Tabelle der Ordner).
+/// Lets the compiler stages from the lexer up to the tested phase check the file, phase by phase. A compiler stage that
+/// is not built yet skips the test with `phase <name> is not built yet` (reason (c)). If an earlier phase reports
+/// errors, the test of a file under `invalid/` is skipped (reason (b)); the test of a file under `valid/` fails,
+/// because no phase may report an error there (test README, table of the folders).
 [[nodiscard]] StageRun runStagesUpTo(const PhaseTestRequest& request, const TestFolder& folder);
 
 } // namespace ipp::test

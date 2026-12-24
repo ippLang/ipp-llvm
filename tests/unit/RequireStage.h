@@ -5,10 +5,10 @@
 
 #include <gtest/gtest.h>
 
-// IPP_REQUIRE_STAGE(M<n>); als erste Anweisung eines GoogleTest-Tests gibt dem Test die Etappe M<n>: Er wird mit dem
-// Grund "stage M<n> is later than current stage M<c>" übersprungen, solange M<n> später ist als die aktuelle Etappe in
-// tests/current-stage.txt (Entwurf 5, "Etappe eines Einheitentests"). Ein Makro ist nötig, weil GTEST_SKIP aus dem
-// Rumpf des Tests selbst zurückkehren muss. IPP_CURRENT_STAGE_FILE setzt tests/CMakeLists.txt.
+// IPP_REQUIRE_STAGE(M<n>); as the first statement of a GoogleTest test gives the test the stage M<n>: it is skipped
+// with the reason "stage M<n> is later than current stage M<c>" as long as M<n> is later than the current stage in
+// tests/current-stage.txt (docs/entwurf.md, section 5, "Etappe eines Einheitentests"). A macro is necessary because
+// GTEST_SKIP has to return from the body of the test itself. tests/CMakeLists.txt sets IPP_CURRENT_STAGE_FILE.
 #define IPP_REQUIRE_STAGE(stage)                                                                                       \
   do {                                                                                                                 \
     const auto ippStageRequirement =                                                                                   \

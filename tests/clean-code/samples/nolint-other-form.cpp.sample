@@ -1,5 +1,6 @@
 // clean-code-sample: expect nolint-text
-// Verstoß: das bloße Unterdrückungswort schaltet jede Prüfung der Zeile ohne eine der Ausnahmen aus Regel 2 ab.
+// Violation: the bare suppression word switches every check of the line off without one of the exceptions of
+// rule 2.
 int doubled(int value) {
   return value * 2; // NOLINT
 }

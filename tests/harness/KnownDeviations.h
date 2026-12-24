@@ -7,34 +7,34 @@
 
 namespace ipp::test {
 
-/// Ein Eintrag der Datei `tests/known-deviations.txt`: Testname, Grund und Verweis auf den Arbeitsplan.
+/// An entry of the file `tests/known-deviations.txt`: test name, reason and reference to the work plan.
 ///
-/// **Recherche:** Entwurf 7, *Bekannte Test-Abweichungen* (Format mit TAB, Verweis `Arbeitsplan 2.5, Nr. <n>` oder
-/// `Arbeitsplan 2.1, L<n>`); Entwurf 3.1, Punkt 3.
+/// **Sources:** docs/entwurf.md, section 7, "Bekannte Test-Abweichungen" (format with TAB, reference
+/// `Arbeitsplan 2.5, Nr. <n>` or `Arbeitsplan 2.1, L<n>`); docs/entwurf.md, section 3.1, item 3.
 struct KnownDeviation {
   const std::string testName;
   const std::string reason;
   const std::string reference;
 };
 
-/// Die gelesene Datei `tests/known-deviations.txt`: die Einträge und eine Meldung je Zeile im falschen Format.
+/// The file `tests/known-deviations.txt` after reading: the entries and one message per line in a wrong format.
 ///
-/// **Recherche:** Entwurf 7, *Bekannte Test-Abweichungen* (leere Zeilen und Zeilen mit `#` am Anfang werden
-/// ignoriert; eine Zeile im falschen Format lässt den Test `known-deviations` fehlschlagen).
+/// **Sources:** docs/entwurf.md, section 7, "Bekannte Test-Abweichungen" (empty lines and lines that start with `#` are
+/// ignored; a line in a wrong format makes the test `known-deviations` fail).
 struct KnownDeviations {
   const std::vector<KnownDeviation> entries;
   const std::vector<std::string> formatErrors;
 };
 
-/// Liest den Inhalt von tests/known-deviations.txt.
+/// Reads the content of tests/known-deviations.txt.
 [[nodiscard]] KnownDeviations parseKnownDeviations(std::string_view fileContent);
 
-/// Der Eintrag für `testName` oder nullptr. Zeilen im falschen Format sind nie Einträge.
+/// The entry for `testName` or nullptr. Lines in a wrong format are never entries.
 [[nodiscard]] const KnownDeviation* findKnownDeviation(const KnownDeviations& knownDeviations,
                                                        std::string_view testName);
 
-/// Jedes Problem der Datei für den CTest-Test known-deviations: die Formatfehler, jeder Eintrag, dessen Test nicht in
-/// `registeredTests` steht, und jeder zweite Eintrag für denselben Test. Leer, wenn die Datei stimmt.
+/// Every problem of the file for the CTest test known-deviations: the format errors, every entry whose test is not in
+/// `registeredTests`, and every second entry for the same test. Empty if the file is correct.
 [[nodiscard]] std::vector<std::string> checkKnownDeviations(const KnownDeviations& knownDeviations,
                                                             const std::set<std::string>& registeredTests);
 

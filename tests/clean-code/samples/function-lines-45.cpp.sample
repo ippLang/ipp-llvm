@@ -1,49 +1,49 @@
 // clean-code-sample: expect none
-// Regel 2, erlaubte Grenze: 45 Rumpfzeilen zwischen den Klammerzeilen.
+// Rule 2, allowed boundary: 45 body lines between the lines with the braces.
 int fortyFiveLines(int value) {
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
-  // Füllzeile des Rumpfs
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
   return value;
 }

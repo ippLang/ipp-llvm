@@ -1,5 +1,6 @@
 // clean-code-sample: expect nolint-text
-// Verstoß: clang-tidy befolgt das Unterdrückungswort auch in einer Zeichenkette und meldet die Zahl 2 daneben nicht.
+// Violation: clang-tidy obeys the suppression word also in a string literal and does not report the number 2
+// next to it.
 int doubled(int value) {
   const char* const text = "NOLINT"; return text != nullptr ? value * 2 : 0;
 }

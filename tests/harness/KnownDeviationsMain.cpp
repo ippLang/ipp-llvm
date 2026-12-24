@@ -1,7 +1,6 @@
-// ipp-known-deviations <known-deviations.txt> <registered-tests.txt>: der CTest-Test known-deviations (Entwurf 7).
-// Schlägt fehl bei einer Zeile im falschen Format, bei einem Eintrag ohne angelegten Test und bei einem zweiten
-// Eintrag für denselben Test. <registered-tests.txt> nennt jeden Phasen-Test und End-to-End-Test, einen je Zeile
-// (von CMake geschrieben).
+// ipp-known-deviations <known-deviations.txt> <registered-tests.txt>: the CTest test known-deviations (docs/entwurf.md,
+// section 7). Fails for a line in a wrong format, for an entry without a registered test and for a second entry for the
+// same test. <registered-tests.txt> names every phase test and end-to-end test, one per line (written by CMake).
 
 #include "ExitCode.h"
 #include "KnownDeviations.h"

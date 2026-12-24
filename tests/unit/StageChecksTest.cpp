@@ -1,5 +1,5 @@
-// Tests der Prüf-Schnittstellen der Stufen in diesem Build (Arbeitsplan, Aufgabe M0.2, Nr. 3: in M0 ist keine Stufe
-// gebaut).
+// Tests of the check interfaces of the compiler stages in this build (work plan, task M0.2, item 3: no compiler stage
+// is built in M0).
 
 #include "StageChecks.h"
 

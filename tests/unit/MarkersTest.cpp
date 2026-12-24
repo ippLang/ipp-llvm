@@ -1,4 +1,4 @@
-// Tests des Findens der markierten Zeilen (Test-README, "Markers"; Entwurf 7, Unterschied 2).
+// Tests of finding the marked lines (test README, "Markers"; docs/entwurf.md, section 7, difference 2).
 
 #include "Markers.h"
 #include "TextLines.h"

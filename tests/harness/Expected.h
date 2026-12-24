@@ -6,10 +6,11 @@
 
 namespace ipp::test {
 
-/// Ergebnis einer Prüfung des Testgerüsts: entweder ein Wert oder eine englische Fehlermeldung.
+/// Result of a check of the test harness: either a value or an English error message.
 ///
-/// **Recherche:** `std::expected` aus C++23 (cppreference, *std::expected*) als Vorbild; das Projekt nutzt C++20
-/// (Entwurf 3), deshalb diese kleine Nachbildung. Fehler werden zurückgegeben, nicht geworfen (Entwurf 9).
+/// **Sources:** modelled on `std::expected` from C++23 (cppreference, *std::expected*); the project uses C++20
+/// (docs/entwurf.md, section 3), hence this small imitation. Errors are returned, not thrown (docs/entwurf.md,
+/// section 9).
 template <typename T> class Expected final {
 public:
   static Expected success(T value) {

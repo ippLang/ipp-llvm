@@ -1,6 +1,6 @@
 #pragma once
 
-// Gehört zu header-filter.cpp.sample: der Verstoß steht in einer .h-Datei unter tests/, die HeaderFilterRegex erfasst.
+// Belongs to header-filter.cpp.sample: the violation is in a .h file under tests/ that HeaderFilterRegex covers.
 inline void stopAtZeroInHeader(int count) {
   if(count == 0) return;
   --count;

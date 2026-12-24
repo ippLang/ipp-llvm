@@ -1,5 +1,5 @@
 // clean-code-sample: expect none
-// Abschnitt 9, erlaubt: jeder Rumpf in Klammern; else if ist die Ausnahme.
+// docs/entwurf.md, section 9, allowed: every body in braces; else if is the exception.
 int sign(int value) {
   if(value > 0) {
     return 1;

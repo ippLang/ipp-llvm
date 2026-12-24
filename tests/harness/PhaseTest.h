@@ -11,23 +11,23 @@
 
 namespace ipp::test {
 
-/// Ausgang eines Phasen-Tests.
+/// Verdict of a phase test.
 ///
-/// **Recherche:** Entwurf 7, *Jede Prüfung ist ein CTest-Test* (übersprungen = Exit-Code 77).
+/// **Sources:** docs/entwurf.md, section 7, "Jede Prüfung ist ein CTest-Test" (skipped = exit code 77).
 enum class Verdict { Passed, Skipped, Failed };
 
-/// Ausgang eines Phasen-Tests mit dem Grund (übersprungen) oder der Meldung (fehlgeschlagen).
+/// Outcome of a phase test with the reason (skipped) or the message (failed).
 ///
-/// **Recherche:** Entwurf 7 (Grund auf der Standardausgabe); Test-README, *Reasons for skipping a test*.
+/// **Sources:** docs/entwurf.md, section 7 (reason on standard output); test README, *Reasons for skipping a test*.
 struct PhaseTestOutcome {
   const Verdict verdict;
   const std::string message;
 };
 
-/// Alles, was ein Phasen-Test braucht: Phase, Datei, Inhalt von `tests/current-stage.txt` (leer: Datei fehlt), die
-/// bekannten Test-Abweichungen und die Prüf-Schnittstellen der Stufen.
+/// Everything a phase test needs: phase, file, content of `tests/current-stage.txt` (empty: the file is missing), the
+/// known test deviations and the check interfaces of the compiler stages.
 ///
-/// **Recherche:** Arbeitsplan, Aufgabe M0.2, Nr. 3; Entwurf 7.
+/// **Sources:** work plan, task M0.2, item 3; docs/entwurf.md, section 7.
 struct PhaseTestRequest {
   const Phase phase;
   const SourceFile& file;
@@ -36,12 +36,12 @@ struct PhaseTestRequest {
   const StageChecks& stageChecks;
 };
 
-/// Der CTest-Name `<Phase>:<Pfad relativ zu ipp/>`, z.B. `lexer:valid/arrays.ipp` (Entwurf 7).
+/// The CTest name `<phase>:<path relative to ipp/>`, e.g. `lexer:valid/arrays.ipp` (docs/entwurf.md, section 7).
 [[nodiscard]] std::string phaseTestName(Phase phase, std::string_view relativePath);
 
-/// Führt einen Phasen-Test aus. Reihenfolge der Prüfungen (Entwurf 7, Unterschiede 7 und 9): Grund (e), Kopfkommentar
-/// (ungültig: fehlgeschlagen), Grund (a), bei einer Datei unter `invalid/` die Pflicht zu einer Markierung (wie
-/// `IppSourceFileTest.java`), Gründe (b) und (c), zuletzt der Vergleich mit den Markierungen.
+/// Runs a phase test. Order of the checks (docs/entwurf.md, section 7, differences 7 and 9): reason (e), header comment
+/// (invalid: failed), reason (a), for a file under `invalid/` the required marker (like `IppSourceFileTest.java`),
+/// reasons (b) and (c), last the comparison with the markers.
 [[nodiscard]] PhaseTestOutcome runPhaseTest(const PhaseTestRequest& request);
 
 } // namespace ipp::test

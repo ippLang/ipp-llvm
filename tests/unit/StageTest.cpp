@@ -1,4 +1,4 @@
-// Tests der Schreibweise von Etappen (Test-README, "Stages").
+// Tests of the notation of stages (test README, "Stages").
 
 #include "Stage.h"
 

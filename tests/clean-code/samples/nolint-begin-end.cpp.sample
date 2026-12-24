@@ -1,5 +1,5 @@
 // clean-code-sample: expect nolint-text
-// Verstoß: ein Bereich in Block-Kommentaren schaltet eine Prüfung ohne eine der Ausnahmen aus Regel 2 ab.
+// Violation: a range in block comments switches a check off without one of the exceptions of rule 2.
 int tripled(int value) {
   /* NOLINTBEGIN(readability-magic-numbers) */ return value * 3; /* NOLINTEND(readability-magic-numbers) */
 }

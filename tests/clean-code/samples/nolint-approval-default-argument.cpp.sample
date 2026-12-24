@@ -1,7 +1,7 @@
 // clean-code-sample: expect nolint-approval
-// Regel 2, Verstoß: in Teil 2.3 steht nur der Name approvedFunction, nicht die ganze Zeile unter der Freigabe.
+// Rule 2, violation: part 2.3 holds only the name approvedFunction, not the complete line below the approval.
 int approvedFunction();
-// NOLINTNEXTLINE(readability-function-size): Länge freigegeben vom Besitzer am 05.01.2027: Escape-Folgen
+// NOLINTNEXTLINE(readability-function-size): length approved by the owner on 05.01.2027: escape sequences
 int otherFunction(int first, int second, int third, int fourth, int fifth = approvedFunction()) {
   return first + second + third + fourth + fifth;
 }

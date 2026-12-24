@@ -11,26 +11,26 @@
 
 namespace ipp::test {
 
-/// Was der Vergleich der Meldungen mit den Markierungen braucht.
+/// What the comparison of the diagnostics with the markers needs.
 ///
-/// **Recherche:** Test-README, Abschnitt *Markers* (Menge der Zeilen; mehrere Fehler auf einer Zeile zählen als
-/// einer) und Tabelle der Ordner (in `valid/` sind Warnungen erlaubt); `IppSourceFileTest.java` (`assertValid`,
-/// `assertInvalid`); Entwurf 7, Unterschied 9.
+/// **Sources:** test README, section *Markers* (set of lines; several errors on one line count as one) and table of the
+/// folders (warnings are allowed in `valid/`); `IppSourceFileTest.java` (`assertValid`, `assertInvalid`);
+/// docs/entwurf.md, section 7, difference 9.
 struct MarkerComparisonInput {
   const Phase testedPhase;
   const TestFolder& folder;
   const MarkedLines& markedLines;
-  /// Die Meldungen aller Phasen vom Lexer bis zur getesteten Phase.
+  /// The diagnostics of all phases from the lexer up to the tested phase.
   const std::vector<Diagnostic>& diagnostics;
 };
 
-/// Vergleicht die Zeilen der Meldungen mit den markierten Zeilen. Fehler: im Test der Phase des Ordners
-/// `invalid/<Phase>/` genau auf den mit `// expect-error` markierten Zeilen, in jedem anderen Test keine. Warnungen:
-/// nur im Test der Phase des Ordners `invalid/<Phase>/` und nur, wenn die Datei `// expect-warning` enthält; in
-/// `valid/` nie, wie in `IppSourceFileTest.java` (Entwurf 7, Unterschied 9 (g5)).
+/// Compares the lines of the diagnostics with the marked lines. Errors: in the test of the phase of the folder
+/// `invalid/<phase>/` exactly on the lines marked with `// expect-error`, in every other test none. Warnings: only in
+/// the test of the phase of the folder `invalid/<phase>/` and only if the file contains `// expect-warning`; never in
+/// `valid/`, like in `IppSourceFileTest.java` (docs/entwurf.md, section 7, difference 9 (g5)).
 [[nodiscard]] PhaseTestOutcome compareWithMarkers(const MarkerComparisonInput& input, const std::string& relativePath);
 
-/// Beschreibt jede Meldung in einer eigenen Zeile, z.B. `line 4 error: unknown character`, oder `no diagnostics`.
+/// Describes every diagnostic on a line of its own, e.g. `line 4 error: unknown character`, or `no diagnostics`.
 [[nodiscard]] std::string describeDiagnostics(const std::vector<Diagnostic>& diagnostics);
 
 } // namespace ipp::test

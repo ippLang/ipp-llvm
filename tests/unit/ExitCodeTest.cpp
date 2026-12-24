@@ -1,4 +1,4 @@
-// Tests der Exit-Codes der Testprogramme (Entwurf 7: ein übersprungener Test endet mit 77).
+// Tests of the exit codes of the test programs (docs/entwurf.md, section 7: a skipped test ends with 77).
 
 #include "ExitCode.h"
 

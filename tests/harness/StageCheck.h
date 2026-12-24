@@ -7,24 +7,25 @@
 
 namespace ipp::test {
 
-/// Ob eine Stufe schon gebaut ist.
+/// Whether a compiler stage is already built.
 ///
-/// **Recherche:** Entwurf 7, Unterschied 3 (eine Stufe, die noch nicht gebaut ist, meldet das dem Testgerüst).
+/// **Sources:** docs/entwurf.md, section 7, difference 3 (a compiler stage that is not built yet reports that to the
+/// test harness).
 enum class StageStatus { Built, NotBuilt };
 
-/// Was eine Stufe zu einer Datei meldet: ob sie gebaut ist, und ihre Meldungen.
+/// What a compiler stage reports about a file: whether it is built, and its diagnostics.
 ///
-/// **Recherche:** Arbeitsplan, Aufgabe M0.2, Nr. 3; Entwurf 7, Unterschied 3.
+/// **Sources:** work plan, task M0.2, item 3; docs/entwurf.md, section 7, difference 3.
 struct StageReport {
   const StageStatus status;
   const std::vector<Diagnostic> diagnostics;
 };
 
-/// Schnittstelle, über die das Testgerüst eine Stufe (Lexer, Präprozessor, Parser, Analyzer) eine Datei prüfen lässt.
+/// Interface through which the test harness lets a compiler stage (lexer, preprocessor, parser, analyzer) check a file.
 ///
-/// **Recherche:** Arbeitsplan, Aufgabe M0.2, Nr. 3 (eine Schnittstelle je Stufe, Meldungen mit Zeile und Art,
-/// "nicht gebaut" über diese Schnittstelle); Entwurf 7, Unterschied 3; Entwurf 9.1, Regel 12 (eine gebaute Stufe
-/// kommt als neue Klasse hinter diese Schnittstelle).
+/// **Sources:** work plan, task M0.2, item 3 (one interface per compiler stage, diagnostics with line and kind, "not
+/// built" through this interface); docs/entwurf.md, section 7, difference 3; docs/entwurf.md, section 9.1, rule 12 (a
+/// compiler stage that is built is added as a new class behind this interface).
 class StageCheck {
 public:
   StageCheck() = default;
@@ -34,7 +35,8 @@ public:
   StageCheck& operator=(StageCheck&&) = delete;
   virtual ~StageCheck() = default;
 
-  /// Lässt die Stufe `file` für das Ziel `Target` = `win`, `Arch` = `x86_64` prüfen (Entwurf 7).
+  /// Lets the compiler stage check `file` for the target `Target` = `win`, `Arch` = `x86_64` (docs/entwurf.md,
+  /// section 7).
   [[nodiscard]] virtual StageReport check(const SourceFile& file) const = 0;
 };
 

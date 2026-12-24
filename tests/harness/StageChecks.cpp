@@ -16,8 +16,8 @@ const StageCheck& stageCheckFor(const StageChecks& stageChecks, Phase phase) {
   llvm_unreachable("every Phase has a stage check");
 }
 
-// Jede Stufe ersetzt hier ihren NotBuiltStageCheck in der Etappe, die sie baut (Lexer M1, Präprozessor M2, Parser und
-// Analyzer M3, Entwurf 5).
+// Every compiler stage replaces its NotBuiltStageCheck here in the stage M<n> that builds it (lexer M1, preprocessor
+// M2, parser and analyzer M3, docs/entwurf.md, section 5).
 StageChecks createStageChecks() {
   return StageChecks{
       std::make_unique<NotBuiltStageCheck>(),

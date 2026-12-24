@@ -1,5 +1,5 @@
-// Tests des Laufs der Stufen eines Phasen-Tests: Gründe (b) und (c) und der Vergleich mit den Markierungen
-// (Test-README, Tabelle der Ordner, "Markers" und "Reasons for skipping a test"; Entwurf 7, Unterschied 9).
+// Tests of running the compiler stages of a phase test: reasons (b) and (c) and the comparison with the markers (test
+// README, table of the folders, "Markers" and "Reasons for skipping a test"; docs/entwurf.md, section 7, difference 9).
 
 #include "PhaseTestCase.h"
 
@@ -8,7 +8,7 @@
 namespace ipp::test {
 namespace {
 
-// Die Beispiele der Test-README, Abschnitt "Markers", mit einem Kopfkommentar.
+// The examples of the test README, section "Markers", with a header comment.
 constexpr std::string_view MARKED_ERROR_FILE = "// stage: M1\n"
                                                "fn f() {\n"
                                                "// expect-error\n"
@@ -83,7 +83,8 @@ TEST(PhaseTestStages, fileOfLaterPhaseFolderPassesEarlierPhaseWithoutErrors) {
   EXPECT_EQ(outcome.verdict, Verdict::Passed) << outcome.message;
 }
 
-// Entwurf 7, Unterschied 9 (g6): Auch der Lexer-Test einer Datei unter invalid/parser/ ohne Markierung schlägt fehl.
+// docs/entwurf.md, section 7, difference 9 (g6): the lexer test of a file under invalid/parser/ without a marker fails
+// as well.
 TEST(PhaseTestStages, unmarkedFileOfLaterPhaseFolderFailsEarlierPhase) {
   const auto outcome = runLexerTest("invalid/parser/x.ipp", UNMARKED_FILE, builtStage());
   EXPECT_EQ(outcome.verdict, Verdict::Failed);
@@ -128,15 +129,15 @@ TEST(PhaseTestStages, warningOnUnmarkedLineFailsInFileWithWarningMarker) {
   EXPECT_EQ(outcome.verdict, Verdict::Failed);
 }
 
-// Entwurf 7, Unterschied 9 (g5), wie Java: `assertValid` prüft nur, dass keine Phase einen Fehler meldet; Warnungen in
-// valid/ werden nie verglichen, auch nicht mit `// expect-warning`.
+// docs/entwurf.md, section 7, difference 9 (g5), like Java: `assertValid` only checks that no phase reports an error;
+// warnings in valid/ are never compared, not even with `// expect-warning`.
 TEST(PhaseTestStages, javaWarningMarkerOfValidFileIsNotCompared) {
   const auto outcome = runAnalyzerTest("valid/x.ipp", MARKED_WARNING_FILE, builtStage());
   EXPECT_EQ(outcome.verdict, Verdict::Passed) << outcome.message;
 }
 
-// Entwurf 7, Unterschied 9 (g5): auch eine Warnung auf einer nicht markierten Zeile einer Datei unter valid/ ist
-// erlaubt.
+// docs/entwurf.md, section 7, difference 9 (g5): a warning on an unmarked line of a file under valid/ is allowed as
+// well.
 TEST(PhaseTestStages, javaWarningInValidFileIsAllowed) {
   const auto outcome = runAnalyzerTest("valid/x.ipp", UNMARKED_FILE, builtStage({warningOnLine(3)}));
   EXPECT_EQ(outcome.verdict, Verdict::Passed) << outcome.message;
@@ -147,8 +148,7 @@ TEST(PhaseTestStages, warningMarkerIsNotComparedInEarlierPhaseTest) {
   EXPECT_EQ(outcome.verdict, Verdict::Passed) << outcome.message;
 }
 
-// Wie Java: `assertInvalid` nimmt eine Datei unter invalid/ mit nur einer Warnungs-Markierung an; sie darf keinen
-// Fehler melden.
+// Like Java: `assertInvalid` accepts a file under invalid/ with only a warning marker; it must not report an error.
 TEST(PhaseTestStages, javaInvalidFileWithOnlyWarningMarkerMustReportNoError) {
   const auto outcome =
       runAnalyzerTest("invalid/analyzer/x.ipp", MARKED_WARNING_FILE, builtStage({warningOnLine(4), errorOnLine(4)}));

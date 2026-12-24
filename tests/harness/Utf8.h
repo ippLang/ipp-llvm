@@ -6,19 +6,19 @@
 
 namespace ipp::test {
 
-/// Ein Unicode-Zeichen, das aus UTF-8-Bytes gelesen wurde, zusammen mit der Zahl seiner Bytes.
+/// A Unicode character that was read from UTF-8 bytes, together with the number of its bytes.
 ///
-/// **Recherche:** RFC 3629, Abschnitte 3 und 4 (gültige Byte-Folgen: keine überlangen Formen, keine Surrogate,
-/// höchstens U+10FFFF); Spec 1 (eine `.ipp`-Datei muss gültiges UTF-8 sein).
+/// **Sources:** RFC 3629, sections 3 and 4 (valid byte sequences: no overlong forms, no surrogates, at most U+10FFFF);
+/// spec 1 (a `.ipp` file must be valid UTF-8).
 struct CodePoint {
   const char32_t value;
   const std::size_t byteCount;
 };
 
-/// Liest das Zeichen, das bei Byte `offset` von `text` beginnt; leer, wenn die Bytes dort kein gültiges UTF-8 sind.
+/// Reads the character that starts at byte `offset` of `text`; empty if the bytes there are not valid UTF-8.
 [[nodiscard]] std::optional<CodePoint> decodeCodePoint(std::string_view text, std::size_t offset);
 
-/// Sagt, ob `text` nur aus gültigen UTF-8-Folgen besteht.
+/// Tells whether `text` consists only of valid UTF-8 sequences.
 [[nodiscard]] bool isValidUtf8(std::string_view text);
 
 } // namespace ipp::test

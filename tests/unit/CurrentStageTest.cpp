@@ -1,4 +1,5 @@
-// Tests des Lesens von tests/current-stage.txt (Test-README, "The current stage"; Entwurf 7, Unterschiede 1 und 2).
+// Tests of reading tests/current-stage.txt (test README, "The current stage"; docs/entwurf.md, section 7, differences 1
+// and 2).
 
 #include "CurrentStage.h"
 

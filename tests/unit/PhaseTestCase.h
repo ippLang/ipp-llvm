@@ -9,9 +9,9 @@
 
 namespace ipp::test {
 
-/// Ein Phasen-Test, wie ihn die Tests des Testgerüsts ohne Dateien aufbauen.
+/// A phase test as the tests of the test harness set it up without files.
 ///
-/// **Recherche:** Arbeitsplan, Aufgabe M0.2, Nr. 4; Entwurf 7.
+/// **Sources:** work plan, task M0.2, item 4; docs/entwurf.md, section 7.
 struct PhaseTestCase {
   const Phase phase;
   const std::string relativePath;
@@ -20,17 +20,17 @@ struct PhaseTestCase {
   const std::string knownDeviationsContent{};
 };
 
-/// Die Antwort einer gebauten Stufe mit diesen Meldungen.
+/// The answer of a built compiler stage with these diagnostics.
 [[nodiscard]] StageReport builtStage(const std::vector<Diagnostic>& diagnostics = {});
 
-/// Die Antwort einer Stufe, die noch nicht gebaut ist.
+/// The answer of a compiler stage that is not built yet.
 [[nodiscard]] StageReport notBuiltStage();
 
-/// Prüf-Schnittstellen, die mit festen Antworten antworten, eine je Phase.
+/// Check interfaces that give fixed answers, one per phase.
 [[nodiscard]] StageChecks fixedStageChecks(const StageReport& lexer, const StageReport& preprocessor,
                                            const StageReport& parser, const StageReport& analyzer);
 
-/// Führt den Phasen-Test `testCase` mit den Prüf-Schnittstellen `stageChecks` aus.
+/// Runs the phase test `testCase` with the check interfaces `stageChecks`.
 [[nodiscard]] PhaseTestOutcome runPhaseTestCase(const PhaseTestCase& testCase, const StageChecks& stageChecks);
 
 } // namespace ipp::test

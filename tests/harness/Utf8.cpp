@@ -14,9 +14,9 @@ constexpr unsigned char CONTINUATION_TAG = 0x80;
 constexpr unsigned char CONTINUATION_PAYLOAD = 0x3F;
 constexpr unsigned CONTINUATION_PAYLOAD_BITS = 6;
 
-/// Form eines ersten Bytes einer UTF-8-Folge: Maske, Kennung, Länge der Folge und kleinster erlaubter Wert.
+/// Form of a first byte of a UTF-8 sequence: mask, tag, length of the sequence and smallest allowed value.
 ///
-/// **Recherche:** RFC 3629, Abschnitt 3 (Tabelle der Byte-Folgen) und Abschnitt 10 (überlange Formen).
+/// **Sources:** RFC 3629, section 3 (table of the byte sequences) and section 10 (overlong forms).
 struct LeadByteForm {
   const unsigned char mask;
   const unsigned char tag;

@@ -1,4 +1,4 @@
-// Tests des Leerraums aus Entwurf 7, Unterschied 2.
+// Tests of the whitespace from docs/entwurf.md, section 7, difference 2.
 
 #include "Whitespace.h"
 
@@ -33,7 +33,7 @@ TEST(Whitespace, characterNextToARangeIsNotWhitespace) {
   EXPECT_FALSE(isJavaWhitespace(U'\u200B'));
 }
 
-// Wie Javas `Character.isWhitespace`: U+FEFF (BOM) ist kein Leerraum, `String.strip()` entfernt ihn nicht.
+// Like Java's `Character.isWhitespace`: U+FEFF (BOM) is not whitespace, `String.strip()` does not remove it.
 TEST(Whitespace, byteOrderMarkIsNotWhitespace) {
   EXPECT_FALSE(isJavaWhitespace(U'\uFEFF'));
 }

@@ -1,4 +1,4 @@
-// Tests von IPP_REQUIRE_STAGE (Entwurf 5, "Etappe eines Einheitentests").
+// Tests of IPP_REQUIRE_STAGE (docs/entwurf.md, section 5, "Etappe eines Einheitentests").
 
 #include "StageRequirement.h"
 #include "RequireStage.h"
@@ -8,7 +8,7 @@
 namespace ipp::test {
 namespace {
 
-// Das Beispiel aus Entwurf 5: Ein Test der Etappe M1 wird in M0 übersprungen.
+// The example from docs/entwurf.md, section 5: a test of stage M1 is skipped in M0.
 TEST(StageRequirement, laterRequiredStageIsSkipped) {
   const auto requirement = checkStageRequirement("M1", "M0\n");
   EXPECT_EQ(requirement.verdict, RequirementVerdict::Skip);
@@ -31,13 +31,13 @@ TEST(StageRequirement, missingCurrentStageFails) {
   EXPECT_EQ(checkStageRequirement("M0", std::nullopt).verdict, RequirementVerdict::Fail);
 }
 
-// Mit der Etappe M0 läuft der Test in jeder Etappe, der Rumpf wird erreicht.
+// With the stage M0 the test runs in every stage, the body is reached.
 TEST(StageRequirement, macroWithStageM0RunsTheTest) {
   IPP_REQUIRE_STAGE(M0);
   SUCCEED();
 }
 
-// Gegenfall: Mit der Etappe M12 wird der Test bis M12 übersprungen (Grund (a)); CTest zählt ihn als übersprungen.
+// Opposite case: with the stage M12 the test is skipped until M12 (reason (a)); CTest counts it as skipped.
 TEST(StageRequirement, macroWithStageM12SkipsTheTestBeforeM12) {
   IPP_REQUIRE_STAGE(M12);
   SUCCEED();

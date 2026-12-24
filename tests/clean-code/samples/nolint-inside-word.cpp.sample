@@ -1,5 +1,5 @@
 // clean-code-sample: expect nolint-text
-// Verstoß: clang-tidy befolgt das Unterdrückungswort auch innerhalb eines längeren Worts.
+// Violation: clang-tidy obeys the suppression word also inside a longer word.
 int doubled(int value) {
   return value * 2; // XNOLINT
 }

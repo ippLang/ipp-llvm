@@ -8,9 +8,9 @@
 
 namespace ipp::test {
 
-/// Grund (a) für das Überspringen eines Phasen-Tests: Die Lexer-Phase läuft ab der aktuellen Etappe M1 für jede Datei,
-/// die Präprozessor-Phase ab M2; in jedem anderen Fall wird eine Datei übersprungen, deren Etappe später ist als die
-/// aktuelle (Test-README, *Which phase tests run*). Leer, wenn der Test aus diesem Grund nicht übersprungen wird.
+/// Reason (a) for skipping a phase test: the lexer phase runs for every file from the current stage M1 on, the
+/// preprocessor phase from M2 on; in every other case a file is skipped if its stage is later than the current one
+/// (test README, *Which phase tests run*). Empty if the test is not skipped for this reason.
 [[nodiscard]] std::optional<std::string> phaseStageSkipReason(Phase phase, Stage fileStage, Stage currentStage);
 
 } // namespace ipp::test

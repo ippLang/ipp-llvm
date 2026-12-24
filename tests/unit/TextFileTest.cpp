@@ -1,4 +1,4 @@
-// Tests des Lesens einer ganzen Datei als Bytes.
+// Tests of reading a whole file as bytes.
 
 #include "TextFile.h"
 

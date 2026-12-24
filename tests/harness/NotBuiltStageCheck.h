@@ -4,10 +4,10 @@
 
 namespace ipp::test {
 
-/// Prüf-Schnittstelle einer Stufe, die noch nicht gebaut ist: meldet immer `StageStatus::NotBuilt`.
+/// Check interface of a compiler stage that is not built yet: always reports `StageStatus::NotBuilt`.
 ///
-/// **Recherche:** Entwurf 7, Unterschied 3 und Grund (c); Arbeitsplan, Aufgabe M0.2, Nr. 3 (in M0 ist keine Stufe
-/// gebaut).
+/// **Sources:** docs/entwurf.md, section 7, difference 3 and reason (c); work plan, task M0.2, item 3 (no compiler
+/// stage is built in M0).
 class NotBuiltStageCheck final : public StageCheck {
 public:
   [[nodiscard]] StageReport check(const SourceFile& file) const override;

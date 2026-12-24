@@ -12,11 +12,11 @@
    (rule 7 does not apply there). CLion's clang-tidy comes without clang's own headers (stddef.h …), so the folder
    of these headers of the build's compiler is added with --compiler-headers.
 3. The checks of this script on every .cpp and .h file under src/ and tests/ (except the samples):
-   rule 5 (at most 500 lines per file), the two texts of rule 2 after NOLINTNEXTLINE(readability-function-size),
-   every approval of a longer function (with the complete line below it) in docs/arbeitsplan.md, part 2.3, and that the
-   character sequence NOLINT occurs nowhere else: also not inside a word (XNOLINT) or a string literal, because
-   clang-tidy obeys it there as well (docs/entwurf.md, section 9.1, "Prüfung"). Code that needs this text writes
-   "NO" "LINT".
+   rule 5 (at most 500 lines per file), the two texts of rule 2 after NOLINTNEXTLINE(readability-function-size)
+   ("dispatcher" and "length approved by the owner on <DD.MM.YYYY>: <reason>"), every approval of a longer function
+   (with the complete line below it) in docs/arbeitsplan.md, part 2.3, and that the character sequence NOLINT occurs
+   nowhere else: also not inside a word (XNOLINT) or a string literal, because clang-tidy obeys it there as well
+   (docs/entwurf.md, section 9.1, "Prüfung"). Code that needs this text writes "NO" "LINT".
 
 Exit code: 0 without findings, 1 with findings, 77 (skipped) if clang-tidy does not exist, e.g. when ctest runs
 outside CLion's Flatpak sandbox.
@@ -53,9 +53,9 @@ REQUIRED_SAMPLE_EXPECTATIONS = {
 }
 SUPPRESSION_WORD = "NOLINT"
 
-DISPATCHER_SUPPRESSION = "// NOLINTNEXTLINE(readability-function-size): Verteiler"
+DISPATCHER_SUPPRESSION = "// NOLINTNEXTLINE(readability-function-size): dispatcher"
 APPROVAL_SUPPRESSION = re.compile(
-    r"// NOLINTNEXTLINE\(readability-function-size\): Länge freigegeben vom Besitzer am "
+    r"// NOLINTNEXTLINE\(readability-function-size\): length approved by the owner on "
     r"(\d{2}\.\d{2}\.\d{4}): (.+)")
 
 # "<path>:<line>:<column>: error: <text> [<checks>]"; a diagnostic about the command line has no location.

@@ -1,0 +1,6 @@
+// clean-code-sample: expect nolint-text
+// Rule 2, violation: an approval in the former German wording; only the two English texts are allowed.
+// NOLINTNEXTLINE(readability-function-size): Länge freigegeben vom Besitzer am 05.01.2027: Escape-Folgen
+int approvedFunction(int first, int second, int third, int fourth, int fifth) {
+  return first + second + third + fourth + fifth;
+}
