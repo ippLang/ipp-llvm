@@ -41,7 +41,8 @@ Nothing is copied, and nothing in the submodule is changed here.
 LLVM is built with the GCC of CLion's Flatpak sandbox (Freedesktop SDK). Its libstdc++ is the oldest one on this
 machine, so the libraries link both in CLion and on the host (newer GCC).
 
-Configuration: `LLVM_ENABLE_PROJECTS=lld` (LLVM itself is always built), target `X86` (covers Windows and Linux x86-64), `Release` with assertions.
+Configuration: `LLVM_ENABLE_PROJECTS=lld` (LLVM itself is always built), target `X86` (covers Windows and Linux x86-64), `Release` with assertions,
+`LLVM_INSTALL_GTEST=ON` (installs LLVM's GoogleTest for the unit tests of this project).
 The exact commands are in `scripts/build-llvm.sh`.
 
 ## Build and test this project
@@ -56,15 +57,28 @@ In a terminal, inside CLion's Flatpak sandbox so that the same GCC is used as in
 
 ## Current state
 
-`src/main.cpp` is only an environment smoke test: it creates the LLVM IR for a `main` that returns 42 and writes an
-object file. It is not the i++ compiler yet.
+Stage M0 (setup). `src/main.cpp` is only an environment smoke test: it creates the LLVM IR for a `main` that returns
+42 and writes an object file. It is not the i++ compiler yet.
 
-There are two CTest tests (`cmake/smoke-test.cmake`); each passes when the program returns 42:
+The current stage is in `tests/current-stage.txt`. `ctest --preset debug` runs these CTest tests:
 
-- `smoke-linux`: `ippc` writes `smoke.o`, the C++ compiler links it, the program runs.
-- `smoke-windows`: `ippc` writes `smoke.obj` for `x86_64-pc-windows-msvc`, `lld-link` from the LLVM build links it
-  into `smoke.exe`, Wine runs it. Inside CLion's Flatpak sandbox Wine is started on the host with
-  `flatpak-spawn --host`. Without Wine the test is not registered (CMake prints a message).
+- `smoke-linux` (`cmake/smoke-test.cmake`): `ippc` writes `smoke.o`, the C++ compiler links it, the program must
+  return 42.
+- `smoke-windows`: `ippc` writes `smoke.obj` for `x86_64-pc-windows-msvc`, `lld-link` from the LLVM installation
+  links it into `smoke.exe`, Wine runs it, and it must return 42. Inside CLion's Flatpak sandbox Wine is started on
+  the host with `flatpak-spawn --host`. Without Wine or `lld-link` the test is still registered and skipped (exit
+  code 77, the reason on standard output).
+- Phase tests `<phase>:<path>`, e.g. `lexer:valid/arrays.ipp`: one per `.ipp` file under `valid/` and `invalid/` of
+  the submodule's test folder and per phase (lexer, preprocessor, parser, analyzer), run by `ipp-phase-test`
+  (`tests/harness/`). No stage of the compiler exists yet, and every test file has the stage M1 or later, so every
+  phase test is skipped with the reason `stage M<n> is later than current stage M0`.
+- `known-deviations`: checks the format of `tests/known-deviations.txt` and that every entry names a registered test.
+- The unit tests of the harness (`tests/unit/`, GoogleTest from the LLVM installation), one CTest test each.
+- `clean-code`: `scripts/check-clean-code.py` runs CLion's `clang-tidy` with `.clang-tidy` over every `.cpp` file
+  under `src/` and `tests/` and checks the file length and the `NOLINTNEXTLINE` texts; it first tests itself on the
+  samples in `tests/clean-code/samples/`. Outside CLion's sandbox (no `clang-tidy`) it is skipped.
+
+C++ files are formatted with `.clang-format`.
 
 By hand:
 
