@@ -1,6 +1,10 @@
+// clean-code-sample: expect none
 #pragma once
 
-// Belongs to header-filter.cpp.sample: the violation is in a .h file under tests/ that HeaderFilterRegex covers.
+#include "IncludedIndirectly.h"
+
+// Belongs to header-filter.cpp.sample, which gets the finding: the violation is in a .h file under tests/ that
+// HeaderFilterRegex covers.
 inline void stopAtZeroInHeader(int count) {
   if(count == 0) return;
   --count;

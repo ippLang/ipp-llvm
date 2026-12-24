@@ -6,7 +6,8 @@
    The samples are checked with clang-tidy (-x c++, --config-file=.clang-tidy, so with rule 7) and with the checks
    of this script, against the sample work plan tests/clean-code/samples/arbeitsplan.md.sample. "as <path>" checks
    the sample with the clang-tidy arguments of a file at <path> (e.g. under tests/, without magic numbers); without
-   it the arguments of a file under src/ are used.
+   it the arguments of a file under src/ are used. Every header in tests/clean-code/samples/include/ names its
+   finding of the checks of this script in the same way; a clang-tidy finding in it belongs to the including sample.
 2. clang-tidy with .clang-tidy on every .cpp file under src/ and tests/ (except the samples), with the compiler flags
    of compile_commands.json in the build folder; for files under tests/ without readability-magic-numbers
    (rule 7 does not apply there). CLion's clang-tidy comes without clang's own headers (stddef.h …), so the folder
@@ -16,7 +17,9 @@
    ("dispatcher" and "length approved by the owner on <DD.MM.YYYY>: <reason>"), every approval of a longer function
    (with the complete line below it) in docs/arbeitsplan.md, part 2.3, and that the character sequence NOLINT occurs
    nowhere else: also not inside a word (XNOLINT) or a string literal, because clang-tidy obeys it there as well
-   (docs/entwurf.md, section 9.1, "Prüfung"). Code that needs this text writes "NO" "LINT".
+   (docs/entwurf.md, section 9.1, "Prüfung"). Code that needs this text writes "NO" "LINT". A .h file that no .cpp
+   file includes, directly or indirectly, is a finding too, because clang-tidy never sees it; which headers were
+   included is what clang itself reports in the runs of item 2 (option -H).
 
 Exit code: 0 without findings, 1 with findings, 77 (skipped) if clang-tidy does not exist, e.g. when ctest runs
 outside CLion's Flatpak sandbox.
@@ -38,6 +41,7 @@ EXIT_SKIPPED = 77
 
 MAX_FILE_LINES = 500
 SAMPLES_FOLDER = Path("tests/clean-code/samples")
+SAMPLE_HEADERS_FOLDER = SAMPLES_FOLDER / "include"
 SAMPLE_PLAN = SAMPLES_FOLDER / "arbeitsplan.md.sample"
 WORK_PLAN = Path("docs/arbeitsplan.md")
 CHECKED_FOLDERS = (Path("src"), Path("tests"))
@@ -49,7 +53,7 @@ NO_FINDING = "none"
 # Every automatic rule has a sample that violates it and one at the allowed boundary (task M0.2, item 5).
 REQUIRED_SAMPLE_EXPECTATIONS = {
     NO_FINDING, "function-size-lines", "function-size-nesting", "function-size-parameters", "magic-number",
-    "braces", "file-length", "nolint-text", "nolint-approval",
+    "braces", "file-length", "nolint-text", "nolint-approval", "not-included",
 }
 SUPPRESSION_WORD = "NOLINT"
 
@@ -62,6 +66,8 @@ APPROVAL_SUPPRESSION = re.compile(
 CLANG_TIDY_DIAGNOSTIC = re.compile(
     r"^(?:(?P<path>.+?):(?P<line>\d+):\d+: )?(?P<severity>warning|error|note): (?P<text>.*?)"
     r"(?: \[(?P<checks>[^\]]+)\])?$")
+# "<one dot per include level> <path>": what clang's option -H writes to standard error for every included header.
+INCLUDED_HEADER = re.compile(r"^\.+ (.+)$", re.MULTILINE)
 FUNCTION_SIZE_NOTES = (
     ("lines including whitespace and comments", "function-size-lines"),
     ("nesting level", "function-size-nesting"),
@@ -83,6 +89,13 @@ class Finding:
 
     def __str__(self):
         return f"{self.path}:{self.line}: {self.kind}: {self.text}"
+
+
+@dataclass(frozen=True)
+class TidyResult:
+    """The result of one clang-tidy run: its findings and the paths of all headers it read."""
+    findings: list
+    headers: set
 
 
 @dataclass(frozen=True)
@@ -136,25 +149,30 @@ def parse_clang_tidy_output(output, checked_file, source_dir):
 
 
 def run_clang_tidy(command, checked_file, source_dir):
-    """Runs one clang-tidy command and returns its findings; a failure without a parsed finding is a finding too."""
+    """Runs one clang-tidy command and returns its result; a failure without a parsed finding is a finding too."""
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     findings = parse_clang_tidy_output(result.stdout + result.stderr, checked_file, source_dir)
     if result.returncode != 0 and not findings:
-        output = (result.stdout + result.stderr).strip()
+        output = INCLUDED_HEADER.sub("", result.stdout + result.stderr).strip()
         findings.append(Finding(checked_file, 0, "clang-tidy-failed", f"exit code {result.returncode}: {output}"))
-    return findings
+    return TidyResult(findings, set(INCLUDED_HEADER.findall(result.stderr)))
 
 
 def run_in_parallel(jobs, source_dir):
-    """Runs (command, relative path) jobs of clang-tidy in parallel; returns the findings of each job, in job order."""
+    """Runs (command, relative path) jobs of clang-tidy in parallel; returns the result of each job, in job order."""
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as executor:
         return list(executor.map(lambda job: run_clang_tidy(job[0], job[1], source_dir), jobs))
 
 
+def headers_read(results):
+    """The resolved paths of all headers that the clang-tidy runs with these results read."""
+    return {Path(header).resolve() for header in set().union(*(result.headers for result in results))}
+
+
 def tidy_arguments(arguments, location):
-    """The clang-tidy arguments for a file at `location` (relative to the repository): the compiler headers and, under
-    tests/, no readability-magic-numbers (rule 7 does not apply to test code)."""
-    extra = []
+    """The clang-tidy arguments for a file at `location` (relative to the repository): the list of included headers, the
+    compiler headers and, under tests/, no readability-magic-numbers (rule 7 does not apply to test code)."""
+    extra = ["--extra-arg=-H"]
     if arguments.compiler_headers:
         # After every other include folder, like clang's own headers, which CLion's clang-tidy does not bring.
         extra.append(f"--extra-arg=-idirafter{arguments.compiler_headers}")
@@ -228,10 +246,19 @@ def check_suppressions(relative_path, text, approvals):
     return findings
 
 
-def check_with_script(source_dir, path, approvals):
+def check_inclusion(relative_path, path, included_headers):
+    """A .h file outside `included_headers` is a finding, because clang-tidy did not check it."""
+    if path.suffix != ".h" or path.resolve() in included_headers:
+        return []
+    return [Finding(relative_path, 0, "not-included",
+                    "no .cpp file of the build includes it, directly or indirectly, so clang-tidy cannot check it")]
+
+
+def check_with_script(source_dir, path, approvals, included_headers):
     relative_path = path.relative_to(source_dir).as_posix()
     text = path.read_text(encoding="utf-8")
-    return check_file_length(relative_path, text) + check_suppressions(relative_path, text, approvals)
+    return (check_file_length(relative_path, text) + check_suppressions(relative_path, text, approvals)
+            + check_inclusion(relative_path, path, included_headers))
 
 
 # ---- Self-test with the samples ------------------------------------------------------------------------------------
@@ -253,18 +280,21 @@ def sample_job(source_dir, arguments, sample):
 
 
 def self_test(source_dir, arguments):
-    """Checks every sample and returns the problems of the check itself (empty if it works). A finding in a header
-    that a sample includes belongs to that sample."""
-    samples = sorted((source_dir / SAMPLES_FOLDER).glob("*.cpp.sample"))
+    """Checks every sample and returns the problems of the check itself (empty if it works). A clang-tidy finding in a
+    header that a sample includes belongs to that sample."""
+    cpp_samples = sorted((source_dir / SAMPLES_FOLDER).glob("*.cpp.sample"))
+    samples = cpp_samples + sorted((source_dir / SAMPLE_HEADERS_FOLDER).glob("*.h"))
     approvals = read_approvals(source_dir / SAMPLE_PLAN)
-    tidy_findings = run_in_parallel([sample_job(source_dir, arguments, sample) for sample in samples], source_dir)
+    results = run_in_parallel([sample_job(source_dir, arguments, sample) for sample in cpp_samples], source_dir)
+    tidy_findings = {sample: result.findings for sample, result in zip(cpp_samples, results)}
+    included_headers = headers_read(results)
     problems = []
     expectations = set()
-    for sample, sample_findings in zip(samples, tidy_findings):
+    for sample in samples:
         relative_path = sample.relative_to(source_dir).as_posix()
         expected, _ = sample_expectation(sample)
         expectations.add(expected)
-        found = sample_findings + check_with_script(source_dir, sample, approvals)
+        found = tidy_findings.get(sample, []) + check_with_script(source_dir, sample, approvals, included_headers)
         expected_kinds = [] if expected == NO_FINDING else [expected]
         if expected is None or [finding.kind for finding in found] != expected_kinds:
             details = "".join(f"\n    {finding}" for finding in found) or " no finding"
@@ -306,12 +336,14 @@ def check_repository(source_dir, arguments):
                         "not in compile_commands.json, so clang-tidy cannot check it")
                 for path in sources if path.resolve() not in compiled]
     jobs = [clang_tidy_job(source_dir, arguments, path) for path in sources if path.resolve() in compiled]
+    results = run_in_parallel(jobs, source_dir)
     # A diagnostic in a header included by several files is reported once.
-    findings += dict.fromkeys(finding for job_findings in run_in_parallel(jobs, source_dir) for finding in job_findings)
+    findings += dict.fromkeys(finding for result in results for finding in result.findings)
+    included_headers = headers_read(results)
     approvals = read_approvals(source_dir / WORK_PLAN)
     all_files = checked_files(source_dir, {".cpp", ".h"})
     for path in all_files:
-        findings += check_with_script(source_dir, path, approvals)
+        findings += check_with_script(source_dir, path, approvals, included_headers)
     return findings, len(sources), len(all_files)
 
 
