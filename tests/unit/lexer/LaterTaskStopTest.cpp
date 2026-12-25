@@ -41,9 +41,10 @@ TEST(LexerLaterTaskDeathTest, backslashStopsWithTaskM14) {
                "\\[Lexer\\] : line 2: a \\\\ outside comments and literals is built in task M1\\.4");
 }
 
-// A stop stands for a known limit of this build, not for a crash (src/lexer/LexerStop.h): llvm::report_fatal_error
-// without crash diagnostics ends the process with exit code 1; with crash diagnostics it would call abort().
-TEST(LexerLaterTaskDeathTest, stopEndsTheCompilerWithExitCodeOne) {
+// A stop stands for a known limit of this build, not for a crash (src/lexer/LexerStop.h). Without a fatal error
+// handler, as in this test, llvm::report_fatal_error then calls exit(1) instead of abort(). The handler of the driver
+// ends both with exit code 3 (docs/entwurf.md, sections 6.10 and 9).
+TEST(LexerLaterTaskDeathTest, stopIsNoCrash) {
   IPP_REQUIRE_STAGE(M1);
   EXPECT_EXIT(static_cast<void>(lexText("a\n1")), testing::ExitedWithCode(1), "\\[Lexer\\] : line 2: ");
 }

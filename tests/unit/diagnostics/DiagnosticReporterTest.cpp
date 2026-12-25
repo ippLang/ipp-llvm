@@ -74,6 +74,14 @@ TEST(DiagnosticReporter, oneErrorMakesHasErrorsTrue) {
   EXPECT_TRUE(reporter.hasErrors());
 }
 
+TEST(DiagnosticReporter, hasErrorsStaysTrueWhenAWarningFollowsAnError) {
+  IPP_REQUIRE_STAGE(M1);
+  DiagnosticReporter reporter;
+  reporter.reportError(MessageOrigin::Parser, "b.ipp", 2, "missing ;");
+  reporter.reportWarning(MessageOrigin::Analyzer, "b.ipp", 3, "unused label");
+  EXPECT_TRUE(reporter.hasErrors());
+}
+
 TEST(DiagnosticReporter, diagnosticsKeepTheOrderOfReporting) {
   IPP_REQUIRE_STAGE(M1);
   DiagnosticReporter reporter;

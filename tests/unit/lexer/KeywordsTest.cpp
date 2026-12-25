@@ -94,6 +94,13 @@ TEST(LexerKeywords, whenHasATokenKindOfItsOwn) {
   EXPECT_EQ(kindsOf(lexed.tokens), std::vector<TokenKind>{TokenKind::When});
 }
 
+// Spec 2.2 and 2.3: a word that is only the beginning of a keyword (of fn, class, DLL_PATH, when) is an identifier.
+TEST(LexerKeywords, beginningOfAKeywordIsAnIdentifier) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("f clas DLL whe");
+  EXPECT_EQ(kindsOf(lexed.tokens), std::vector<TokenKind>(4, TokenKind::Identifier));
+}
+
 // Spec 2.7: `u8 "…"` with whitespace in between is the keyword u8 followed by a string literal.
 TEST(LexerKeywords, u8FollowedByWhitespaceIsTheKeyword) {
   IPP_REQUIRE_STAGE(M1);

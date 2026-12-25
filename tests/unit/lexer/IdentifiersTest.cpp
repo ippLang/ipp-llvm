@@ -6,6 +6,9 @@
 #include "LexedText.h"
 #include "RequireStage.h"
 
+#include "lexer/IdentifierReader.h"
+#include "lexer/SourceCursor.h"
+
 #include <gtest/gtest.h>
 
 #include <string>
@@ -75,6 +78,13 @@ TEST(LexerIdentifiers, asciiDigitsMayFollowTheFirstCharacter) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("x0123456789");
   EXPECT_EQ(textsOf(lexed.tokens), std::vector<std::string>{"x0123456789"});
+}
+
+// Spec 2.2: the digits of an identifier are exactly 0 to 9; `:` follows `9` in ASCII and is no part of the identifier.
+TEST(LexerIdentifiers, colonDirectlyBehindADigitEndsAnIdentifier) {
+  IPP_REQUIRE_STAGE(M1);
+  lexer::SourceCursor cursor("x9:");
+  EXPECT_EQ(lexer::readIdentifierOrKeyword(cursor).text, "x9");
 }
 
 // Spec 2.2: U+0663 (Arabic-Indic digit three) is not a digit of an identifier.
