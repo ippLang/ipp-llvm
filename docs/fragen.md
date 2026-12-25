@@ -391,7 +391,7 @@ erlaubt, obwohl die Regel das nicht vorsah.
 
 ## Sprachfragen für die gemeinsame Spec
 
-S1 bis S17 betreffen den Lexer. Der Besitzer hat sie am 25.12.2026 beantwortet. Die Fälle, die
+S1 bis S18 betreffen den Lexer. Der Besitzer hat sie am 25.12.2026 beantwortet. Die Fälle, die
 Arbeitsplan Teil 3, Etappe M1, *Offene Fragen*, nennt, werden trotzdem erst gebaut, wenn die Antwort in der Spec steht
 und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1).
 `(Zeile <n>)` in den Beispielen ist eine Anmerkung; sie und die Leerzeichen davor gehören nicht zum Code. Die Optionen
@@ -631,7 +631,8 @@ erstes Token seiner Zeile zählt.
 
 *Folgerung des Bauenden:* Dasselbe gilt für alles andere, was auf derselben Zeile vor einem Direktivennamen beginnt und endet
 und was der Lexer als Fehler meldet: ein falsch geschriebenes Zeichen-Literal, einen falsch geschriebenen String oder
-Textblock, ein `\` und ein `#`, das keinen Direktivennamen beginnt (z.B. `#foo #define X 5`). Für ein Literal, das auf einer
+Textblock und ein `\`. Beginnt die Zeile dagegen mit einem `#`, das keinen Direktivennamen beginnt (z.B.
+`#foo #define X 5`), gilt S18. Für ein Literal, das auf einer
 früheren Zeile beginnt, gilt S12.
 
 ### S12 – Ist eine Direktive erlaubt, wenn auf ihrer Zeile vorher ein Literal über mehrere Zeilen endet?
@@ -776,3 +777,36 @@ Zeile 1 enthält unter jeder Option einen Fehler.
 **Empfehlung:** A. Ein vergessenes `>` stört dann nur seine eigene Zeile.
 
 **Antwort (25.12.2026):** A (Wortlaut zu S16 und S17: "16 und 17 wie empfohlen").
+
+### S18 – Setzt ein `\` eine Zeile fort, die mit einem unbekannten Direktivennamen wie `#foo` beginnt?
+
+Spec 2.10 nennt `foo` einen Namen ("The name of the directive is the sequence of letters (2.2) and `-` directly after the
+`#`"), sagt aber auch: "Each directive (section 16) begins with a **directive name**", und `#foo` ist keiner. Ob die Zeile
+trotzdem eine Direktivenzeile ist, die ein `\` nach der Regel aus L6 fortsetzt, sagt die Spec nicht. In der Java-Version gibt
+es dazu im Stand `fe3eea1` keine Frage.
+
+```
+#defin X 5 \         (Zeile 1)
++ 1 \                (Zeile 2)
++ 2                  (Zeile 3)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler, weil es `#defin` nicht gibt (gemeint war `#define`).
+
+- **A:** Fehler nur auf Zeile 1. Die Zeile gilt als Direktive mit falschem Namen; sie geht bis Zeile 3.
+- **B:** Fehler auf Zeile 1 und Zeile 2. Zeile 1 ist keine Direktive. Das `\` in Zeile 2 setzt also keine fort und ist ein
+  Fehler.
+
+Dieselbe Antwort gilt für ein `#` ohne Namen direkt dahinter, z.B. `# define X 5 \`.
+**Empfehlung:** A. Ein Tippfehler im Namen ergibt dann einen Fehler und nicht auf jeder Fortsetzungszeile einen weiteren.
+
+**Antwort (25.12.2026):** A (Wortlaut: "A", direkt nach der Vorlage von S18).
+
+*Folgerungen des Bauenden:*
+- Steht hinter `#foo` auf derselben Zeile ein Direktivenname (`#foo #define X 5 \`) oder ein weiteres `#`, das keinen
+  Direktivennamen beginnt (`#foo #bar X \`), ändert das nichts: Die Zeile ist eine Direktive mit falschem Namen.
+- Steht vor dem ersten solchen `#` auf seiner Zeile etwas anderes, das der Lexer als Fehler meldet (`100_ #foo X \`), oder das Ende eines Literals,
+  das auf einer früheren Zeile beginnt, dann beginnt die Zeile nicht mit dem `#`. Sie ist wie bei S11 und S12 keine
+  Direktive. Das gilt nicht für eine Zeile, die zu einer Direktive gehört, die auf einer früheren Zeile begonnen hat (durch
+  ein `\` am Zeilenende, L6, oder ein Literal über mehrere Zeilen, S9): Dort ist das `#` nur ein Fehler, und die Direktive
+  geht weiter.

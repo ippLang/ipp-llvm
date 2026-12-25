@@ -20,7 +20,7 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 | Was | Stand |
 |---|---|
-| Aktuelle Etappe | M1; fertig sind die Aufgaben M1.1 bis M1.3, als Nächstes kommt M1.4. Die Nachricht jedes Commits der Etappe M1 nennt am Ende ihrer ersten Zeile die Aufgabe, z.B. `(M1.2)`. |
+| Aktuelle Etappe | M1; fertig sind die Aufgaben M1.1 bis M1.4, als Nächstes kommt M1.5. Die Nachricht jedes Commits der Etappe M1 nennt am Ende ihrer ersten Zeile die Aufgabe, z.B. `(M1.2)`. |
 | Prüfberichte | außerhalb des Repositorys in `/run/media/richard/2TB/CompilerDevelopment/ipp-llvm-reviews/` |
 | Datei der aktuellen Etappe | `tests/current-stage.txt` (Inhalt `M1`) |
 | Fertige Etappen | M0 (am 25.12.2026 nach `ipp-reference` gemergt, `3b2f421`) |
@@ -35,7 +35,7 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 Offene LLVM-spezifische Fragen: keine.
 
-Sprachfragen (Wortlaut im Fragen-Dokument): Der Besitzer hat S1 bis S17 am 25.12.2026 beantwortet. Jede Frage bleibt in dieser
+Sprachfragen (Wortlaut im Fragen-Dokument): Der Besitzer hat S1 bis S18 am 25.12.2026 beantwortet. Jede Frage bleibt in dieser
 Liste, bis die Antwort in der Spec steht und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1). F210 und F211 stehen erst in PR #14 der Java-Version.
 
 | Nr. | Thema | Antwort | Nummer in der Java-Version | was darauf wartet (genaue Fälle: Etappe M1 in Teil 3) |
@@ -57,6 +57,7 @@ Liste, bis die Antwort in der Spec steht und das Submodul diesen Stand hat (Entw
 | S15 | Wo endet ein Zeichen-Literal mit einem `\` direkt vor dem Zeilenende? | A | keine | ein solches Zeichen-Literal |
 | S16 | Wie viele Fehler gibt ein geschlossenes Literal mit Fehlern auf mehreren Zeilen? | A | keine | die Meldungen für ein solches Literal (Abbruch S2) |
 | S17 | Was gilt, wenn in `import <…` auf derselben Zeile kein `>` steht? | A | F206 Teil 2 | ein solcher Pfad |
+| S18 | Setzt ein `\` eine Zeile fort, die mit einem unbekannten Direktivennamen wie `#foo` beginnt? | A | keine | ein `\` am Ende einer solchen Zeile |
 
 Beantwortet am 24.12.2026, L7 und L8 am 25.12.2026 (Wortlaut im Fragen-Dokument):
 
@@ -120,13 +121,15 @@ Wird ab M3 geführt.
 | 6 | Erledigt am 25.12.2026: jetzt Frage S7, mit A beantwortet (Teil 2.1). | – |
 | 7 | Nach dem Merge von PR #14 der Java-Version das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2; L6). Er bringt neue Tokens (`#target`, `#arch`, `#<`, `>#`), Spec 20 und die Markierung `// expect-info`. | am Anfang der ersten Etappe nach dem Merge, früher nur auf Wunsch des Besitzers |
 | 8 | Erledigt am 25.12.2026: Runde 4 der Textprüfung in M0.3 hat die Änderungen aus Y1 bis Y6 gelesen; alle behoben (Bericht `m03-textreview4.md`). | – |
-| 9 | Steht eine Antwort auf S1 bis S17 in der Spec auf `origin/ipp-reference` der Java-Version, das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2). Danach für jede übernommene Antwort den Abbruch `open question S<n>` durch die Regel der Spec ersetzen (den Abbruch S2 erst, wenn auch die Antwort auf S16 in der Spec steht; S1, S8 und S16 haben keinen eigenen Abbruch), Einheitentests ergänzen und die Zeile in Teil 2.1 aus der Liste nehmen. Die Aufträge an eine Java-Sitzung liegen bei den Prüfberichten (`java-antworten-s1-s9.md`, für S10 bis S12 `java-antworten-s10-s11.md` und für S13 bis S17 `java-antworten-s13-s14.md`). | am Anfang der ersten Etappe danach, früher nur auf Wunsch des Besitzers |
+| 9 | Steht eine Antwort auf S1 bis S18 in der Spec auf `origin/ipp-reference` der Java-Version, das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2). Danach für jede übernommene Antwort den Abbruch `open question S<n>` durch die Regel der Spec ersetzen (den Abbruch S2 erst, wenn auch die Antwort auf S16 in der Spec steht; S1, S8 und S16 haben keinen eigenen Abbruch), Einheitentests ergänzen und die Zeile in Teil 2.1 aus der Liste nehmen. Die Aufträge an eine Java-Sitzung liegen bei den Prüfberichten (`java-antworten-s1-s9.md`, für S10 bis S12 `java-antworten-s10-s11.md` und für S13 bis S18 `java-antworten-s13-s14.md`). | am Anfang der ersten Etappe danach, früher nur auf Wunsch des Besitzers |
 | 10 | Eine Position im Quelltext (`SourcePosition`) besteht aus der Zeile und dem Abstand vom Anfang des Modultexts in Bytes (`offset`). Entwurf 6.2 verlangt für jeden Knoten des AST Datei, Zeile und Spalte; Datei und Spalte fehlen. Der Controller legt fest, woher ein Knoten die Datei bekommt, in welcher Einheit die Spalte zählt (Bytes, Unicode-Zeichen oder UTF-16-Einheiten) und wo sie berechnet wird. | vor M3 |
 | 11 | Das installierte LLVM bezeichnet `llvm::report_fatal_error` in `llvm/Support/ErrorHandling.h` als veraltet und nennt als Ersatz `reportFatalInternalError` und `reportFatalUsageError`. Entwurf 6.10 und 9 schreiben `llvm::report_fatal_error` vor. Prüfen, ob beide Funktionen mit dem Handler aus Entwurf 9 denselben Exit-Code ergeben wie `llvm::report_fatal_error`. Wenn ja, dem Besitzer vorschlagen, sie im Entwurf statt `llvm::report_fatal_error` vorzuschreiben; wenn nein, den Übertrag mit Begründung schließen. | vor M3 |
 | 12 | Entwurf 3, *Abhängigkeiten*, nennt Python 3 nur "für Prüfskripte unter `scripts/`". `scripts/generate-unicode-tables.py` (seit M1.1) ist kein Prüfskript: Es erzeugt `src/lexer/UnicodeTables.h`; der Build braucht es nicht. Dem Besitzer vorschlagen, Python 3 im Entwurf aus dem Punkt "zum Testen" zu nehmen und als eigenen Punkt aufzuführen: "Python 3 für die Skripte unter `scripts/`". | in M1.5 |
 | 13 | Erledigt am 25.12.2026: Die Textprüfung in M1.2 hat die Änderungen aus Runde 3 der Textprüfung in M1.1 gelesen; ihre Funde dazu sind behoben (Bericht `m12-textreview1.md`). | – |
 | 14 | Erledigt am 25.12.2026: Die Textprüfung in M1.3 hat die Änderungen aus Runde 3 der Textprüfung in M1.2 gelesen; ihre Funde dazu sind behoben (Bericht `m13-textreview1.md`). | – |
-| 15 | Runde 3 der Textprüfung in M1.3 hat fünf Stellen gemeldet (Bericht `m13-textreview3.md`). Alle fünf sind umformuliert; diese Änderungen hat noch kein Prüfer gelesen. Der nächste Textprüfer liest sie mit. | bei der nächsten Textprüfung, spätestens in M1.5 |
+| 15 | Erledigt am 25.12.2026: Die Textprüfung in M1.4 hat die Änderungen aus Runde 3 der Textprüfung in M1.3 gelesen; ihre Funde dazu sind behoben (Bericht `m14-textreview1.md`). | – |
+| 16 | In zwei Fällen sieht der Präprozessor an den Tokens nicht, ob ein Token zu einer Direktive gehört: (a) hinter einem falsch geschriebenen Literal über mehrere Zeilen, weil kein Token vermerkt, ob dieses Literal in der Direktive begonnen hat (S9; Beispiel in `m14-fix1.md`), (b) hinter einem `#`, das keinen Direktivennamen beginnt, z.B. in `#foo X 5` (S18): Die Tokens dahinter gehören nur dann zu einer Direktive, wenn vor dem ersten solchen `#` der Zeile nur Leerraum und Kommentare stehen (Folgerung unter S18 im Fragen-Dokument) oder die Zeile schon zu einer Direktive gehört. Festlegen, was ein Token dafür zusätzlich vermerkt, und es mit Einheitentests in den Lexer einbauen. | am Anfang von M2 |
+| 17 | Runde 3 der Textprüfung in M1.4 hat eine Stelle gemeldet (Bericht `m14-textreview3.md`): zwei `#` mit unbekanntem Namen auf einer Zeile (S18). Sie ist in Nr. 16, unter S18 in Teil 3 und unter S18 im Fragen-Dokument umformuliert; diese Änderungen hat noch kein Prüfer gelesen. Der nächste Textprüfer liest sie mit. | bei der nächsten Textprüfung, spätestens in M1.5 |
 
 ### 2.9 Abgeschaltete Pässe von LLVM (Entwurf 6.6)
 
@@ -228,7 +231,11 @@ in Teil 2.1 steht und dem Besitzer vorgelegt ist (Entwurf 3.1, Punkt 1).
 3. Der Lexer und seine Tokens. Ein Token kennt Anfang **und** Ende: Spec 7.5 verlangt "no character between them",
    Spec 16.1 "the first token on its line". Ein Token vermerkt außerdem, ob seine Zeile die Direktive der vorigen Zeile
    fortsetzt (`\`, L6), weil der Präprozessor nur Tokens sieht. Ein `\` innerhalb eines Literals zählt dafür nicht; ob die
-   Direktive hinter einem Literal über mehrere Zeilen weitergeht (S9), entscheidet später der Präprozessor. Der Lexer
+   Direktive hinter einem Literal über mehrere Zeilen weitergeht (S9), entscheidet später der Präprozessor. Bei einem
+   richtig geschriebenen Literal sieht er an der Endposition des Tokens, auf welcher Zeile es endet. Ein falsch
+   geschriebenes ergibt kein Token; deshalb vermerkt ein Token auch, ob vor ihm auf seiner Zeile ein falsch geschriebenes
+   Literal endet, das auf einer früheren Zeile beginnt. Ob dieses Literal in der Direktive begonnen hat, sagt der Vermerk
+   nicht (Teil 2.8, Nr. 16). Der Lexer
    prüft die Form und liefert Art, Text und Position. Den Wert eines Literals berechnet der Parser.
 4. Der Lexer wird in `createStageChecks` angemeldet (`tests/harness/StageChecks.cpp`). Der Test
    `StageChecks.noStageIsBuiltInM0` wird dabei ersetzt: ein Test mit `IPP_REQUIRE_STAGE(M1)`, dass der Lexer gebaut
@@ -253,8 +260,8 @@ in Teil 2.1 steht und dem Besitzer vorgelegt ist (Entwurf 3.1, Punkt 1).
   nicht geschlossenes mit einem weiteren Fehler auf einer späteren Zeile (S13).
 - M1.4: Operatoren und Satzzeichen (Spec 2.9), Direktivennamen und der Fehler für jedes andere `#` (Spec 2.10; der Name
   direkt hinter dem `#` gehört zum Fehler, `#foo` ergibt also kein Token), `\`
-  außerhalb von Kommentaren und Literalen (am Ende einer Direktivenzeile die Fortsetzung nach L6, in den Fällen S5, S9, S11
-  und S12 der Abbruch nach *Offene Fragen*, sonst ein Fehler nach Spec 2), der Abbruch für die Pfade aus S7 und S17,
+  außerhalb von Kommentaren und Literalen (am Ende einer Direktivenzeile die Fortsetzung nach L6, in den Fällen S5, S9, S11,
+  S12 und S18 der Abbruch nach *Offene Fragen*, sonst ein Fehler nach Spec 2), der Abbruch für die Pfade aus S7 und S17,
   der Abbruch für `import` und `from` vor und hinter `'''` (S14),
   Anmeldung in `createStageChecks`.
 - M1.5: Abschluss mit denselben Schritten wie M0.3.
@@ -269,12 +276,12 @@ mit einem Probe-Lexer, Bericht `m0-final-A.md`.)
 `invalid/parser/u8_lone_surrogate.ipp` und `invalid/parser/float_literal_range.ipp` verlangen sie vom Parser. Meldet der
 Lexer sie, schlägt der Lexer-Test dieser Dateien fehl (Entwurf 7, Unterschied 9, g7).
 
-**Offene Fragen:** S1 bis S17 (Teil 2.1), offen im Stand `fe3eea1` der Spec. Der Lexer baut alles, was unter jeder
+**Offene Fragen:** S1 bis S18 (Teil 2.1), offen im Stand `fe3eea1` der Spec. Der Lexer baut alles, was unter jeder
 Option gleich ist. Nur in den folgenden Fällen unterscheiden sich die Optionen; dort endet er mit `llvm::report_fatal_error` und dem Text
 `open question S<n>`. Kein Test erwartet dort etwas. S3 prüft der Lexer zuerst, und zwar für die ganze Datei. Danach liest er von
 vorn nach hinten und
 endet beim ersten Fall, den er erreicht. Treffen auf dasselbe Literal mehrere Fälle zu, nennt der Abbruch den ersten in der
-Reihenfolge S5, S4, S15, S2, S13; bei demselben `\` außerhalb von Literalen in der Reihenfolge S5, S11, S12, S9. S14 prüft
+Reihenfolge S5, S4, S15, S2, S13; bei demselben `\` außerhalb von Literalen in der Reihenfolge S5, S11, S12, S18, S9. S14 prüft
 der Lexer schon am `''`, also vor jedem Fall, der das Literal ab dem dritten `'` oder den Rest der Zeile betrifft. S7 und
 S17 prüft er schon am `<`, also vor jedem Fall im Pfad. "Kein Abbruch" bei einem Fall heißt nur, dass dieser Fall keinen
 auslöst.
@@ -311,10 +318,11 @@ auslöst.
 - S10: ein `_` direkt hinter dem Suffix `f` eines Zahl-Literals, das bis dahin richtig geschrieben ist (`1f_a`). In
   `1_0f_a` ist schon `1_0` falsch; das ist ein Fehler und kein Abbruch.
 - S11: Vor einem Direktivennamen steht auf seiner Zeile kein Token (das Ende eines Literals, das auf einer früheren Zeile
-  beginnt, zählt hier nicht), aber etwas, das der Lexer als Fehler meldet: ein falsch
-  geschriebenes Literal, das auf dieser Zeile beginnt, ein `#`, das keinen Direktivennamen beginnt (z.B. `#foo`), oder ein
-  anderes Zeichen, das zu keinem Token gehört. Ob diese Zeile eine Direktive ist, prüft später der Präprozessor; dafür
-  vermerkt das Token jedes Direktivennamens, ob auf seiner Zeile vor ihm ein solcher Fehler steht, auch im Fall S12.
+  beginnt, zählt hier nicht) und kein `#`, das keinen Direktivennamen beginnt (dafür gilt S18), aber etwas anderes, das der
+  Lexer als Fehler meldet: ein falsch
+  geschriebenes Literal, das auf dieser Zeile beginnt, oder ein
+  Zeichen, das zu keinem Token gehört. Ob diese Zeile eine Direktive ist, prüft später der Präprozessor; dafür
+  vermerkt das Token jedes Direktivennamens, ob auf seiner Zeile vor ihm ein Fehler steht, auch in den Fällen S12 und S18.
   Abbruch bei einem `\` außerhalb von Kommentaren und Literalen, das eine Direktive fortsetzen würde, die mit diesem
   Direktivennamen beginnt: am Ende dieser Zeile oder, wie bei S9, am Ende der Zeile, auf der ein hinter dem
   Direktivennamen begonnenes Literal über mehrere Zeilen endet. Ohne ein solches `\` kein Abbruch.
@@ -322,9 +330,14 @@ auslöst.
   Zeile beginnt (Textblock oder String mit Zeilenfortsetzung). Ob diese Zeile eine Direktive ist, prüft später der
   Präprozessor; er sieht an der Endposition des Literal-Tokens, dass es auf dieser Zeile endet. Ist das Literal falsch
   geschrieben, gibt es kein Literal-Token; dann vermerkt das Token des Direktivennamens den Fehler wie bei S11. Abbruch bei
-  demselben `\` wie bei S11.
-- S11 und S12 gelten nicht für eine Zeile, die schon die Direktive der vorigen Zeile fortsetzt, und nicht für eine Zeile, auf
-  der ein Literal endet, das selbst in einer Direktive begonnen hat (S9).
+  demselben `\` wie bei S11. Ausgenommen sind Zeilen, für die S18 gilt, z.B. die zweite Zeile von `"a \` und
+  `b" #foo #define X \`.
+- S11, S12 und S18 gelten nicht für eine Zeile, die schon die Direktive der vorigen Zeile fortsetzt. Endet auf einer Zeile ein
+  Literal, das auf einer früheren Zeile hinter einem Direktivennamen oder `#` begonnen hat, für den S11, S12 oder S18 gilt,
+  dann gilt für die Zeile von S9, S11, S12 und S18 nur dieser Fall. Hat das Literal in einer anderen Direktive begonnen, gilt
+  von diesen vieren nur S9. S5 kommt auch hier zuerst. Was auf der
+  Zeile hinter dem Literal steht, ändert daran nichts: Die zweite Zeile von `#foo "a \` und `b" € #define X \` ist ein Fall
+  von S18, die zweite Zeile von `#define X "a \` und `b" #foo Y \` einer von S9.
 - S13: ein nicht geschlossener String oder Textblock, der auf einer späteren Zeile als der seines Anfangs noch einen anderen
   Fehler enthält. Steht der andere Fehler auf der Zeile des Anfangs, kein Abbruch: Dann nennen beide Optionen nur diese
   Zeile.
@@ -334,7 +347,7 @@ auslöst.
   `from` ist. In jedem anderen Fall, z.B.
   `chr j = ''';`, kein Abbruch: Der Lexer liest `''` als leeres Zeichen-Literal und das dritte `'` als Anfang eines zweiten;
   die Fehler des Lexers stehen unter beiden Optionen auf derselben Zeile. Welche Tokens er hinter `'''` liefert, hängt von
-  der Option ab; das wirkt sich erst im Parser aus (M3).
+  der Option ab; das wirkt sich erst in den späteren Stufen aus (Präprozessor M2, Parser M3).
   Der Lexer sucht nur nach diesen Zeichen und bricht deshalb auch in Fällen ab, in denen sich die
   Optionen nicht unterscheiden, z.B. bei `''' // /*`.
 - S15: ein `\`, das nicht zu einer Escape-Sequenz wie `\\` gehört, direkt vor dem Zeilenumbruch in einem Zeichen-Literal,
@@ -342,14 +355,23 @@ auslöst.
 - S16: kein eigener Abbruch. Jeder solche Fall ist auch ein Fall von S2; dessen Abbruch bleibt, bis die Antworten auf S2 und
   S16 in der Spec stehen.
 - S17: ein Zeichen `<` wie bei S7, wenn dahinter auf derselben Zeile kein Zeichen `>` steht.
+- S18: ein `#`, das keinen Direktivennamen beginnt (z.B. `#foo` oder `# define`), wenn vor ihm auf seiner Zeile kein Token
+  steht (das Ende eines Literals, das auf einer früheren Zeile beginnt, zählt hier nicht) und die Zeile nicht schon zu einer
+  Direktive gehört; ein Direktivenname hinter ihm ändert daran nichts (`#foo #define X \`). Abbruch bei einem
+  `\` außerhalb von Kommentaren und Literalen, das die Zeile fortsetzen würde, wenn sie eine Direktivenzeile wäre: am Ende
+  dieser Zeile oder, wie bei S9, am Ende der Zeile, auf der ein hinter dem `#` begonnenes Literal über mehrere Zeilen endet.
+  Ohne ein solches `\` kein Abbruch. Nach der Antwort A gehören die Tokens hinter dem ersten solchen `#` der Zeile zu einer Direktive, wenn auf der
+  Zeile vor ihm nur Leerraum und Kommentare stehen. Steht dort ein Fehler (`100_ #foo X`) oder das Ende eines Literals,
+  gehören sie zu keiner (Folgerung unter S18 im Fragen-Dokument). Beides erkennt der Präprozessor an den Tokens noch nicht
+  (Teil 2.8, Nr. 16).
 
-Der Besitzer hat S1 bis S17 am 25.12.2026 beantwortet (Teil 2.1). Die Fälle oben gelten trotzdem weiter, bis die Antwort
+Der Besitzer hat S1 bis S18 am 25.12.2026 beantwortet (Teil 2.1). Die Fälle oben gelten trotzdem weiter, bis die Antwort
 in der Spec steht und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1).
 
 **Vorab gilt** die Regel für `\` am Ende einer Direktivenzeile (L6).
 
 **Übertrag:** In M1 zu beachten sind aus Teil 2.8: aus früheren Etappen Nr. 5 (die Frage vor M2 stellen), 7 und 9; in M1
-entstanden und in M1.5 fällig Nr. 12, spätestens dann auch Nr. 15. Ist beim Beginn von M1 PR #14 gemergt oder steht eine
+entstanden und in M1.5 fällig Nr. 12, spätestens dann auch Nr. 17. Ist beim Beginn von M1 PR #14 gemergt oder steht eine
 Antwort auf S1 bis S9 in der Spec auf `origin/ipp-reference` der Java-Version, ist die Übernahme die erste Aufgabe, vor
 M1.1. Der Controller passt
 danach den Stand der Spec, die Testzahlen und die Fälle unter *Offene Fragen* an.

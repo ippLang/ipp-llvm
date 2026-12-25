@@ -70,25 +70,18 @@ Stage M1 (lexer), in progress. These libraries exist:
 
 - `ipp::diagnostics` (`src/diagnostics/`): collects errors and warnings (`DiagnosticReporter`) and defines the type of a
   position in the source text (`SourcePosition`).
-- `ipp::lexer` (`src/lexer/`): reads UTF-8 text (a byte order mark at the start of the file is skipped), line breaks,
-  whitespace, comments, identifiers, keywords, number literals, character literals, string literals and text blocks.
-  Outside comments and literals it does the following at any other character:
-  - At the first character of any other token (an operator or punctuation token, a directive name), at a `#` that does
-    not begin a directive name and at a `\` it ends the process with `llvm::report_fatal_error`; task M1.4 builds these
-    parts.
-  - At a character that is unassigned in Unicode 15.0 it ends the process in the same way, with the text
-    `open question S6` (work plan, part 3, stage M1, *Offene Fragen*).
-  - For every other character, for example `€`, it reports an error and reads on.
+- `ipp::lexer` (`src/lexer/`): reads UTF-8 text (a byte order mark at the start of the file is skipped) into the tokens of
+  spec 2. Besides its kind, text and position, a token records what the preprocessor must know about its line
+  (`TokenLine` in `src/lexer/Token.h`), for example whether the line continues a directive after a `\`.
+  Outside comments and literals, the lexer reports an error and reads on at a character that belongs to no token (for
+  example `€`), at a `#` that does not begin a directive name, together with the name behind it (`#foo`), and at a `\`
+  that does not continue a directive. A malformed literal, for example `10_0` or `"a\q"`, also gives one error and no
+  token.
 
-  A malformed literal, for example `10_0` or `"a\q"`, gives one error and no token; the lexer reads on behind it. In the
-  following cases the lexer ends the process with `llvm::report_fatal_error` and the text `open question S<n>`, where
-  `<n>` stands for a number:
-  - if the file is not valid UTF-8 (S3);
-  - at a `_` directly behind the suffix `f` of a number literal that is well-formed up to there, for example `1f_a`
-    (S10);
-  - at some malformed character literals, string literals and text blocks, and at some comments and literals that begin
-    behind a malformed text block on the same line (S2, S4, S5, S13, S14 and S15). The work plan,
-    part 3, stage M1, *Offene Fragen*, lists the exact cases.
+  In some cases that the spec leaves open, the lexer ends the process with `llvm::report_fatal_error` and the text
+  `open question S<n>`, where `<n>` stands for a number. Examples are a file that is not valid UTF-8 (S3), a character
+  that is unassigned in Unicode 15.0 (S6), the import path `<geometry/3D.ipp>` (S7) and the literal `1f_a` (S10). The
+  work plan, part 3, stage M1, *Offene Fragen*, lists the exact cases.
 
 `src/main.cpp` (program `ippc`) does not use these libraries. It is only an environment smoke test: it creates the LLVM
 IR for a `main` that returns 42 and writes an object file. It is not the i++ compiler yet.
@@ -103,10 +96,11 @@ The current stage is in `tests/current-stage.txt`. `ctest --preset debug` runs t
   code 77, the reason on standard output).
 - Phase tests `<phase>:<path>`, e.g. `lexer:valid/arrays.ipp`: one per `.ipp` file under `valid/` and `invalid/` of
   the submodule's test folder and per phase (lexer, preprocessor, parser, analyzer), run by `ipp-phase-test`
-  (`tests/harness/`). Every phase test is skipped. A test of the phases preprocessor, parser and analyzer whose file
-  belongs to a stage after M1 has the reason `stage M<n> is later than current stage M1`. Every other phase test has
-  the reason `phase lexer is not built yet`, because the lexer is not registered in the harness yet
-  (`createStageChecks`, `tests/harness/StageChecks.cpp`).
+  (`tests/harness/`). The lexer is registered in the harness (`createStageChecks`, `tests/harness/StageChecks.cpp`), and
+  the 195 tests of the phase lexer run. Every test of the phases preprocessor, parser and analyzer is skipped. If its file
+  belongs to a stage after M1, it has the reason `stage M<n> is later than current stage M1`. The files of stage M1 are
+  three files under `invalid/lexer/`; their tests have the reason
+  `phase lexer reports errors, see test lexer:invalid/lexer/<file>`.
 - `known-deviations`: checks the format of `tests/known-deviations.txt`, that every entry names an existing phase test
   and that no test has more than one entry.
 - The unit tests of the harness (directly in `tests/unit/`) and of the libraries (`tests/unit/diagnostics/`,
