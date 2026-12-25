@@ -71,16 +71,20 @@ Stage M1 (lexer), in progress. These libraries exist:
 - `ipp::diagnostics` (`src/diagnostics/`): collects errors and warnings (`DiagnosticReporter`) and defines the type of a
   position in the source text (`SourcePosition`).
 - `ipp::lexer` (`src/lexer/`): reads UTF-8 text (a byte order mark at the start of the file is skipped), line breaks,
-  whitespace, comments, identifiers and keywords. Outside comments and literals it does the following at any other
-  character:
-  - At the first character of any other token (a number, a character or string literal, an operator or punctuation
-    token, a directive name), at a `#` that does not begin a directive name and at a `\` it ends the process with
+  whitespace, comments, identifiers, keywords and number literals. Outside comments and literals it does the following
+  at any other character:
+  - At the first character of any other token (a character or string literal, an operator or punctuation token, a
+    directive name), at a `#` that does not begin a directive name and at a `\` it ends the process with
     `llvm::report_fatal_error`; the other tasks of stage M1 build these parts.
   - At a character that is unassigned in Unicode 15.0 it ends the process in the same way, with the text
     `open question S6` (work plan, part 3, stage M1, *Offene Fragen*).
   - For every other character, for example `€`, it reports an error and reads on.
 
-  If the file is not valid UTF-8, it ends the process in the same way, with the text `open question S3`.
+  A malformed number literal, for example `10_0` or `1_0f_a`, gives one error and no token; the lexer reads on behind
+  it. In two more cases the lexer ends the process with `llvm::report_fatal_error`:
+  - if the file is not valid UTF-8 (text `open question S3`);
+  - at a `_` directly behind the suffix `f` of a number literal that is well-formed up to there, for example `1f_a`
+    (text `open question S10`).
 
 `src/main.cpp` (program `ippc`) does not use these libraries. It is only an environment smoke test: it creates the LLVM
 IR for a `main` that returns 42 and writes an object file. It is not the i++ compiler yet.
@@ -109,7 +113,8 @@ The current stage is in `tests/current-stage.txt`. `ctest --preset debug` runs t
   that every approved longer function is listed in the work plan, part 2.3, that the text `NOLINT` appears
   nowhere else, and that every `.h` file is included, directly or indirectly, by at least one `.cpp` file (for a header
   under `src/`: a `.cpp` file outside `tests/`). It first tests itself on the samples in `tests/clean-code/samples/`.
-  If `ctest` runs outside CLion's sandbox, `clang-tidy` is not there and the test is skipped.
+  If the build folder was configured outside CLion's sandbox and `ctest` runs there too, `clang-tidy` is not there and
+  the test is skipped.
 
 C++ files are formatted with `.clang-format`.
 

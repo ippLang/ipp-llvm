@@ -20,7 +20,7 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 | Was | Stand |
 |---|---|
-| Aktuelle Etappe | M1; Aufgabe M1.1 fertig (Code `b86abf7`): fünf Korrekturrunden, Code-Prüfung Runde 6 am 25.12.2026 ohne Fund. Als Nächstes kommt M1.2. |
+| Aktuelle Etappe | M1; fertig sind die Aufgaben M1.1 und M1.2, als Nächstes kommt M1.3. Die Nachricht jedes Commits der Etappe M1 nennt am Ende ihrer ersten Zeile die Aufgabe, z.B. `(M1.2)`. |
 | Prüfberichte | außerhalb des Repositorys in `/run/media/richard/2TB/CompilerDevelopment/ipp-llvm-reviews/` |
 | Datei der aktuellen Etappe | `tests/current-stage.txt` (Inhalt `M1`) |
 | Fertige Etappen | M0 (am 25.12.2026 nach `ipp-reference` gemergt, `3b2f421`) |
@@ -35,7 +35,7 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 Offene LLVM-spezifische Fragen: keine.
 
-Sprachfragen (Wortlaut im Fragen-Dokument): Der Besitzer hat S1 bis S9 am 25.12.2026 beantwortet. Sie bleiben in dieser
+Sprachfragen (Wortlaut im Fragen-Dokument): Der Besitzer hat S1 bis S12 am 25.12.2026 beantwortet. Jede Frage bleibt in dieser
 Liste, bis die Antwort in der Spec steht und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1). F210 und F211 stehen erst in PR #14 der Java-Version.
 
 | Nr. | Thema | Antwort | Nummer in der Java-Version | was darauf wartet (genaue Fälle: Etappe M1 in Teil 3) |
@@ -49,6 +49,9 @@ Liste, bis die Antwort in der Spec steht und das Submodul diesen Stand hat (Entw
 | S7 | Wie wird der Pfad zwischen `<` und `>` in `import` gelesen? | A | F206 Teil 2 | Pfade mit einem Lexer-Fehler wie `<geometry/3D.ipp>`, mit Leerraum oder mit einem Kommentar |
 | S8 | Darf ein Tab vor einer Direktive stehen? | A | F84 | im Lexer nichts; ob der Tab erlaubt ist, prüft der Präprozessor |
 | S9 | Darf ein Textblock oder ein String mit Zeilenfortsetzung in einer Direktive stehen? | A | keine | ein `\` am Zeilenende hinter einem solchen Literal |
+| S10 | Was gilt für ein `_` direkt hinter dem Suffix `f`? | A | keine | die Meldung für `1f_a` |
+| S11 | Zählt ein falsch geschriebenes Zahl-Literal als erstes Token seiner Zeile? | A | keine | ein `\` am Ende der Zeile `100_ #define X 5 \`; ob eine solche Zeile eine Direktive ist, prüft der Präprozessor |
+| S12 | Ist eine Direktive erlaubt, wenn auf ihrer Zeile vorher ein Literal über mehrere Zeilen endet? | A | keine | ein `\` am Ende einer solchen Zeile; ob sie eine Direktive ist, prüft der Präprozessor |
 
 Beantwortet am 24.12.2026, L7 und L8 am 25.12.2026 (Wortlaut im Fragen-Dokument):
 
@@ -112,11 +115,12 @@ Wird ab M3 geführt.
 | 6 | Erledigt am 25.12.2026: jetzt Frage S7, mit A beantwortet (Teil 2.1). | – |
 | 7 | Nach dem Merge von PR #14 der Java-Version das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2; L6). Er bringt neue Tokens (`#target`, `#arch`, `#<`, `>#`), Spec 20 und die Markierung `// expect-info`. | am Anfang der ersten Etappe nach dem Merge, früher nur auf Wunsch des Besitzers |
 | 8 | Erledigt am 25.12.2026: Runde 4 der Textprüfung in M0.3 hat die Änderungen aus Y1 bis Y6 gelesen; alle behoben (Bericht `m03-textreview4.md`). | – |
-| 9 | Steht eine Antwort auf S1 bis S9 in der Spec auf `origin/ipp-reference` der Java-Version, das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2). Danach für jede übernommene Antwort den Abbruch `open question S<n>` durch die Regel der Spec ersetzen, Einheitentests ergänzen und die Zeile in Teil 2.1 aus der Liste nehmen. Der Auftrag an eine Java-Sitzung liegt bei den Prüfberichten (`java-antworten-s1-s9.md`). | am Anfang der ersten Etappe danach, früher nur auf Wunsch des Besitzers |
+| 9 | Steht eine Antwort auf S1 bis S12 in der Spec auf `origin/ipp-reference` der Java-Version, das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2). Danach für jede übernommene Antwort den Abbruch `open question S<n>` durch die Regel der Spec ersetzen, Einheitentests ergänzen und die Zeile in Teil 2.1 aus der Liste nehmen. Die Aufträge an eine Java-Sitzung liegen bei den Prüfberichten (`java-antworten-s1-s9.md` und, für S10 bis S12, `java-antworten-s10-s11.md`). | am Anfang der ersten Etappe danach, früher nur auf Wunsch des Besitzers |
 | 10 | Eine Position im Quelltext (`SourcePosition`) besteht aus der Zeile und dem Abstand vom Anfang des Modultexts in Bytes (`offset`). Entwurf 6.2 verlangt für jeden Knoten des AST Datei, Zeile und Spalte; Datei und Spalte fehlen. Der Controller legt fest, woher ein Knoten die Datei bekommt, in welcher Einheit die Spalte zählt (Bytes, Unicode-Zeichen oder UTF-16-Einheiten) und wo sie berechnet wird. | vor M3 |
 | 11 | Das installierte LLVM bezeichnet `llvm::report_fatal_error` in `llvm/Support/ErrorHandling.h` als veraltet und nennt als Ersatz `reportFatalInternalError` und `reportFatalUsageError`. Entwurf 6.10 und 9 schreiben `llvm::report_fatal_error` vor. Prüfen, ob beide Funktionen mit dem Handler aus Entwurf 9 denselben Exit-Code ergeben wie `llvm::report_fatal_error`. Wenn ja, dem Besitzer vorschlagen, sie im Entwurf statt `llvm::report_fatal_error` vorzuschreiben; wenn nein, den Übertrag mit Begründung schließen. | vor M3 |
 | 12 | Entwurf 3, *Abhängigkeiten*, nennt Python 3 nur "für Prüfskripte unter `scripts/`". `scripts/generate-unicode-tables.py` (seit M1.1) ist kein Prüfskript: Es erzeugt `src/lexer/UnicodeTables.h`; der Build braucht es nicht. Dem Besitzer vorschlagen, Python 3 im Entwurf aus dem Punkt "zum Testen" zu nehmen und als eigenen Punkt aufzuführen: "Python 3 für die Skripte unter `scripts/`". | in M1.5 |
-| 13 | Runde 3 der Textprüfung in M1.1 hat acht Stellen gemeldet (Bericht `m11-textreview3.md`). Alle acht sind umformuliert; diese Änderungen hat noch kein Prüfer gelesen. Der nächste Textprüfer liest sie mit. | bei der nächsten Textprüfung, spätestens in M1.5 |
+| 13 | Erledigt am 25.12.2026: Die Textprüfung in M1.2 hat die Änderungen aus Runde 3 der Textprüfung in M1.1 gelesen; ihre Funde dazu sind behoben (Bericht `m12-textreview1.md`). | – |
+| 14 | Runde 3 der Textprüfung in M1.2 hat sieben Grenzfälle gemeldet (Bericht `m12-textreview3.md`). Alle sieben sind umformuliert; diese Änderungen hat noch kein Prüfer gelesen. Der nächste Textprüfer liest sie mit. | bei der nächsten Textprüfung, spätestens in M1.5 |
 
 ### 2.9 Abgeschaltete Pässe von LLVM (Entwurf 6.6)
 
@@ -238,10 +242,11 @@ in Teil 2.1 steht und dem Besitzer vorgelegt ist (Entwurf 3.1, Punkt 1).
   Schlüsselwörter, der Fehler für ein Zeichen, das zu keinem Token gehört (Spec 2; für `\` und für ein `#`,
   das keinen Direktivennamen beginnt, erst in M1.4).
 - M1.2: Zahlen.
-- M1.3: Zeichen-Literale, Strings, Textblöcke.
-- M1.4: Operatoren und Satzzeichen (Spec 2.9), Direktivennamen und der Fehler für jedes andere `#` (Spec 2.10), `\`
-  außerhalb von Kommentaren und Literalen (am Ende einer Direktivenzeile die Fortsetzung nach L6, im Fall S9 der
-  Abbruch nach *Offene Fragen*, sonst ein Fehler nach Spec 2), Anmeldung in `createStageChecks`.
+- M1.3: Zeichen-Literale, Strings, Textblöcke. Ein falsch geschriebenes Literal ergibt wie bei den Zahlen kein Token.
+- M1.4: Operatoren und Satzzeichen (Spec 2.9), Direktivennamen und der Fehler für jedes andere `#` (Spec 2.10; der Name
+  direkt hinter dem `#` gehört zum Fehler, `#foo` ergibt also kein Token), `\`
+  außerhalb von Kommentaren und Literalen (am Ende einer Direktivenzeile die Fortsetzung nach L6, in den Fällen S5, S7,
+  S9, S11 und S12 der Abbruch nach *Offene Fragen*, sonst ein Fehler nach Spec 2), Anmeldung in `createStageChecks`.
 - M1.5: Abschluss mit denselben Schritten wie M0.3.
 
 **Erwartet am Ende von M1:** Die 195 Lexer-Tests bestehen. 576 Phasen-Tests sind wegen der Etappe übersprungen und 9 nach
@@ -254,7 +259,7 @@ mit einem Probe-Lexer, Bericht `m0-final-A.md`.)
 `invalid/parser/u8_lone_surrogate.ipp` und `invalid/parser/float_literal_range.ipp` verlangen sie vom Parser. Meldet der
 Lexer sie, schlägt der Lexer-Test dieser Dateien fehl (Entwurf 7, Unterschied 9, g7).
 
-**Offene Fragen:** S1 bis S9 (Teil 2.1), offen im Stand `fe3eea1` der Spec. Der Lexer baut alles, was unter jeder
+**Offene Fragen:** S1 bis S12 (Teil 2.1), offen im Stand `fe3eea1` der Spec. Der Lexer baut alles, was unter jeder
 Option gleich ist. Nur in den folgenden Fällen unterscheiden sich die Optionen; dort endet er mit `llvm::report_fatal_error` und dem Text
 `open question S<n>`. Kein Test erwartet dort etwas.
 - S1: kein Abbruch. `when` bekommt eine eigene Token-Art; ob es ein Name sein darf, prüft später der Parser.
@@ -274,16 +279,35 @@ Option gleich ist. Nur in den folgenden Fällen unterscheiden sich die Optionen;
   hängt davon nicht ab.
 - S8: kein Abbruch. Eine Zeile gilt für den Lexer auch dann als Direktivenzeile, wenn ein Tab vor dem Direktivennamen
   steht. Ob das erlaubt ist, prüft später der Präprozessor. Dafür vermerkt das Token eines Direktivennamens, ob auf
-  seiner Zeile vor ihm ein Tab außerhalb eines Kommentars steht.
-- S9: `\` am Zeilenende hinter einem Textblock oder einem String mit Zeilenfortsetzung, der in einer Direktivenzeile
-  begonnen hat.
+  seiner Zeile vor ihm ein Tab außerhalb eines Kommentars steht. Ob ein `\` auf einer Folgezeile ein Fehler wäre, wenn
+  der Tab nicht erlaubt ist, sagt S8 nicht; der Lexer behandelt es wie in jeder Direktivenzeile.
+- S9: `\` am Zeilenende hinter einem Textblock oder einem String mit Zeilenfortsetzung, der hinter einem Direktivennamen in
+  dessen Direktive begonnen hat, auch wenn zwischen beiden schon ein anderes solches Literal endet.
+- S10: ein `_` direkt hinter dem Suffix `f` eines Zahl-Literals, das bis dahin richtig geschrieben ist (`1f_a`). In
+  `1_0f_a` ist schon `1_0` falsch; das ist ein Fehler und kein Abbruch.
+- S11: Vor einem Direktivennamen steht auf seiner Zeile kein Token, aber etwas, das der Lexer als Fehler meldet: ein falsch
+  geschriebenes Literal, das auf dieser Zeile beginnt, ein `#`, das keinen Direktivennamen beginnt (z.B. `#foo`), oder ein
+  anderes Zeichen, das zu keinem Token gehört. Ob diese Zeile eine Direktive ist, prüft später der Präprozessor; dafür
+  vermerkt das Token jedes Direktivennamens, ob auf seiner Zeile vor ihm ein solcher Fehler steht, auch im Fall S12.
+  Abbruch bei einem `\` außerhalb von Kommentaren und Literalen, das eine Direktive fortsetzen würde, die mit diesem
+  Direktivennamen beginnt: am Ende dieser Zeile oder, wie bei S9, am Ende der Zeile, auf der ein hinter dem
+  Direktivennamen begonnenes Literal über mehrere Zeilen endet. Ohne ein solches `\` kein Abbruch.
+- S12: Vor einem Direktivennamen steht auf seiner Zeile kein Token außer dem Ende eines Literals, das auf einer früheren
+  Zeile beginnt (Textblock oder String mit Zeilenfortsetzung). Ob diese Zeile eine Direktive ist, prüft später der
+  Präprozessor; er sieht an der Endposition des Literal-Tokens, dass es auf dieser Zeile endet. Ist das Literal falsch
+  geschrieben, gibt es kein Literal-Token; dann vermerkt das Token des Direktivennamens den Fehler wie bei S11. Abbruch bei
+  demselben `\` wie bei S11.
+- S11 und S12 gelten nicht für eine Zeile, die schon die Direktive der vorigen Zeile fortsetzt, und S12 nicht für ein
+  Literal, das selbst in einer Direktive begonnen hat (S9). Treffen auf dasselbe `\` mehrere Fälle zu, nennt der Abbruch
+  den ersten in der Reihenfolge S11, S12, S9.
 
-Der Besitzer hat S1 bis S9 am 25.12.2026 beantwortet (Teil 2.1). Die Fälle oben gelten trotzdem weiter, bis die Antwort
+Der Besitzer hat S1 bis S12 am 25.12.2026 beantwortet (Teil 2.1). Die Fälle oben gelten trotzdem weiter, bis die Antwort
 in der Spec steht und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1).
 
 **Vorab gilt** die Regel für `\` am Ende einer Direktivenzeile (L6).
 
-**Übertrag:** Teil 2.8, Nr. 7 und 9 aus früheren Etappen; in M1 entstanden und spätestens in M1.5 fällig sind Nr. 12 und
-13. Ist beim Beginn von M1 PR #14 gemergt oder steht eine Antwort auf S1 bis S9 in der
+**Übertrag:** In M1 zu beachten sind aus Teil 2.8: aus früheren Etappen Nr. 5 (die Frage vor M2 stellen), 7 und 9; in M1
+entstanden und in M1.5 fällig Nr. 12, spätestens dann auch Nr. 14. Ist beim Beginn von M1 PR #14 gemergt oder steht eine
+Antwort auf S1 bis S9 in der
 Spec auf `origin/ipp-reference` der Java-Version, ist die Übernahme die erste Aufgabe, vor M1.1. Der Controller passt
 danach den Stand der Spec, die Testzahlen und die Fälle unter *Offene Fragen* an.

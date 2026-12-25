@@ -391,11 +391,11 @@ erlaubt, obwohl die Regel das nicht vorsah.
 
 ## Sprachfragen für die gemeinsame Spec
 
-S1 bis S9 betreffen den Lexer. Der Besitzer hat sie am 25.12.2026 beantwortet. Die Fälle, die Arbeitsplan Teil 3, Etappe
-M1, *Offene Fragen*, nennt, werden trotzdem erst gebaut, wenn die Antwort in der Spec steht und das Submodul diesen Stand
-hat (Entwurf 3.1, Punkt 1).
-`(Zeile <n>)` in den Beispielen ist eine Anmerkung und gehört nicht zum Code. F210 und F211 stehen erst in PR #14 der
-Java-Version.
+S1 bis S12 betreffen den Lexer. Der Besitzer hat sie am 25.12.2026 beantwortet. Die Fälle, die
+Arbeitsplan Teil 3, Etappe M1, *Offene Fragen*, nennt, werden trotzdem erst gebaut, wenn die Antwort in der Spec steht
+und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1).
+`(Zeile <n>)` in den Beispielen ist eine Anmerkung; sie und die Leerzeichen davor gehören nicht zum Code. F210 und F211
+stehen erst in PR #14 der Java-Version.
 
 ### S1 – Darf eine Variable `when` heißen?
 
@@ -579,3 +579,80 @@ gab es dort nicht.
 Die Antworten auf beide Teile gelten für jede Direktive, z.B. auch für `#error`.
 
 **Antwort (25.12.2026):** A für beide Teile (Wortlaut: "S9 A").
+
+### S10 – Was gilt für ein `_` direkt hinter dem Suffix `f`?
+
+Spec 2.4: "In a decimal literal, `_` stands only directly between two digits of the same digit part". Ebenfalls in Spec
+2.4 steht, dass ein Literal vor dem ersten Zeichen endet, das nicht dazugehören kann: "If this character is a letter
+(2.2), a digit or `.`, that is an error." `_` fehlt in dieser Aufzählung, und ein Name darf mit `_` beginnen (Spec 2.2).
+In der Java-Version gibt es dazu keine Frage.
+
+```
+#define _a + 2f
+f32 x = 1f_a;        (Zeile 2)
+```
+
+- **A:** Fehler auf Zeile 2. `1f_a` ist ein falsch geschriebenes Zahl-Literal, wie `100_` und `1fx`.
+- **B:** Kein Fehler. Der Lexer liest das Literal `1f` und den Namen `_a`; nach dem Ersetzen steht dort `1f + 2f`.
+
+**Empfehlung:** A. Für `_` hinter einer Ziffer gilt schon dasselbe (`100_` ist in Spec 2.4 ein Fehler).
+
+**Antwort (25.12.2026):** A (Wortlaut zu S10 und S11: "wie empfohlen").
+
+*Hinweis:* In der Fassung, die dem Besitzer vorlag, stand im Makro `+ 2` statt `+ 2f`. Dann ist Zeile 2 auch unter B ein
+Fehler, weil `1f + 2` zwei verschiedene Typen hat (Spec 4.1).
+
+### S11 – Zählt ein falsch geschriebenes Zahl-Literal als erstes Token seiner Zeile?
+
+Spec 16.1: "A directive is the first token on its line". Was gilt, wenn vor dem Direktivennamen etwas steht, das der Lexer
+als Fehler meldet, sagt die Spec nicht. In der Java-Version gibt es dazu keine Frage. Die Regel für `\` am Zeilenende
+steht bei L6.
+
+```
+100_ #define X 5 \   (Zeile 1)
++ 1 \                (Zeile 2)
++ 2                  (Zeile 3)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler, weil `100_` falsch geschrieben ist (Spec 2.4).
+
+- **A:** Fehler auf Zeile 1 und Zeile 2. `100_` zählt als Token. `#define` ist dann nicht das erste Token, Zeile 1 ist
+  keine Direktive, und das `\` in Zeile 2 setzt keine Direktive fort.
+- **B:** Fehler nur auf Zeile 1. `100_` zählt nicht. Die Direktive gilt und geht bis Zeile 3.
+
+Dieselbe Antwort gilt, wenn statt `100_` ein Zeichen vor `#define` steht, das zu keinem Token gehört, z.B. `€`. Spec 2
+nennt `€` "not part of any token"; unter A muss die Spec deshalb ausdrücklich sagen, dass es in Spec 16.1 trotzdem als
+erstes Token seiner Zeile zählt.
+**Empfehlung:** A. Auch in `100 #define X 5`, mit einem richtigen Literal, ist `#define` nicht das erste Token.
+
+**Antwort (25.12.2026):** A (Wortlaut zu S10 und S11: "wie empfohlen").
+
+*Folgerung des Bauenden:* Dasselbe gilt für alles andere, was auf derselben Zeile vor einem Direktivennamen beginnt und endet
+und was der Lexer als Fehler meldet: ein falsch geschriebenes Zeichen-Literal, einen falsch geschriebenen String oder
+Textblock, ein `\` und ein `#`, das keinen Direktivennamen beginnt (z.B. `#foo #define X 5`). Für ein Literal, das auf einer
+früheren Zeile beginnt, gilt S12.
+
+### S12 – Ist eine Direktive erlaubt, wenn auf ihrer Zeile vorher ein Literal über mehrere Zeilen endet?
+
+Spec 16.1: "A directive is the first token on its line". Für einen Block-Kommentar, der auf einer früheren Zeile beginnt,
+sagt Spec 2.1, dass der Direktivenname dahinter das erste Token seiner Zeile ist. Für ein Literal über mehrere Zeilen
+(Textblock oder String mit Zeilenfortsetzung) sagt die Spec nichts. Gemeint ist ein Literal, das nicht selbst in einer
+Direktive begonnen hat. Hat es in einer Direktive begonnen, gilt S9. In der Java-Version gibt es dazu keine Frage.
+
+```
+str t = """           (Zeile 1)
+    Hallo
+    """ #define X 5   (Zeile 3)
+;                     (Zeile 4)
+```
+
+- **A:** Fehler auf Zeile 3. Der Textblock steht auch auf dieser Zeile, also ist `#define` dort nicht das erste Token.
+- **B:** Kein Fehler. Der Textblock zählt nur zu Zeile 1, wo er beginnt. `#define X 5` ist eine Direktive, und das `;` in
+  Zeile 4 beendet die Deklaration von `t`.
+
+Dieselbe Antwort gilt, wenn das Literal falsch geschrieben ist, z.B. mit `\q` in Zeile 2. Der Fehler für `\q` kommt dann
+unter beiden Optionen dazu.
+**Empfehlung:** A. Vor `#define` stehen auf Zeile 3 die Zeichen `"""`, und Spec 16.1 erlaubt dort nur Leerzeichen und
+Kommentare.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S12 A").
