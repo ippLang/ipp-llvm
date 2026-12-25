@@ -122,6 +122,7 @@ void stopIfQuotedLiteralIsOpenQuestion(const QuotedLiteral& literal, const Sourc
   stopIfItLeavesTheLineOfTextBehindOpeningQuotes(literal.token.start.line, literal.token.end.line, lines);
   stopIfTextBehindOpeningQuotesIsNotClosedOnItsLine(literal);
   stopIfUnclosedDirectlyBehindUnclosed(literal, lines);
+  stopIfCharacterLiteralHasBackslashBeforeLineBreak(literal, behindLiteral);
   stopIfClosedLiteralHasErrorOnALaterLine(literal);
   stopIfUnclosedLiteralHasErrorOnALaterLine(literal);
   stopIfThreeSingleQuotesDecideOverLaterLines(literal, behindLiteral);

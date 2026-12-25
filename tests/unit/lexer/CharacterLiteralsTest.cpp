@@ -71,7 +71,7 @@ TEST(LexerCharacterLiterals, severalCharactersOrEscapeSequencesAreError) {
 
 TEST(LexerCharacterLiterals, missingClosingQuoteIsError) {
   IPP_REQUIRE_STAGE(M1);
-  for(const char* const literal : {"'", "'a", "'a;", "'ab", "'\\'", "'\\", "'a\\", "'\\q", "'\\u12", "'\U0001F600"}) {
+  for(const char* const literal : {"'", "'a", "'a;", "'ab", "'\\'", "'\\\\", "'\\q", "'\\u12", "'\U0001F600"}) {
     EXPECT_TRUE(isMalformedCharacter(literal, CHARACTER_NOT_CLOSED));
   }
 }
@@ -86,19 +86,22 @@ TEST(LexerCharacterLiterals, eachLineBreakBeforeTheClosingQuoteIsError) {
   }
 }
 
-// Spec 2.8: a line continuation is no escape sequence of a character literal, and spec 2.6 allows no line break in it.
-TEST(LexerCharacterLiterals, eachLineBreakBehindABackslashIsError) {
+// Whether the literal ends at a line break behind a `\` or goes on behind it is open question S15. At the end of the
+// file it is not closed in both cases (spec 2.6), which is one error on the line of its `'` (test README).
+TEST(LexerCharacterLiterals, backslashAtTheEndOfTheFileIsError) {
   IPP_REQUIRE_STAGE(M1);
-  for(const auto& lineBreak : LINE_BREAKS) {
-    const auto lexed = lexText("x 'a\\" + lineBreak + "y");
-    EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{1});
-    EXPECT_EQ(lexed.diagnostics.size(), 1U);
-    EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"x", "y"}));
+  for(const char* const literal : {"'\\", "'a\\"}) {
+    for(const char* const end : {"", "\n", "\r\n", "\r"}) {
+      const auto lexed = lexText(std::string("x\ny ") + literal + end);
+      EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{2});
+      EXPECT_EQ(lexed.diagnostics.size(), 1U);
+      EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"x", "y"}));
+    }
   }
 }
 
 // Spec 2.6, example `chr j`; invalid/lexer/char_literals.ipp. The number of errors is not checked: whether `'''` is one
-// malformed literal or two is open, but every error stands on this line.
+// malformed literal or two is open question S14, but every error stands on this line.
 TEST(LexerCharacterLiterals, threeSingleQuotesAreErrorOnlyOnTheirLine) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("x\n'''\ny");

@@ -13,10 +13,10 @@ namespace ipp::lexer {
 /// Reads the tokens of one source file.
 ///
 /// Errors in the file are reported to the `DiagnosticReporter`, and reading goes on behind them. Where the spec in the
-/// state `fe3eea1` leaves a case open (work plan, stage M1, *Offene Fragen*: S2, S4 and S5 malformed character
-/// literals, string literals and text blocks, S3 invalid UTF-8, S6 a character that is unassigned in Unicode 15.0, S10
-/// a `_` directly behind the suffix `f` of a number literal; two further cases in QuotedLiteralStops.h) and where a
-/// token begins that a later task of stage M1 builds, the lexer stops the compiler with `llvm::report_fatal_error`.
+/// state `fe3eea1` leaves a case open (work plan, stage M1, *Offene Fragen*: S2, S4, S5 and S13 to S15 malformed
+/// character literals, string literals and text blocks, S3 invalid UTF-8, S6 a character that is unassigned in Unicode
+/// 15.0, S10 a `_` directly behind the suffix `f` of a number literal) and where a token begins that a later task of
+/// stage M1 builds, the lexer stops the compiler with `llvm::report_fatal_error`.
 ///
 /// **Sources:** spec 1 (UTF-8, byte order mark, line breaks), spec 2 (tokens, longest match, characters that are not
 /// part of any token), spec 2.1 (whitespace and comments), spec 2.2 (identifiers), spec 2.3 (keywords), spec 2.4

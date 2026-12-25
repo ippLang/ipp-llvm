@@ -1,8 +1,8 @@
 // Tests of the lexer for what stands beside a character literal, regular string literal or text block (spec 2, *Longest
 // match*; spec 2.7, the prefix `u8`), for the reading behind a malformed one, and for the end of the file inside one.
 //
-// No test here expects anything for the open questions S2, S4 and S5 (work plan, stage M1, *Offene Fragen*): in every
-// test all options give the same errors.
+// No test here expects anything for the open questions S2, S4, S5 and S13 to S15 (work plan, stage M1, *Offene
+// Fragen*): in every test all options give the same errors.
 
 #include "LexedText.h"
 #include "QuotedLiteralChecks.h"

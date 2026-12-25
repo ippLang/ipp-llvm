@@ -17,8 +17,7 @@ enum class LaterLexerTask { OperatorsAndPunctuation, DirectiveNames, Backslash }
 [[noreturn]] void stopAtLaterTask(LaterLexerTask task, int line);
 
 /// Stops the compiler with the message `open question <question>: <detail>`: the spec in the state `fe3eea1` leaves
-/// the case open (work plan, stage M1, *Offene Fragen*: S2 to S6 and S10; two cases in QuotedLiteralStops.h have no
-/// number yet).
+/// the case open (work plan, stage M1, *Offene Fragen*: S2 to S6, S10 and S13 to S15).
 [[noreturn]] void stopAtOpenQuestion(const llvm::Twine& question, const llvm::Twine& detail);
 
 } // namespace ipp::lexer

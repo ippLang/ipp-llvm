@@ -8,7 +8,6 @@
 namespace ipp::lexer {
 namespace {
 
-constexpr const char* NO_NUMBER_YET = "without a number";
 constexpr std::string_view TEXT_BLOCK_QUOTES = "\"\"\"";
 constexpr std::string_view BLOCK_COMMENT_START = "/*";
 constexpr std::string_view BLOCK_COMMENT_END = "*/";
@@ -19,7 +18,21 @@ bool isStartOfThreeSingleQuotes(const QuotedLiteral& literal, const SourceCursor
          behindLiteral.startsWith("'");
 }
 
-// If the last `/*` is closed on the line, every earlier one is closed there as well.
+// A `\` directly before the line break is the last part of the literal, and it begins no escape sequence there.
+bool isCharacterLiteralWithBackslashAtItsEnd(const QuotedLiteral& literal) {
+  return literal.form == QuotedForm::Character && literal.end == QuotedEnd::Unclosed && !literal.parts.empty() &&
+         literal.parts.back().isMalformedEscape;
+}
+
+bool isLineBreakWithTextBehindIt(SourceCursor cursor) {
+  if(!cursor.atLineBreak()) {
+    return false;
+  }
+  cursor.advance();
+  return !cursor.atEnd();
+}
+
+// If the last `/*` has a `*/` behind it on the line, every earlier one has it as well.
 bool lastBlockCommentStartIsOpen(std::string_view restOfLine) {
   const std::size_t start = restOfLine.rfind(BLOCK_COMMENT_START);
   return start != std::string_view::npos &&
@@ -27,8 +40,9 @@ bool lastBlockCommentStartIsOpen(std::string_view restOfLine) {
 }
 
 // Only a text block, a block comment and a `\` before the line break (line continuation, continued directive) go beyond
-// the end of a line. Behind the last line of the file nothing can be read differently.
-bool restOfLineCanGoBeyondItsEnd(SourceCursor cursor) {
+// the end of a line. Without their characters nothing does; with them something may, but need not: they can also stand
+// in a comment or a closed literal. Without a line break at the end of the line no other line can be read differently.
+bool hasCharactersThatCanGoBeyondTheLine(SourceCursor cursor) {
   const diagnostics::SourcePosition start = cursor.position();
   while(!cursor.atEnd() && !cursor.atLineBreak()) {
     cursor.advance();
@@ -41,8 +55,12 @@ bool restOfLineCanGoBeyondItsEnd(SourceCursor cursor) {
 } // namespace
 
 void noteOpenLines(const QuotedLiteral& literal, const SourceCursor& behindLiteral, OpenLines& lines) {
-  if(literal.end == QuotedEnd::Unclosed || isStartOfThreeSingleQuotes(literal, behindLiteral)) {
-    lines.behindUnclosedLiteral = literal.token.end.line + 1;
+  const int nextLine = literal.token.end.line + 1;
+  if(literal.end == QuotedEnd::Unclosed) {
+    lines.behindUnclosedLiteral = nextLine;
+  }
+  if(isStartOfThreeSingleQuotes(literal, behindLiteral)) {
+    lines.behindThreeSingleQuotes.insert(nextLine);
   }
   if(hasTextBehindOpeningQuotes(literal)) {
     lines.ofTextBehindOpeningQuotes = literal.token.start.line;
@@ -66,9 +84,19 @@ void stopIfTextBehindOpeningQuotesIsNotClosedOnItsLine(const QuotedLiteral& lite
 }
 
 void stopIfUnclosedDirectlyBehindUnclosed(const QuotedLiteral& literal, const OpenLines& lines) {
-  if(literal.end == QuotedEnd::Unclosed && literal.token.start.line == lines.behindUnclosedLiteral) {
-    stopAtOpenQuestion("S4", "the literal on line " + llvm::Twine(literal.token.start.line) +
-                                 " is not closed, directly behind a line that ends in an unclosed literal");
+  const int line = literal.token.start.line;
+  const bool isBehindOpenLine = line == lines.behindUnclosedLiteral || lines.behindThreeSingleQuotes.contains(line);
+  if(literal.end == QuotedEnd::Unclosed && isBehindOpenLine) {
+    stopAtOpenQuestion("S4", "the literal on line " + llvm::Twine(line) +
+                                 " is not closed, directly behind a line with an unclosed literal or with '''");
+  }
+}
+
+void stopIfCharacterLiteralHasBackslashBeforeLineBreak(const QuotedLiteral& literal,
+                                                       const SourceCursor& behindLiteral) {
+  if(isCharacterLiteralWithBackslashAtItsEnd(literal) && isLineBreakWithTextBehindIt(behindLiteral)) {
+    stopAtOpenQuestion("S15", "the character literal on line " + llvm::Twine(literal.token.start.line) +
+                                  " has a \\ directly before the line break");
   }
 }
 
@@ -81,16 +109,15 @@ void stopIfClosedLiteralHasErrorOnALaterLine(const QuotedLiteral& literal) {
 
 void stopIfUnclosedLiteralHasErrorOnALaterLine(const QuotedLiteral& literal) {
   if(literal.end == QuotedEnd::Unclosed && hasMalformedEscapeOnALaterLine(literal)) {
-    stopAtOpenQuestion(NO_NUMBER_YET, "the literal that begins on line " + llvm::Twine(literal.token.start.line) +
-                                          " is not closed and has a further error on a later line");
+    stopAtOpenQuestion("S13", "the literal that begins on line " + llvm::Twine(literal.token.start.line) +
+                                  " is not closed and has a further error on a later line");
   }
 }
 
 void stopIfThreeSingleQuotesDecideOverLaterLines(const QuotedLiteral& literal, const SourceCursor& behindLiteral) {
-  if(isStartOfThreeSingleQuotes(literal, behindLiteral) && restOfLineCanGoBeyondItsEnd(behindLiteral)) {
-    stopAtOpenQuestion(NO_NUMBER_YET, "what the lexer reads behind ''' on line " +
-                                          llvm::Twine(literal.token.start.line) +
-                                          " can go beyond the end of this line");
+  if(isStartOfThreeSingleQuotes(literal, behindLiteral) && hasCharactersThatCanGoBeyondTheLine(behindLiteral)) {
+    stopAtOpenQuestion("S14", "behind ''' on line " + llvm::Twine(literal.token.start.line) +
+                                  " there are characters that can go beyond the end of this line");
   }
 }
 
