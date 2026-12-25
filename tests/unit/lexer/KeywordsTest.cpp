@@ -94,7 +94,8 @@ TEST(LexerKeywords, whenHasATokenKindOfItsOwn) {
   EXPECT_EQ(kindsOf(lexed.tokens), std::vector<TokenKind>{TokenKind::When});
 }
 
-// Spec 2.2 and 2.3: a word that is only the beginning of a keyword (of fn, class, DLL_PATH, when) is an identifier.
+// Spec 2.2 and 2.3: a word that is only the beginning of a keyword (of fn, class, DLL_PATH) is an identifier; so is the
+// beginning of `when`, whatever the answer to question S1 is.
 TEST(LexerKeywords, beginningOfAKeywordIsAnIdentifier) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("f clas DLL whe");
