@@ -38,6 +38,9 @@ public:
   /// Moves behind the current character; behind a line break the line count grows by 1.
   void advance();
 
+  /// Moves behind `bytes`, which must stand at the current position and contain no line break.
+  void skip(std::string_view bytes);
+
   /// The position of the current character (at the end: the position after the last character).
   [[nodiscard]] diagnostics::SourcePosition position() const;
 

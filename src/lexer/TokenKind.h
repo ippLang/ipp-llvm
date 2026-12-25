@@ -4,20 +4,27 @@ namespace ipp::lexer {
 
 /// The kind of a token.
 ///
-/// Task M1.1 builds identifiers and keywords, task M1.2 the number literals; the kinds of the other literals,
-/// operators, punctuation and directive names follow in tasks M1.3 and M1.4 (work plan, stage M1). `When` is not a
+/// The kinds of operators, punctuation and directive names follow in task M1.4 (work plan, stage M1). `When` is not a
 /// keyword of spec 2.3 in the state `fe3eea1`; until question S1 is in the spec, the word `when` gets this kind of its
 /// own, and the parser decides whether it may stand where an identifier stands.
 ///
 /// **Sources:** spec 2 (kinds of tokens), spec 2.2 (identifiers), spec 2.3 (the keywords, in the order of its table),
-/// spec 2.4 (integer literals), spec 2.5 (floating-point literals); work plan, stage M1, *Offene Fragen*, S1;
-/// docs/entwurf.md, section 9 (token kinds as `enum class`).
+/// spec 2.4 (integer literals), spec 2.5 (floating-point literals), spec 2.6 (character literals), spec 2.7 (string
+/// literals); work plan, stage M1, *Offene Fragen*, S1; docs/entwurf.md, section 9 (token kinds as `enum class`).
 enum class TokenKind {
   Identifier,
   // Number literals. A floating-point literal has the same kind with and without the suffix `f`: whoever computes its
   // value reads its text, and the `f` is the last character there.
   IntegerLiteral,
   FloatingPointLiteral,
+  // A character literal between two `'`.
+  CharacterLiteral,
+  // The four forms of a string literal. The prefix `u8` makes a kind of its own because it changes the type and where
+  // the literal may stand (spec 2.7 and 8), a text block because its value is formed differently (spec 2.7).
+  StringLiteral,
+  Utf8StringLiteral,
+  TextBlock,
+  Utf8TextBlock,
   // Keywords of spec 2.3: declarations.
   Fn,
   Const,

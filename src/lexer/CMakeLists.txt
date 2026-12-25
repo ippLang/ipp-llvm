@@ -1,6 +1,7 @@
 # ipp::lexer: the first stage of the compiler, source text to tokens (docs/entwurf.md, sections 6.1 and 6.2).
 add_library(ipp-lexer STATIC
   Comments.cpp
+  EscapeSequences.cpp
   IdentifierReader.cpp
   KeywordTable.cpp
   Lexer.cpp
@@ -8,6 +9,9 @@ add_library(ipp-lexer STATIC
   LexerStop.cpp
   NumberReader.cpp
   NumberRules.cpp
+  QuotedLiteralReader.cpp
+  QuotedLiteralRules.cpp
+  QuotedLiteralStops.cpp
   SourceCursor.cpp
   TokenStart.cpp
   UnicodeCategories.cpp

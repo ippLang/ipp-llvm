@@ -9,15 +9,8 @@ constexpr std::string_view LINE_COMMENT_START = "//";
 constexpr std::string_view BLOCK_COMMENT_START = "/*";
 constexpr std::string_view BLOCK_COMMENT_END = "*/";
 
-// Moves behind the ASCII characters of `marker`, which stand at the cursor and contain no line break.
-void skipMarker(SourceCursor& cursor, std::string_view marker) {
-  for(std::size_t i = 0; i < marker.size(); ++i) {
-    cursor.advance();
-  }
-}
-
 void skipLineComment(SourceCursor& cursor) {
-  skipMarker(cursor, LINE_COMMENT_START);
+  cursor.skip(LINE_COMMENT_START);
   while(!cursor.atEnd() && !cursor.atLineBreak()) {
     cursor.advance();
   }
@@ -25,10 +18,10 @@ void skipLineComment(SourceCursor& cursor) {
 
 // The search for `*/` starts behind the whole `/*`, so in `/*/` the `*` cannot be part of a `*/` (spec 2.1).
 CommentEnd skipBlockComment(SourceCursor& cursor) {
-  skipMarker(cursor, BLOCK_COMMENT_START);
+  cursor.skip(BLOCK_COMMENT_START);
   while(!cursor.atEnd()) {
     if(cursor.startsWith(BLOCK_COMMENT_END)) {
-      skipMarker(cursor, BLOCK_COMMENT_END);
+      cursor.skip(BLOCK_COMMENT_END);
       return CommentEnd::Closed;
     }
     cursor.advance();

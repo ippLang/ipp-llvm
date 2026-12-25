@@ -61,6 +61,10 @@ void SourceCursor::advance() {
   }
 }
 
+void SourceCursor::skip(std::string_view bytes) {
+  offset += bytes.size();
+}
+
 diagnostics::SourcePosition SourceCursor::position() const {
   return diagnostics::SourcePosition{line, offset};
 }

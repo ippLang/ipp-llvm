@@ -62,19 +62,26 @@ add_executable(ipp-unit-tests
   unit/WhitespaceTest.cpp
   unit/diagnostics/DiagnosticReporterTest.cpp
   unit/diagnostics/MessageOriginTest.cpp
+  unit/lexer/CharacterLiteralsTest.cpp
   unit/lexer/CommentsTest.cpp
+  unit/lexer/EscapeSequencesTest.cpp
   unit/lexer/FloatingPointLiteralsTest.cpp
   unit/lexer/IdentifiersTest.cpp
   unit/lexer/IntegerLiteralsTest.cpp
   unit/lexer/KeywordsTest.cpp
   unit/lexer/LaterTaskStopTest.cpp
   unit/lexer/LexedText.cpp
+  unit/lexer/LiteralChecks.cpp
   unit/lexer/LongestMatchTest.cpp
   unit/lexer/NumberEndTest.cpp
   unit/lexer/NumberLiteralChecks.cpp
   unit/lexer/NumberSeparatorsTest.cpp
+  unit/lexer/QuotedLiteralChecks.cpp
+  unit/lexer/QuotedLiteralEndTest.cpp
   unit/lexer/SourceCursorTest.cpp
   unit/lexer/SourceFileTest.cpp
+  unit/lexer/StringLiteralsTest.cpp
+  unit/lexer/TextBlocksTest.cpp
   unit/lexer/TokenPositionTest.cpp
   unit/lexer/TokenStartTest.cpp
   unit/lexer/UnicodeCategoriesTest.cpp

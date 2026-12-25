@@ -6,10 +6,14 @@
 #include "LexerStop.h"
 #include "NumberReader.h"
 #include "NumberRules.h"
+#include "QuotedLiteralReader.h"
+#include "QuotedLiteralRules.h"
+#include "QuotedLiteralStops.h"
 #include "SourceCursor.h"
 #include "TokenStart.h"
 #include "Utf8Decoder.h"
 
+#include <llvm/Support/ErrorHandling.h>
 #include <llvm/Support/Format.h>
 #include <llvm/Support/raw_ostream.h>
 
@@ -83,19 +87,72 @@ void addNumber(const Token& number, const LexerErrors& errors, std::vector<Token
   tokens.push_back(number);
 }
 
-// After an error the lexer reads on behind the character, comment or number literal (spec 2).
-void readNext(SourceCursor& cursor, const LexerErrors& errors, std::vector<Token>& tokens) {
+// The name that the spec gives a literal of `form` (spec 2.6 and 2.7).
+// NOLINTNEXTLINE(readability-function-size): dispatcher
+std::string_view quotedFormName(QuotedForm form) {
+  switch(form) {
+    case QuotedForm::Character: return "character literal";
+    case QuotedForm::RegularString: return "regular string literal";
+    case QuotedForm::TextBlock: return "text block";
+  }
+  llvm_unreachable("every QuotedForm has a name");
+}
+
+// The error stands on the line of the opening quotes: there an unclosed literal is reported (test README, *Where an
+// error is reported*), and for every other error on a later line stopIfClosedLiteralHasErrorOnALaterLine stops. The
+// message does not repeat the text of the literal, which may contain line breaks.
+void reportMalformedQuotedLiteral(const QuotedLiteral& literal, std::string_view brokenRule,
+                                  const LexerErrors& errors) {
+  errors.report(literal.token.start.line,
+                "malformed " + std::string(quotedFormName(literal.form)) + ": " + std::string(brokenRule));
+}
+
+// Like a malformed number literal, a malformed literal between quotes gives one error and no token.
+void addQuotedLiteral(const QuotedLiteral& literal, const LexerErrors& errors, std::vector<Token>& tokens) {
+  if(const auto brokenRule = findBrokenQuotedRule(literal)) {
+    reportMalformedQuotedLiteral(literal, *brokenRule, errors);
+    return;
+  }
+  tokens.push_back(literal.token);
+}
+
+// `behindLiteral` stands directly behind `literal`.
+void stopIfQuotedLiteralIsOpenQuestion(const QuotedLiteral& literal, const SourceCursor& behindLiteral,
+                                       const OpenLines& lines) {
+  stopIfItLeavesTheLineOfTextBehindOpeningQuotes(literal.token.start.line, literal.token.end.line, lines);
+  stopIfTextBehindOpeningQuotesIsNotClosedOnItsLine(literal);
+  stopIfUnclosedDirectlyBehindUnclosed(literal, lines);
+  stopIfClosedLiteralHasErrorOnALaterLine(literal);
+  stopIfUnclosedLiteralHasErrorOnALaterLine(literal);
+  stopIfThreeSingleQuotesDecideOverLaterLines(literal, behindLiteral);
+}
+
+void readNextQuotedLiteral(SourceCursor& cursor, const LexerErrors& errors, OpenLines& lines,
+                           std::vector<Token>& tokens) {
+  const QuotedLiteral literal = readQuotedLiteral(cursor);
+  stopIfQuotedLiteralIsOpenQuestion(literal, cursor, lines);
+  noteOpenLines(literal, cursor, lines);
+  addQuotedLiteral(literal, errors, tokens);
+}
+
+void readNextComment(SourceCursor& cursor, const LexerErrors& errors, const OpenLines& lines) {
+  const int startLine = cursor.position().line;
+  const CommentEnd end = skipComment(cursor);
+  stopIfItLeavesTheLineOfTextBehindOpeningQuotes(startLine, cursor.position().line, lines);
+  if(end == CommentEnd::Unclosed) {
+    reportUnclosedBlockComment(startLine, errors);
+  }
+}
+
+// After an error the lexer reads on behind the character, comment or literal (spec 2).
+void readNext(SourceCursor& cursor, const LexerErrors& errors, OpenLines& lines, std::vector<Token>& tokens) {
   const int line = cursor.position().line;
   switch(classifyTokenStart(cursor)) {
     case TokenStart::Whitespace: cursor.advance(); return;
-    case TokenStart::Comment:
-      if(skipComment(cursor) == CommentEnd::Unclosed) {
-        reportUnclosedBlockComment(line, errors);
-      }
-      return;
+    case TokenStart::Comment: readNextComment(cursor, errors, lines); return;
     case TokenStart::IdentifierOrKeyword: tokens.push_back(readIdentifierOrKeyword(cursor)); return;
     case TokenStart::Number: addNumber(readNumber(cursor), errors, tokens); return;
-    case TokenStart::CharacterOrString: stopAtLaterTask(LaterLexerTask::CharacterAndStringLiterals, line);
+    case TokenStart::CharacterOrString: readNextQuotedLiteral(cursor, errors, lines, tokens); return;
     case TokenStart::OperatorOrPunctuation: stopAtLaterTask(LaterLexerTask::OperatorsAndPunctuation, line);
     case TokenStart::DirectiveName: stopAtLaterTask(LaterLexerTask::DirectiveNames, line);
     case TokenStart::Backslash: stopAtLaterTask(LaterLexerTask::Backslash, line);
@@ -116,9 +173,10 @@ std::vector<Token> Lexer::readTokens() const {
   stopIfNotUtf8(fileName, fileContent);
   const LexerErrors errors(fileName, reporter);
   SourceCursor cursor(moduleTextOf(fileContent));
+  OpenLines lines;
   std::vector<Token> tokens;
   while(!cursor.atEnd()) {
-    readNext(cursor, errors, tokens);
+    readNext(cursor, errors, lines, tokens);
   }
   const diagnostics::SourcePosition end = cursor.position();
   tokens.push_back(Token{TokenKind::EndOfFile, "", end, end});

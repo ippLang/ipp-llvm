@@ -10,8 +10,6 @@ namespace {
 // NOLINTNEXTLINE(readability-function-size): dispatcher
 const char* laterTaskText(LaterLexerTask task) {
   switch(task) {
-    case LaterLexerTask::CharacterAndStringLiterals:
-      return "character literals, string literals and text blocks are built in task M1.3";
     case LaterLexerTask::OperatorsAndPunctuation: return "operators and punctuation are built in task M1.4";
     case LaterLexerTask::DirectiveNames: return "directive names are built in task M1.4";
     case LaterLexerTask::Backslash: return "a \\ outside comments and literals is built in task M1.4";

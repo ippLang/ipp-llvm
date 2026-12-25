@@ -71,6 +71,38 @@ TEST(LexerTokenPosition, malformedNumberLiteralLeavesAGap) {
   EXPECT_EQ(lexed.tokens[1].start.offset, 9U);
 }
 
+TEST(LexerTokenPosition, literalOfSeveralLinesStartsOnItsFirstAndEndsOnItsLastLine) {
+  IPP_REQUIRE_STAGE(M1);
+  for(const std::string_view literal :
+      {"\"a \\\r\n b\"", "u8\"a \\\r\n b\"", "\"\"\"\n b\"\"\"", "u8\"\"\"\r\n\"\"\""}) {
+    const auto lexed = lexText("x\n " + std::string(literal) + "y");
+    ASSERT_EQ(lexed.tokens.size(), 4U) << literal;
+    EXPECT_EQ(lexed.tokens[1].start.line, 2) << literal;
+    EXPECT_EQ(lexed.tokens[1].start.offset, 3U) << literal;
+    EXPECT_EQ(lexed.tokens[1].end.line, 3) << literal;
+    EXPECT_EQ(lexed.tokens[1].end.offset, 3U + literal.size()) << literal;
+    EXPECT_EQ(lexed.tokens[2].start.line, 3) << literal;
+    EXPECT_EQ(lexed.tokens[2].start.offset, 3U + literal.size()) << literal;
+  }
+}
+
+TEST(LexerTokenPosition, literalOfOneLineStartsAtItsFirstQuoteOrPrefixAndEndsBehindItsLastQuote) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("x\n '\u20AC' u8\"\u00E4\"");
+  EXPECT_EQ(lexed.tokens[1].start.offset, 3U);
+  EXPECT_EQ(lexed.tokens[1].end.offset, 8U);
+  EXPECT_EQ(lexed.tokens[1].end.line, 2);
+  EXPECT_EQ(lexed.tokens[2].start.offset, 9U);
+  EXPECT_EQ(lexed.tokens[2].end.offset, 15U);
+}
+
+TEST(LexerTokenPosition, malformedLiteralBetweenQuotesLeavesAGap) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("a '\u20ACb' 17");
+  EXPECT_EQ(lexed.tokens[0].end.offset, 1U);
+  EXPECT_EQ(lexed.tokens[1].start.offset, 9U);
+}
+
 TEST(LexerTokenPosition, lastTokenIsEndOfFileAtTheEndOfTheText) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("ab\n");
