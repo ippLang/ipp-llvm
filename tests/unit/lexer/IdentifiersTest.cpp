@@ -1,6 +1,7 @@
 // Tests of the lexer for identifiers (spec 2.2): letters of the categories Lu, Ll, Lt, Lm and Lo of Unicode 15.0, `_`
-// and the ASCII digits; no normalization. A character that is unassigned in Unicode 15.0 stops the compiler (open
-// question S6).
+// and the ASCII digits; no normalization. A character outside comments and literals that is unassigned in Unicode
+// 15.0 is open question S6 (work plan, stage M1, *Offene Fragen*), so no test here expects anything for it; the
+// Unicode tables themselves are tested in UnicodeCategoriesTest.cpp.
 
 #include "LexedText.h"
 #include "RequireStage.h"
@@ -47,12 +48,18 @@ TEST(LexerIdentifiers, letterAddedInUnicode15IsALetter) {
   EXPECT_TRUE(lexed.diagnostics.empty());
 }
 
-// Spec 2.2: `größe` with o followed by U+0308 is an error, because U+0308 (category Mn) is not a letter.
-TEST(LexerIdentifiers, combiningMarkIsNotPartOfAnIdentifier) {
+// Spec 2.2: in `größe` with o followed by U+0308, U+0308 (category Mn) is not a letter.
+TEST(LexerIdentifiers, combiningMarkEndsAnIdentifier) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("gro\u0308\u00DFe");
   EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"gro", "\u00DFe"}));
-  EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{1});
+}
+
+// Spec 2.2: `größe` with o followed by U+0308 is an error.
+TEST(LexerIdentifiers, combiningMarkIsError) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("x\ngro\u0308\u00DFe");
+  EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{2});
 }
 
 // Spec 2.2: the precomposed ö (U+00F6) is a letter, and the lexer does not normalize.
@@ -60,7 +67,7 @@ TEST(LexerIdentifiers, precomposedAndDecomposedSpellingsAreDifferentTexts) {
   IPP_REQUIRE_STAGE(M1);
   const auto precomposed = lexText("gr\u00F6\u00DFe");
   const auto decomposed = lexText("gro\u0308\u00DFe");
-  EXPECT_EQ(textsOf(precomposed.tokens).size(), 1U);
+  ASSERT_EQ(textsOf(precomposed.tokens).size(), 1U);
   EXPECT_NE(textsOf(precomposed.tokens), textsOf(decomposed.tokens));
 }
 
@@ -71,45 +78,37 @@ TEST(LexerIdentifiers, asciiDigitsMayFollowTheFirstCharacter) {
 }
 
 // Spec 2.2: U+0663 (Arabic-Indic digit three) is not a digit of an identifier.
-TEST(LexerIdentifiers, nonAsciiDigitIsNotPartOfAnIdentifier) {
+TEST(LexerIdentifiers, nonAsciiDigitEndsAnIdentifier) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("x\u0663");
   EXPECT_EQ(textsOf(lexed.tokens), std::vector<std::string>{"x"});
-  EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{1});
 }
 
 TEST(LexerIdentifiers, nonAsciiDigitCannotBeginAnIdentifier) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("\u0663x");
   EXPECT_EQ(textsOf(lexed.tokens), std::vector<std::string>{"x"});
-  EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{1});
 }
 
-// Spec 2.2: `price€` is an error, because € is not a letter.
+TEST(LexerIdentifiers, nonAsciiDigitIsError) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("x\nx\u0663");
+  EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{2});
+}
+
+// Spec 2.2: `price€` is an error, because € is not a letter (the error itself: LexerNotPartOfAnyToken.euroSignIsError).
 TEST(LexerIdentifiers, euroSignEndsAnIdentifier) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("price\u20AC");
   EXPECT_EQ(textsOf(lexed.tokens), std::vector<std::string>{"price"});
-  EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{1});
 }
 
+// Spec 2.1: every character of a comment is ignored, whatever its Unicode category.
 TEST(LexerIdentifiers, unassignedCharacterInACommentIsIgnored) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("// \U0002EBF0\na");
   EXPECT_EQ(textsOf(lexed.tokens), std::vector<std::string>{"a"});
   EXPECT_TRUE(lexed.diagnostics.empty());
-}
-
-// U+2EBF0 exists only since Unicode 15.1 (question S6, example).
-TEST(LexerIdentifiersDeathTest, characterUnassignedInUnicode15StopsWithOpenQuestionS6) {
-  IPP_REQUIRE_STAGE(M1);
-  EXPECT_DEATH(static_cast<void>(lexText("i32 \U0002EBF0")),
-               "\\[Lexer\\] : open question S6: the character U\\+2EBF0 on line 1 is unassigned in Unicode 15\\.0\\.0");
-}
-
-TEST(LexerIdentifiersDeathTest, unassignedCharacterDirectlyAfterAnIdentifierStopsWithOpenQuestionS6) {
-  IPP_REQUIRE_STAGE(M1);
-  EXPECT_DEATH(static_cast<void>(lexText("x\u0378")), "open question S6");
 }
 
 } // namespace

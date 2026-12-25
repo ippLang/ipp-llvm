@@ -57,6 +57,11 @@ TEST(LexerComments, blockCommentMaySpanSeveralLines) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("a /* b\nc\r\nd\re */ f");
   EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"a", "f"}));
+}
+
+TEST(LexerComments, lineBreaksInsideABlockCommentAreCounted) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("a /* b\nc\r\nd\re */ f");
   EXPECT_EQ(lexed.tokens[1].start.line, 4);
 }
 
@@ -106,6 +111,11 @@ TEST(LexerComments, unclosedBlockCommentIsErrorOnTheLineOfItsStart) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("a\ni32 g /* not closed\nb\n");
   EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{2});
+}
+
+TEST(LexerComments, tokensBeforeAnUnclosedBlockCommentAreKept) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("a\ni32 g /* not closed\nb\n");
   EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"a", "i32", "g"}));
 }
 
@@ -128,7 +138,6 @@ TEST(LexerComments, unclosedBlockCommentMessageHasTheLexerPrefix) {
   ASSERT_EQ(lexed.diagnostics.size(), 1U);
   EXPECT_EQ(lexed.diagnostics.front().message,
             "[Lexer] : block comment is not closed by */ before the end of the file");
-  EXPECT_EQ(lexed.diagnostics.front().file, LEXED_FILE_NAME);
 }
 
 } // namespace

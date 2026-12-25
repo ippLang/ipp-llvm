@@ -1,17 +1,25 @@
 #include "SourceCursor.h"
 
-#include "LexerStop.h"
 #include "Utf8Decoder.h"
+
+#include "diagnostics/MessageOrigin.h"
+
+#include <llvm/ADT/Twine.h>
+#include <llvm/Support/ErrorHandling.h>
 
 namespace ipp::lexer {
 namespace {
 
 constexpr std::string_view CARRIAGE_RETURN_LINE_FEED = "\r\n";
 
+// Invalid UTF-8 or the end of the text here breaks the precondition of the class: that is a bug of the compiler, so
+// report_fatal_error keeps its crash diagnostics (unlike the stops in LexerStop.cpp).
 DecodedCharacter decodeValidCharacter(std::string_view text, std::size_t offset) {
   const auto character = decodeUtf8(text, offset);
   if(!character) {
-    stopLexer("the cursor reached invalid UTF-8 or the end of the text, which the lexer must rule out before");
+    llvm::report_fatal_error(llvm::Twine(diagnostics::messagePrefix(diagnostics::MessageOrigin::Lexer)) +
+                             "the cursor reached invalid UTF-8 or the end of the text, which the lexer must rule out "
+                             "before");
   }
   return *character;
 }

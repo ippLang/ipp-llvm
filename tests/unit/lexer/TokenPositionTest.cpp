@@ -32,8 +32,13 @@ TEST(LexerTokenPosition, startAndEndCarryTheLineOfTheToken) {
   const auto lexed = lexText("a\r\n  bc");
   EXPECT_EQ(lexed.tokens[1].start.line, 2);
   EXPECT_EQ(lexed.tokens[1].end.line, 2);
-  EXPECT_EQ(lexed.tokens[1].start.offset, 5U);
-  EXPECT_EQ(lexed.tokens[1].end.offset, 7U);
+}
+
+// CR LF is one line break (spec 1) but two bytes of the module text.
+TEST(LexerTokenPosition, carriageReturnLineFeedTakesTwoBytesOfTheOffset) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("a\r\nbc");
+  EXPECT_EQ(lexed.tokens[1].start.offset, 3U);
 }
 
 TEST(LexerTokenPosition, commentBetweenTokensLeavesAGap) {

@@ -10,7 +10,8 @@ namespace ipp::lexer {
 /// Walks through the text of a module character by character and counts its lines.
 ///
 /// The text must be valid UTF-8 (the lexer checks that first). A line break of spec 1 (U+000A, U+000D U+000A, a lone
-/// U+000D) is one character for this class, so U+000D U+000A counts as one line.
+/// U+000D) is one character for this class, so U+000D U+000A counts as one line. Reading a character at the end of
+/// the text or in invalid UTF-8 is a bug of the compiler and ends it with `llvm::report_fatal_error`.
 ///
 /// **Sources:** spec 1 (UTF-8, the three forms of a line break, no other character is a line break); docs/entwurf.md,
 /// section 6.2 (the lexer works on UTF-8 text and delivers positions).

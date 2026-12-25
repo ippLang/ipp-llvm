@@ -20,13 +20,13 @@ const char* laterTaskText(LaterLexerTask task) {
   llvm_unreachable("every LaterLexerTask has a text");
 }
 
-} // namespace
-
-void stopLexer(const llvm::Twine& message) {
-  // No crash diagnostics: every stop of the lexer is a known limit of this build, not a crash.
+// No crash diagnostics: both callers below stand for a known limit of this build, not for a crash.
+[[noreturn]] void stopLexer(const llvm::Twine& message) {
   llvm::report_fatal_error(llvm::Twine(diagnostics::messagePrefix(diagnostics::MessageOrigin::Lexer)) + message,
                            /*gen_crash_diag=*/false);
 }
+
+} // namespace
 
 void stopAtLaterTask(LaterLexerTask task, int line) {
   stopLexer("line " + llvm::Twine(line) + ": " + laterTaskText(task));

@@ -9,8 +9,8 @@ namespace ipp::lexer {
 [[nodiscard]] bool isIdentifierStart(char32_t codePoint);
 
 /// Reads the longest identifier that begins at the cursor (spec 2, *Longest match*; spec 2.2) and gives it the kind of
-/// its keyword (spec 2.3, `when`: question S1) or `Identifier`. The cursor must stand on an identifier start.
-/// `u8` directly followed by `"` begins a string literal (spec 2.7); there the lexer stops (task M1.3).
+/// its keyword (spec 2.3, `when`: question S1) or `Identifier`. The cursor must stand on an identifier start that
+/// `classifyTokenStart` has classified as `IdentifierOrKeyword` (so not on the `u8` of `u8"`).
 [[nodiscard]] Token readIdentifierOrKeyword(SourceCursor& cursor);
 
 } // namespace ipp::lexer

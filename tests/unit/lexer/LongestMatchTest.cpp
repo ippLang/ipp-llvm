@@ -6,6 +6,7 @@
 
 #include <gtest/gtest.h>
 
+#include <set>
 #include <string>
 
 namespace ipp::test {
@@ -60,24 +61,29 @@ TEST(LexerNotPartOfAnyToken, privateUseCharacterIsError) {
   EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{1});
 }
 
-TEST(LexerNotPartOfAnyToken, asciiControlCharacterIsError) {
+TEST(LexerNotPartOfAnyToken, asciiControlCharactersAreErrors) {
   IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText(std::string("a ") + '\0' + " b\x7F");
-  EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{1});
-  EXPECT_EQ(lexed.diagnostics.size(), 2U);
+  const auto lexed = lexText(std::string("a ") + '\0' + "\nb\x7F");
+  EXPECT_EQ(errorLinesOf(lexed.diagnostics), (std::set<int>{1, 2}));
 }
 
-TEST(LexerNotPartOfAnyToken, lexerReadsOnBehindTheCharacter) {
+TEST(LexerNotPartOfAnyToken, lexerReadsTokensBehindTheCharacter) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("a`b\n` c");
   EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"a", "b", "c"}));
-  EXPECT_EQ(errorLinesOf(lexed.diagnostics), (std::set<int>{1, 2}));
 }
 
 TEST(LexerNotPartOfAnyToken, everyCharacterGetsItsOwnError) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("``\u20AC");
   EXPECT_EQ(lexed.diagnostics.size(), 3U);
+}
+
+TEST(LexerNotPartOfAnyToken, errorNamesTheFile) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("`");
+  ASSERT_EQ(lexed.diagnostics.size(), 1U);
+  EXPECT_EQ(lexed.diagnostics.front().file, LEXED_FILE_NAME);
 }
 
 TEST(LexerNotPartOfAnyToken, messageNamesTheCodePoint) {

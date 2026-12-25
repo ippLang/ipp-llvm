@@ -28,6 +28,13 @@ TEST(DiagnosticReporter, warningIsRecordedAsWarning) {
   reporter.reportWarning(MessageOrigin::Analyzer, "b.ipp", 7, "unused label");
   ASSERT_EQ(reporter.diagnostics().size(), 1U);
   EXPECT_EQ(reporter.diagnostics().front().severity, Severity::Warning);
+}
+
+TEST(DiagnosticReporter, warningMessageHasThePrefixOfItsOrigin) {
+  IPP_REQUIRE_STAGE(M1);
+  DiagnosticReporter reporter;
+  reporter.reportWarning(MessageOrigin::Analyzer, "b.ipp", 7, "unused label");
+  ASSERT_EQ(reporter.diagnostics().size(), 1U);
   EXPECT_EQ(reporter.diagnostics().front().message, "[Analyzer] : unused label");
 }
 
@@ -35,6 +42,11 @@ TEST(DiagnosticReporter, newReporterHasNoErrors) {
   IPP_REQUIRE_STAGE(M1);
   const DiagnosticReporter reporter;
   EXPECT_FALSE(reporter.hasErrors());
+}
+
+TEST(DiagnosticReporter, newReporterHasNoDiagnostics) {
+  IPP_REQUIRE_STAGE(M1);
+  const DiagnosticReporter reporter;
   EXPECT_TRUE(reporter.diagnostics().empty());
 }
 

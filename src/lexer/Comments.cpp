@@ -24,17 +24,16 @@ void skipLineComment(SourceCursor& cursor) {
 }
 
 // The search for `*/` starts behind the whole `/*`, so in `/*/` the `*` cannot be part of a `*/` (spec 2.1).
-void skipBlockComment(SourceCursor& cursor, const LexerErrors& errors) {
-  const int startLine = cursor.position().line;
+CommentEnd skipBlockComment(SourceCursor& cursor) {
   skipMarker(cursor, BLOCK_COMMENT_START);
   while(!cursor.atEnd()) {
     if(cursor.startsWith(BLOCK_COMMENT_END)) {
       skipMarker(cursor, BLOCK_COMMENT_END);
-      return;
+      return CommentEnd::Closed;
     }
     cursor.advance();
   }
-  errors.report(startLine, "block comment is not closed by */ before the end of the file");
+  return CommentEnd::Unclosed;
 }
 
 } // namespace
@@ -43,12 +42,12 @@ bool atCommentStart(const SourceCursor& cursor) {
   return cursor.startsWith(LINE_COMMENT_START) || cursor.startsWith(BLOCK_COMMENT_START);
 }
 
-void skipComment(SourceCursor& cursor, const LexerErrors& errors) {
+CommentEnd skipComment(SourceCursor& cursor) {
   if(cursor.startsWith(LINE_COMMENT_START)) {
     skipLineComment(cursor);
-    return;
+    return CommentEnd::Closed;
   }
-  skipBlockComment(cursor, errors);
+  return skipBlockComment(cursor);
 }
 
 } // namespace ipp::lexer

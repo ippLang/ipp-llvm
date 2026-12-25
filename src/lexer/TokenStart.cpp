@@ -10,6 +10,8 @@ namespace ipp::lexer {
 namespace {
 
 constexpr std::size_t FULL_STOP_AND_DIGIT_LENGTH = 2;
+// `u8` directly followed by `"` begins a string literal, not the keyword `u8` (spec 2.7).
+constexpr std::string_view UTF8_STRING_START = "u8\"";
 
 bool isAsciiDigit(char character) {
   return character >= '0' && character <= '9';
@@ -78,6 +80,9 @@ TokenStart classifyCharacter(char32_t character) {
 
 TokenStart classifyTokenStart(const SourceCursor& cursor) {
   const char32_t character = cursor.current();
+  if(cursor.startsWith(UTF8_STRING_START)) {
+    return TokenStart::CharacterOrString;
+  }
   if(isIdentifierStart(character)) {
     return TokenStart::IdentifierOrKeyword;
   }

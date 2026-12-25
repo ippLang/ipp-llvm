@@ -70,6 +70,7 @@ add_executable(ipp-unit-tests
   unit/lexer/LongestMatchTest.cpp
   unit/lexer/SourceFileTest.cpp
   unit/lexer/TokenPositionTest.cpp
+  unit/lexer/TokenStartTest.cpp
   unit/lexer/UnicodeCategoriesTest.cpp
   unit/lexer/Utf8DecoderTest.cpp
   unit/lexer/WhitespaceTest.cpp)

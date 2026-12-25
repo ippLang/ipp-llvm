@@ -49,18 +49,27 @@ void stopIfNotUtf8(std::string_view fileName, std::string_view fileContent) {
                                llvm::Twine(cursor.position().line) + " is unassigned in Unicode 15.0.0");
 }
 
-// One error per character; reading goes on behind it (spec 2).
-void reportNotPartOfAnyToken(SourceCursor& cursor, const LexerErrors& errors) {
+// One error per character, on its line (spec 2).
+void reportNotPartOfAnyToken(const SourceCursor& cursor, const LexerErrors& errors) {
   errors.report(cursor.position().line,
                 "the character " + codePointName(cursor.current()) + " is not whitespace and not part of any token");
-  cursor.advance();
 }
 
+// The error stands on the line of the `/*` (test README, *Where an error is reported*).
+void reportUnclosedBlockComment(int startLine, const LexerErrors& errors) {
+  errors.report(startLine, "block comment is not closed by */ before the end of the file");
+}
+
+// After an error the lexer reads on behind the character or comment (spec 2).
 void readNext(SourceCursor& cursor, const LexerErrors& errors, std::vector<Token>& tokens) {
   const int line = cursor.position().line;
   switch(classifyTokenStart(cursor)) {
     case TokenStart::Whitespace: cursor.advance(); return;
-    case TokenStart::Comment: skipComment(cursor, errors); return;
+    case TokenStart::Comment:
+      if(skipComment(cursor) == CommentEnd::Unclosed) {
+        reportUnclosedBlockComment(line, errors);
+      }
+      return;
     case TokenStart::IdentifierOrKeyword: tokens.push_back(readIdentifierOrKeyword(cursor)); return;
     case TokenStart::Number: stopAtLaterTask(LaterLexerTask::Numbers, line);
     case TokenStart::CharacterOrString: stopAtLaterTask(LaterLexerTask::CharacterAndStringLiterals, line);
@@ -68,7 +77,10 @@ void readNext(SourceCursor& cursor, const LexerErrors& errors, std::vector<Token
     case TokenStart::DirectiveName: stopAtLaterTask(LaterLexerTask::DirectiveNames, line);
     case TokenStart::Backslash: stopAtLaterTask(LaterLexerTask::Backslash, line);
     case TokenStart::Unassigned: stopAtUnassigned(cursor);
-    case TokenStart::NotPartOfAnyToken: reportNotPartOfAnyToken(cursor, errors); return;
+    case TokenStart::NotPartOfAnyToken:
+      reportNotPartOfAnyToken(cursor, errors);
+      cursor.advance();
+      return;
   }
 }
 

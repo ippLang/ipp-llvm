@@ -37,6 +37,15 @@ TEST(LexerUtf8Decoder, charactersNextToTheSurrogatesAreValid) {
   EXPECT_FALSE(findInvalidUtf8("\xED\x9F\xBF\xEE\x80\x80").has_value());
 }
 
+// The last sequence of each row of table 3-7 whose last first byte is not tested above: DF BF (U+07FF),
+// EC BF BF (U+CFFF), EF BF BF (U+FFFF), F3 BF BF BF (U+FFFFF).
+TEST(LexerUtf8Decoder, lastSequenceOfEachRowIsValid) {
+  IPP_REQUIRE_STAGE(M1);
+  for(const std::string_view sequence : {"\xDF\xBF", "\xEC\xBF\xBF", "\xEF\xBF\xBF", "\xF3\xBF\xBF\xBF"}) {
+    EXPECT_FALSE(findInvalidUtf8(sequence).has_value()) << sequence;
+  }
+}
+
 // Counterexample of spec 1: the byte FF is never valid in UTF-8.
 TEST(LexerUtf8Decoder, byteFfIsInvalid) {
   IPP_REQUIRE_STAGE(M1);

@@ -4,8 +4,11 @@
 #include "LexedText.h"
 #include "RequireStage.h"
 
+#include "lexer/KeywordTable.h"
+
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -16,8 +19,9 @@ namespace {
 
 using lexer::TokenKind;
 
-// The rows of the table of spec 2.3, written out again so that a wrong entry in the lexer's table cannot hide here:
-// the keywords of each row, separated by spaces, and their token kinds.
+// The rows of the table of spec 2.3 (64 keywords), written out again here, independent of the lexer: the keywords of
+// each row, separated by spaces, and their token kinds. With the tests below, a missing, wrong or additional entry in
+// the lexer's table KEYWORDS makes a test fail.
 const std::vector<std::pair<std::string_view, std::vector<TokenKind>>> SPEC_KEYWORD_ROWS = {
     {"fn const", {TokenKind::Fn, TokenKind::Const}},
     {"return if else while for break continue goto defer switch case default yield match",
@@ -41,13 +45,15 @@ const std::vector<std::pair<std::string_view, std::vector<TokenKind>>> SPEC_KEYW
       TokenKind::U64, TokenKind::F32, TokenKind::F64, TokenKind::Chr, TokenKind::Bool, TokenKind::Str}},
 };
 
-TEST(LexerKeywords, specTableHasSixtyFourKeywords) {
+// Every keyword of spec 2.3 is found by everyKeywordOfTheSpecIsOneTokenOfItsKind and `when` by
+// whenHasATokenKindOfItsOwn, so an equal count leaves no room for another entry.
+TEST(LexerKeywords, keywordTableHasOneEntryPerSpecKeywordPlusWhen) {
   IPP_REQUIRE_STAGE(M1);
-  std::size_t keywordCount = 0;
+  std::size_t specKeywordCount = 0;
   for(const auto& [words, kinds] : SPEC_KEYWORD_ROWS) {
-    keywordCount += kinds.size();
+    specKeywordCount += kinds.size();
   }
-  EXPECT_EQ(keywordCount, 64U);
+  EXPECT_EQ(lexer::KEYWORDS.size(), specKeywordCount + 1);
 }
 
 TEST(LexerKeywords, everyKeywordOfTheSpecIsOneTokenOfItsKind) {
@@ -68,24 +74,24 @@ TEST(LexerKeywords, keywordTokenHasTheKeywordAsText) {
 // Spec 2.3: `DLL_PATH` and `delete` are keywords, `dll_path` and `Delete` are identifiers.
 TEST(LexerKeywords, keywordsAreCaseSensitive) {
   IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText("DLL_PATH delete dll_path Delete I32 Fn");
+  const auto lexed = lexText("DLL_PATH delete dll_path Delete I32 Fn When");
   const std::vector<TokenKind> expected = {TokenKind::DllPath,    TokenKind::Delete,     TokenKind::Identifier,
-                                           TokenKind::Identifier, TokenKind::Identifier, TokenKind::Identifier};
+                                           TokenKind::Identifier, TokenKind::Identifier, TokenKind::Identifier,
+                                           TokenKind::Identifier};
   EXPECT_EQ(kindsOf(lexed.tokens), expected);
 }
 
 // Spec 2.2 and 2.3: a word that contains a keyword only as a part is an identifier.
 TEST(LexerKeywords, wordContainingAKeywordIsAnIdentifier) {
   IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText("classic deleted unsafe_casting matched i32x _fn");
-  EXPECT_EQ(kindsOf(lexed.tokens), std::vector<TokenKind>(6, TokenKind::Identifier));
+  const auto lexed = lexText("classic deleted unsafe_casting matched i32x _fn whenever");
+  EXPECT_EQ(kindsOf(lexed.tokens), std::vector<TokenKind>(7, TokenKind::Identifier));
 }
 
 TEST(LexerKeywords, whenHasATokenKindOfItsOwn) {
   IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText("when When whenever");
-  EXPECT_EQ(kindsOf(lexed.tokens),
-            (std::vector<TokenKind>{TokenKind::When, TokenKind::Identifier, TokenKind::Identifier}));
+  const auto lexed = lexText("when");
+  EXPECT_EQ(kindsOf(lexed.tokens), std::vector<TokenKind>{TokenKind::When});
 }
 
 // Spec 2.7: `u8 "…"` with whitespace in between is the keyword u8 followed by a string literal.

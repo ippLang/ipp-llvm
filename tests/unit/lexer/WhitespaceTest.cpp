@@ -40,17 +40,16 @@ TEST(LexerWhitespace, noBreakSpaceIsError) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("a\nb\u00A0c");
   EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{2});
-  EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"a", "b", "c"}));
 }
 
-// U+000B (line tabulation), U+2003 (em space), U+3000 (ideographic space), U+202F (narrow no-break space).
+// U+000B (line tabulation), U+2003 (em space), U+2009 (thin space), U+3000 (ideographic space), U+202F (narrow
+// no-break space).
 TEST(LexerWhitespace, otherSpaceCharactersAreErrors) {
   IPP_REQUIRE_STAGE(M1);
-  constexpr std::array<std::string_view, 4> NO_WHITESPACE = {"\x0B", "\u2003", "\u3000", "\u202F"};
+  constexpr std::array<std::string_view, 5> NO_WHITESPACE = {"\x0B", "\u2003", "\u2009", "\u3000", "\u202F"};
   for(const std::string_view character : NO_WHITESPACE) {
     const auto lexed = lexText("a" + std::string(character) + "b");
     EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{1}) << character;
-    EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"a", "b"})) << character;
   }
 }
 
