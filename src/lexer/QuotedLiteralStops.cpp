@@ -114,8 +114,14 @@ void stopIfUnclosedLiteralHasErrorOnALaterLine(const QuotedLiteral& literal) {
   }
 }
 
-void stopIfThreeSingleQuotesDecideOverLaterLines(const QuotedLiteral& literal, const SourceCursor& behindLiteral) {
-  if(isStartOfThreeSingleQuotes(literal, behindLiteral) && hasCharactersThatCanGoBeyondTheLine(behindLiteral)) {
+// The rest of the line behind a later `'''` is the end of the rest behind the first `'''` of this line. So it contains
+// `"""`, a last `/*` without a `*/` behind it, or a `\` at its end only if the longer rest does, and then the compiler
+// has already stopped at the first `'''`. Searching only there keeps the time for a long line with many `'''` linear.
+void stopIfThreeSingleQuotesDecideOverLaterLines(const QuotedLiteral& literal, const SourceCursor& behindLiteral,
+                                                 const OpenLines& lines) {
+  const bool isBehindThreeSingleQuotesOfItsLine = lines.behindThreeSingleQuotes.contains(literal.token.start.line + 1);
+  if(isStartOfThreeSingleQuotes(literal, behindLiteral) && !isBehindThreeSingleQuotesOfItsLine &&
+     hasCharactersThatCanGoBeyondTheLine(behindLiteral)) {
     stopAtOpenQuestion("S14", "behind ''' on line " + llvm::Twine(literal.token.start.line) +
                                   " there are characters that can go beyond the end of this line");
   }

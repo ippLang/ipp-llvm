@@ -58,7 +58,9 @@ void stopIfUnclosedLiteralHasErrorOnALaterLine(const QuotedLiteral& literal);
 ///
 /// The function looks only at these characters, not at the tokens and comments of the rest of the line. So it never
 /// misses a case in which the error lines differ, but it also stops in cases in which they agree, for example
-/// `''' // see /*`. `behindLiteral` stands directly behind `literal`.
-void stopIfThreeSingleQuotesDecideOverLaterLines(const QuotedLiteral& literal, const SourceCursor& behindLiteral);
+/// `''' // see /*`. `behindLiteral` stands directly behind `literal`. `lines` must not yet contain `literal` itself,
+/// because only the first `'''` of a line is checked.
+void stopIfThreeSingleQuotesDecideOverLaterLines(const QuotedLiteral& literal, const SourceCursor& behindLiteral,
+                                                 const OpenLines& lines);
 
 } // namespace ipp::lexer

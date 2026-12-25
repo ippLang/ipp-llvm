@@ -125,7 +125,7 @@ void stopIfQuotedLiteralIsOpenQuestion(const QuotedLiteral& literal, const Sourc
   stopIfCharacterLiteralHasBackslashBeforeLineBreak(literal, behindLiteral);
   stopIfClosedLiteralHasErrorOnALaterLine(literal);
   stopIfUnclosedLiteralHasErrorOnALaterLine(literal);
-  stopIfThreeSingleQuotesDecideOverLaterLines(literal, behindLiteral);
+  stopIfThreeSingleQuotesDecideOverLaterLines(literal, behindLiteral, lines);
 }
 
 void readNextQuotedLiteral(SourceCursor& cursor, const LexerErrors& errors, OpenLines& lines,
