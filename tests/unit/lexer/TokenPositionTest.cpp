@@ -57,6 +57,7 @@ TEST(LexerTokenPosition, lastTokenIsEndOfFileAtTheEndOfTheText) {
   EXPECT_EQ(endOfFile.text, "");
   EXPECT_EQ(endOfFile.start.line, 2);
   EXPECT_EQ(endOfFile.start.offset, 3U);
+  EXPECT_EQ(endOfFile.end.line, 2);
   EXPECT_EQ(endOfFile.end.offset, 3U);
 }
 

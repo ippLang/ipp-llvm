@@ -1,7 +1,7 @@
 // Tests that the lexer of task M1.1 stops the compiler where a token of a later task of stage M1 begins (numbers M1.2;
 // character literals, strings and text blocks M1.3; operators, punctuation, directive names and `\` M1.4), instead of
 // reporting an error in the program or guessing the token. One test per later part; which characters begin which
-// part is tested in TokenStartTest.cpp.
+// part is tested in TokenStartTest.cpp. A last test checks that a stop is no crash.
 
 #include "LexedText.h"
 #include "RequireStage.h"
@@ -39,6 +39,13 @@ TEST(LexerLaterTaskDeathTest, backslashStopsWithTaskM14) {
   IPP_REQUIRE_STAGE(M1);
   EXPECT_DEATH(static_cast<void>(lexText("a\n\\ b")),
                "\\[Lexer\\] : line 2: a \\\\ outside comments and literals is built in task M1\\.4");
+}
+
+// A stop stands for a known limit of this build, not for a crash (src/lexer/LexerStop.h): llvm::report_fatal_error
+// without crash diagnostics ends the process with exit code 1; with crash diagnostics it would call abort().
+TEST(LexerLaterTaskDeathTest, stopEndsTheCompilerWithExitCodeOne) {
+  IPP_REQUIRE_STAGE(M1);
+  EXPECT_EXIT(static_cast<void>(lexText("a\n1")), testing::ExitedWithCode(1), "\\[Lexer\\] : line 2: ");
 }
 
 } // namespace

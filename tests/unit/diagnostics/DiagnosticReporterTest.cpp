@@ -38,6 +38,15 @@ TEST(DiagnosticReporter, warningMessageHasThePrefixOfItsOrigin) {
   EXPECT_EQ(reporter.diagnostics().front().message, "[Analyzer] : unused label");
 }
 
+TEST(DiagnosticReporter, warningKeepsFileAndLine) {
+  IPP_REQUIRE_STAGE(M1);
+  DiagnosticReporter reporter;
+  reporter.reportWarning(MessageOrigin::Analyzer, "b.ipp", 7, "unused label");
+  ASSERT_EQ(reporter.diagnostics().size(), 1U);
+  EXPECT_EQ(reporter.diagnostics().front().file, "b.ipp");
+  EXPECT_EQ(reporter.diagnostics().front().line, 7);
+}
+
 TEST(DiagnosticReporter, newReporterHasNoErrors) {
   IPP_REQUIRE_STAGE(M1);
   const DiagnosticReporter reporter;

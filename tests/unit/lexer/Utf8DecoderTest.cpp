@@ -24,10 +24,20 @@ constexpr std::array<std::string_view, 9> FIRST_SEQUENCES = {
     "\xEE\x80\x80"sv, "\xF0\x90\x80\x80"sv, "\xF1\x80\x80\x80"sv, "\xF4\x80\x80\x80"sv,
 };
 
+// The code points of FIRST_SEQUENCES, in the same order (table 3-7, first column: the lower border of each row).
+constexpr std::array<char32_t, 9> FIRST_CODE_POINTS = {
+    U'\u0000', U'\u0080', U'\u0800', U'\u1000', U'\uD000', U'\uE000', U'\U00010000', U'\U00040000', U'\U00100000',
+};
+
 // The largest sequence of each row: every byte at the upper border of its range.
 constexpr std::array<std::string_view, 9> LAST_SEQUENCES = {
     "\x7F"sv,         "\xDF\xBF"sv,         "\xE0\xBF\xBF"sv,     "\xEC\xBF\xBF"sv,     "\xED\x9F\xBF"sv,
     "\xEF\xBF\xBF"sv, "\xF0\xBF\xBF\xBF"sv, "\xF3\xBF\xBF\xBF"sv, "\xF4\x8F\xBF\xBF"sv,
+};
+
+// The code points of LAST_SEQUENCES, in the same order (table 3-7, first column: the upper border of each row).
+constexpr std::array<char32_t, 9> LAST_CODE_POINTS = {
+    U'\u007F', U'\u07FF', U'\u0FFF', U'\uCFFF', U'\uD7FF', U'\uFFFF', U'\U0003FFFF', U'\U000FFFFF', U'\U0010FFFF',
 };
 
 // For each row with more than one byte: the lowest first byte of the row with every further byte at the upper border
@@ -93,6 +103,26 @@ TEST(LexerUtf8Decoder, lastSequenceOfEachRowIsValid) {
   IPP_REQUIRE_STAGE(M1);
   for(const std::string_view sequence : LAST_SEQUENCES) {
     EXPECT_FALSE(findInvalidUtf8(sequence).has_value()) << sequence;
+  }
+}
+
+TEST(LexerUtf8Decoder, firstSequenceOfEachRowDecodesToItsCodePoint) {
+  IPP_REQUIRE_STAGE(M1);
+  for(std::size_t row = 0; row < FIRST_SEQUENCES.size(); ++row) {
+    const auto character = decodeUtf8(FIRST_SEQUENCES[row], 0);
+    ASSERT_TRUE(character.has_value()) << row;
+    EXPECT_EQ(character->codePoint, FIRST_CODE_POINTS[row]) << row;
+    EXPECT_EQ(character->byteCount, FIRST_SEQUENCES[row].size()) << row;
+  }
+}
+
+TEST(LexerUtf8Decoder, lastSequenceOfEachRowDecodesToItsCodePoint) {
+  IPP_REQUIRE_STAGE(M1);
+  for(std::size_t row = 0; row < LAST_SEQUENCES.size(); ++row) {
+    const auto character = decodeUtf8(LAST_SEQUENCES[row], 0);
+    ASSERT_TRUE(character.has_value()) << row;
+    EXPECT_EQ(character->codePoint, LAST_CODE_POINTS[row]) << row;
+    EXPECT_EQ(character->byteCount, LAST_SEQUENCES[row].size()) << row;
   }
 }
 

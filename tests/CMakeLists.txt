@@ -68,6 +68,7 @@ add_executable(ipp-unit-tests
   unit/lexer/LaterTaskStopTest.cpp
   unit/lexer/LexedText.cpp
   unit/lexer/LongestMatchTest.cpp
+  unit/lexer/SourceCursorTest.cpp
   unit/lexer/SourceFileTest.cpp
   unit/lexer/TokenPositionTest.cpp
   unit/lexer/TokenStartTest.cpp

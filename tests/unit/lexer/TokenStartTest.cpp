@@ -54,6 +54,15 @@ TEST(TokenStart, fullStopBeforeEveryAsciiDigitBeginsANumber) {
   }
 }
 
+// Spec 2.5, clarification: `.` followed by anything else than a digit is the token `.` (spec 2.9); `/` and `:` are the
+// neighbours of `0` and `9` in ASCII.
+TEST(TokenStart, fullStopBeforeACharacterThatIsNoDigitBeginsPunctuation) {
+  IPP_REQUIRE_STAGE(M1);
+  for(const std::string_view text : {".b", "._", "./", ".:"}) {
+    EXPECT_EQ(startOf(text), TokenStart::OperatorOrPunctuation) << text;
+  }
+}
+
 TEST(TokenStart, everyTokenOfSpec29BeginsAnOperatorOrPunctuation) {
   IPP_REQUIRE_STAGE(M1);
   for(const std::string_view token : SPEC_OPERATORS_AND_PUNCTUATION) {

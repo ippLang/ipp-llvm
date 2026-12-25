@@ -101,5 +101,11 @@ TEST(LexerKeywords, u8FollowedByWhitespaceIsTheKeyword) {
   EXPECT_EQ(kindsOf(lexed.tokens), (std::vector<TokenKind>{TokenKind::U8, TokenKind::Identifier}));
 }
 
+// Spec 2.3: `classic` is no keyword, so the keyword table has no token kind for it.
+TEST(LexerKeywords, keywordTableHasNoKindForAWordThatIsNoKeyword) {
+  IPP_REQUIRE_STAGE(M1);
+  EXPECT_FALSE(lexer::keywordKindOf("classic").has_value());
+}
+
 } // namespace
 } // namespace ipp::test
