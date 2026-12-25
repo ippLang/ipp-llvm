@@ -120,7 +120,7 @@ TEST(LexerLineContinuation, continuedLineMayBeEmptyAtTheEndOfTheFile) {
 // L6: the `\` is the last character of the line, directly before the line break.
 TEST(LexerLineContinuation, whitespaceOrCommentBehindTheBackslashIsError) {
   IPP_REQUIRE_STAGE(M1);
-  for(const std::string_view behind : {" ", "\t", "// c", "/* c */", " // c", "x"}) {
+  for(const std::string_view behind : {" ", "\t", "// c", "/* c */", " // c"}) {
     const std::string text = "#define X \\" + std::string(behind) + "\nz";
     EXPECT_TRUE(hasErrorsOnLines(text, {1}));
     EXPECT_FALSE(lexText(text).tokens.back().line.continuesDirective) << text;
@@ -136,6 +136,7 @@ TEST(LexerLineContinuation, backslashBeforeAContinuingBackslashIsError) {
 TEST(LexerLineContinuation, backslashInsideADirectiveLineIsError) {
   IPP_REQUIRE_STAGE(M1);
   EXPECT_TRUE(hasErrorsOnLines("#define X \\ 1", {1}));
+  EXPECT_TRUE(hasErrorsOnLines("#define X \\x\nz", {1}));
   EXPECT_TRUE(hasErrorsOnLines("#define X \\\n1 \\ 2 \\\n3", {2}));
 }
 
@@ -204,9 +205,11 @@ TEST(LexerLineContinuation, backslashAtTheEndOfALineInACommentDoesNotContinueADi
 // Work plan, stage M1, item 3: a `\` inside a literal does not count as the continuation of a directive.
 TEST(LexerLineContinuation, continuationInsideAStringIsNotRecorded) {
   IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText("#define X \"a \\\nb\" z");
-  EXPECT_TRUE(lexed.diagnostics.empty());
-  EXPECT_FALSE(lexed.tokens[3].line.continuesDirective);
+  for(const std::string_view text : {"#define X \"a \\\nb\" z", "#define X \\\n\"a \\\nb\" z"}) {
+    const auto lexed = lexText(text);
+    EXPECT_TRUE(lexed.diagnostics.empty()) << text;
+    EXPECT_FALSE(lexed.tokens[3].line.continuesDirective) << text;
+  }
 }
 
 // An error in a directive that has begun does not end it.

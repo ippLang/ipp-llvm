@@ -16,11 +16,9 @@ void stopIfContinuedDirectiveNameIsBehindError(const CurrentLine& line);
 /// S12: on the line of the directive name, only the end of a literal from an earlier line stands before it.
 void stopIfContinuedDirectiveNameIsBehindLiteralEnd(const CurrentLine& line);
 
-/// An open case without a number: the line begins with a `#` that begins no directive name, for example `#Define X \`.
-/// Is it a directive line whose name is wrong (spec 2.10: "The name of the directive is the sequence of letters (2.2)
-/// and `-` directly after the `#`"), so that the `\` continues it? Or is it no directive line, because a directive
-/// begins with one of the directive names (spec 2.10) and is the first token on its line (spec 16.1)? Then a `\` at the
-/// end of the next line is an error too.
+/// S18: instead of a directive name, a `#` with another name stands there, for example `#foo X \` or `# define X \`. Is
+/// this a directive with a wrong name, which the `\` continues, or no directive (spec 2.10), so that a `\` at the end
+/// of the next line is an error too?
 void stopIfContinuedLineBeginsWithUnknownDirectiveName(const CurrentLine& line);
 
 /// S9: a literal of several lines that began in the directive ends on this line.

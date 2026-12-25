@@ -1,5 +1,5 @@
 // Tests of the lexer for the path of an import between `<` and `>` (spec 12.3): a path of tokens with nothing between
-// them gives these tokens, whatever the answers to questions S7 and S17 are (work plan, stage M1, *Offene Fragen*), and
+// them gives these tokens until question S7 is in the spec (provisional; work plan, stage M1, *Offene Fragen*, S7), and
 // a `<` that begins no path is a normal token. No test expects anything for an open case.
 
 #include "LexedText.h"

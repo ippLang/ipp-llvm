@@ -31,7 +31,7 @@ void CurrentLine::continueDirective(int line) {
 Token CurrentLine::withLine(const Token& token) const {
   const bool hasErrorBefore = state.hasError || state.endsMalformedLiteral;
   return Token{token.kind, token.text, token.start, token.end,
-               TokenLine{state.continuesDirective, state.hasTab, hasErrorBefore}};
+               TokenLine{state.continuesDirective, state.hasTab, hasErrorBefore, state.endsMalformedLiteral}};
 }
 
 void CurrentLine::noteTab() {

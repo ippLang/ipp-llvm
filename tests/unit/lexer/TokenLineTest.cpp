@@ -1,6 +1,7 @@
-// Tests of what a token records about its line for the preprocessor (work plan, stage M1, *Offene Fragen*): a tab
-// outside a comment before it (S8), and before it an error that gives no token (S11, S12). The preprocessor decides
-// what that means; the lexer only records it. That a line continues a directive is tested in LineContinuationTest.cpp.
+// Tests of what a token records about its line for the preprocessor (work plan, stage M1, item 3 and *Offene Fragen*):
+// a tab outside a comment before it (S8), before it an error that gives no token (S11, S12), and before it the end of a
+// malformed literal from an earlier line (S9). The preprocessor decides what that means; the lexer only records it.
+// That a line continues a directive is tested in LineContinuationTest.cpp.
 
 #include "LexedText.h"
 #include "RequireStage.h"
@@ -51,7 +52,8 @@ TEST(LexerTokenLine, tabInACommentIsNotRecorded) {
 
 TEST(LexerTokenLine, tabOnAnotherLineOrBehindTheNameIsNotRecorded) {
   IPP_REQUIRE_STAGE(M1);
-  for(const std::string_view text : {"\t\n#define X", "\t/*\n*/#define X", "a\t\r#define X", "#define\tX"}) {
+  for(const std::string_view text :
+      {"\t\n#define X", "\t/*\n*/#define X", "a\t\r#define X", "\t\"a \\\nb\" #define X", "#define\tX"}) {
     EXPECT_FALSE(directiveNameIn(text).line.hasTabBefore) << text;
   }
 }
@@ -85,7 +87,8 @@ TEST(LexerTokenLine, tokenOrCommentBeforeADirectiveNameIsNoError) {
 
 TEST(LexerTokenLine, errorOnAnotherLineOrBehindTheNameIsNotRecorded) {
   IPP_REQUIRE_STAGE(M1);
-  for(const std::string_view text : {"`\n#define X", "` /*\n*/ #define X", "'a\n#define X", "#define `X"}) {
+  for(const std::string_view text : {"`\n#define X", "` /*\n*/ #define X", "'a\n#define X", "` \"a \\\nb\" #define X",
+                                     "\"\\q \\\nb\" \"a \\\nb\" #define X", "#define `X"}) {
     EXPECT_FALSE(directiveNameIn(text).line.hasErrorBefore) << text;
   }
 }
@@ -104,18 +107,64 @@ TEST(LexerTokenLine, literalOfSeveralLinesEndsOnTheLineOfTheDirectiveNameBehindI
   EXPECT_EQ(lexed.tokens[0].end.line, lexed.tokens[1].start.line);
 }
 
-TEST(LexerTokenLine, continuedLineBeginsWithoutTabAndError) {
+// Work plan, stage M1, item 3: a malformed literal gives no token, so the tokens behind it record that it ends there.
+// Of the malformed literals of several lines, only a string with a wrong escape on its first line is no open case.
+TEST(LexerTokenLine, everyTokenBehindTheEndOfAMalformedLiteralFromAnEarlierLineRecordsIt) {
   IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText("\t#define ` \\\nz");
-  EXPECT_FALSE(lexed.tokens[1].line.hasTabBefore);
-  EXPECT_FALSE(lexed.tokens[1].line.hasErrorBefore);
+  for(const std::string_view text :
+      {"\"\\q \\\nb\" #define X", "#define S \"\\q \\\nb\" y z", "\"\\q \\\n\\\n\" ` y z"}) {
+    const auto tokens = lexText(text).tokens;
+    EXPECT_TRUE(tokens[tokens.size() - 3].line.endsMalformedLiteralBefore) << text;
+    EXPECT_TRUE(tokens[tokens.size() - 2].line.endsMalformedLiteralBefore) << text;
+  }
 }
 
-TEST(LexerTokenLine, endOfFileOnALineOfItsOwnHasNothingBeforeIt) {
+TEST(LexerTokenLine, malformedLiteralOnOneLineIsNotRecordedAsAnEndFromAnEarlierLine) {
   IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText("\t`\n");
-  EXPECT_FALSE(lexed.tokens.back().line.hasTabBefore);
-  EXPECT_FALSE(lexed.tokens.back().line.hasErrorBefore);
+  for(const std::string_view before : {"\"\\q\" ", "'ab' ", "100_ ", "\"\"\"x\"\"\" "}) {
+    EXPECT_FALSE(directiveNameIn(std::string(before) + "#define X").line.endsMalformedLiteralBefore) << before;
+  }
+}
+
+TEST(LexerTokenLine, otherErrorIsNotRecordedAsTheEndOfAMalformedLiteral) {
+  IPP_REQUIRE_STAGE(M1);
+  for(const std::string_view before : {"` ", "#foo ", "\\ ", "\"a \\\nb\" ` "}) {
+    EXPECT_FALSE(directiveNameIn(std::string(before) + "#define X").line.endsMalformedLiteralBefore) << before;
+  }
+}
+
+TEST(LexerTokenLine, wellFormedLiteralOfSeveralLinesIsNotRecordedAsMalformed) {
+  IPP_REQUIRE_STAGE(M1);
+  for(const std::string_view before : {"\"a \\\nb\" ", "\"\"\"\na\"\"\" ", "\"\\q \\\nb\" \"a \\\nb\" "}) {
+    EXPECT_FALSE(directiveNameIn(std::string(before) + "#define X").line.endsMalformedLiteralBefore) << before;
+  }
+}
+
+TEST(LexerTokenLine, endOfAMalformedLiteralIsNotRecordedOnTheNextLine) {
+  IPP_REQUIRE_STAGE(M1);
+  for(const std::string_view before : {"\"\\q \\\nb\"\n", "\"\\q \\\nb\" /*\n*/ ", "#undef Y \"\\q \\\nb\"\n"}) {
+    EXPECT_FALSE(directiveNameIn(std::string(before) + "#define X").line.endsMalformedLiteralBefore) << before;
+  }
+}
+
+TEST(LexerTokenLine, continuedLineBeginsWithoutTab) {
+  IPP_REQUIRE_STAGE(M1);
+  EXPECT_FALSE(lexText("\t#define X \\\nz").tokens[2].line.hasTabBefore);
+}
+
+TEST(LexerTokenLine, continuedLineBeginsWithoutError) {
+  IPP_REQUIRE_STAGE(M1);
+  EXPECT_FALSE(lexText("#define X ` \\\nz").tokens[2].line.hasErrorBefore);
+}
+
+TEST(LexerTokenLine, endOfFileOnALineOfItsOwnHasNoTabBeforeIt) {
+  IPP_REQUIRE_STAGE(M1);
+  EXPECT_FALSE(lexText("\t\n").tokens.back().line.hasTabBefore);
+}
+
+TEST(LexerTokenLine, endOfFileOnALineOfItsOwnHasNoErrorBeforeIt) {
+  IPP_REQUIRE_STAGE(M1);
+  EXPECT_FALSE(lexText("`\n").tokens.back().line.hasErrorBefore);
 }
 
 } // namespace

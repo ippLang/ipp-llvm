@@ -14,11 +14,10 @@ namespace ipp::lexer {
 /// - `BehindLiteralEnd`: no token stands before it except the end of a literal from an earlier line, and no error
 ///   begins on this line before it (question S12).
 /// - `UnknownName`: it is no directive name but a `#` with another name, and no token stands before it on its line
-///   except the end of a literal from an earlier line. Whether such a line is a directive line is an open case
-///   (`stopIfContinuedLineBeginsWithUnknownDirectiveName`).
+///   except the end of a literal from an earlier line (question S18).
 ///
 /// **Sources:** spec 16.1 (a directive is the first token on its line), spec 2.1 (comments before a directive name),
-/// spec 2.10 (directive names); work plan, stage M1, *Offene Fragen*, S11 and S12.
+/// spec 2.10 (directive names); work plan, stage M1, *Offene Fragen*, S11, S12 and S18.
 enum class DirectiveStart { None, FirstOnItsLine, BehindError, BehindLiteralEnd, UnknownName };
 
 /// Knows what the lexer has read on the current line: whether the line belongs to a directive, and what a token that
@@ -29,7 +28,7 @@ enum class DirectiveStart { None, FirstOnItsLine, BehindError, BehindLiteralEnd,
 /// literal of several lines (`noteLiteral`, `noteMalformedLiteral`).
 ///
 /// **Sources:** spec 2.1, 2.10 and 16.1; docs/fragen.md, L6; work plan, stage M1, item 3 and *Offene Fragen*, S8, S9,
-/// S11 and S12.
+/// S11, S12 and S18.
 class CurrentLine final {
 public:
   /// Begins `line` as a line that belongs to no directive, unless it is already the current line.

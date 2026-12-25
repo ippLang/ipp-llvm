@@ -21,8 +21,8 @@ void stopIfContinuedDirectiveNameIsBehindLiteralEnd(const CurrentLine& line) {
 
 void stopIfContinuedLineBeginsWithUnknownDirectiveName(const CurrentLine& line) {
   if(line.directiveStart() == DirectiveStart::UnknownName) {
-    stopAtOpenQuestion("without a number", "the \\ at the end of line " + llvm::Twine(line.number()) +
-                                               " stands behind a # that begins no directive name");
+    stopAtOpenQuestion("S18", "the \\ at the end of line " + llvm::Twine(line.number()) +
+                                  " stands behind a # that begins no directive name");
   }
 }
 

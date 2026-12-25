@@ -12,8 +12,9 @@ namespace ipp::lexer {
 ///
 /// `continuesDirective`: this line continues the directive of the line before it, because that line ends with a `\`
 /// outside comments and literals. So a directive goes on from its directive name over every token that starts on the
-/// line on which the token before it ends, or that has `continuesDirective`. If the token before it is a literal of
-/// several lines, the preprocessor decides whether the directive goes on behind it (question S9).
+/// line on which the token before it ends, or that has `continuesDirective`. Behind a literal of several lines the
+/// preprocessor decides whether the directive goes on (question S9). It sees a well-formed one from the end position of
+/// its token; a malformed one gives no token, only `endsMalformedLiteralBefore`.
 ///
 /// `hasTabBefore`: a tab outside a comment stands before the token on this line (question S8).
 ///
@@ -21,15 +22,21 @@ namespace ipp::lexer {
 /// and that gives no token: a malformed literal, a `#` that begins no directive name, a `\` or another character that
 /// is no part of a token (questions S11 and S12).
 ///
-/// The preprocessor needs the last two only for directive names; the lexer records them for every token.
+/// `endsMalformedLiteralBefore`: before the token on this line ends a malformed literal that began on an earlier line
+/// (question S9); `hasErrorBefore` is then true as well. It does not tell on which line the literal began, so not
+/// whether it began in the directive.
+///
+/// The preprocessor needs `hasTabBefore` and `hasErrorBefore` only for directive names; the lexer records everything
+/// for every token.
 ///
 /// **Sources:** docs/fragen.md, L6 (a `\` directly before the line break continues a directive); work plan, stage M1,
-/// item 3 and *Offene Fragen*, S8, S11 and S12 (what a token records); spec 16.1 (a directive is the first token on its
-/// line and ends at the end of that line).
+/// item 3 and *Offene Fragen*, S8, S9, S11 and S12 (what a token records); spec 16.1 (a directive is the first token on
+/// its line and ends at the end of that line).
 struct TokenLine {
   const bool continuesDirective = false;
   const bool hasTabBefore = false;
   const bool hasErrorBefore = false;
+  const bool endsMalformedLiteralBefore = false;
 };
 
 /// One token of a module: its kind, its text, the positions of its first byte and of the byte after it, and what is

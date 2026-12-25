@@ -14,7 +14,7 @@ namespace ipp::lexer {
 ///
 /// Errors in the file are reported to the `DiagnosticReporter`, and reading goes on behind them. Where the spec in the
 /// state `fe3eea1` leaves a case open, the lexer stops the compiler with `llvm::report_fatal_error` and the text `open
-/// question …` (work plan, stage M1, *Offene Fragen*; one case that has no number yet stands in ContinuationStops.h).
+/// question S<n>` (work plan, stage M1, *Offene Fragen*).
 ///
 /// **Sources:** spec 1 (UTF-8, byte order mark, line breaks), spec 2 (tokens, longest match, characters that are not
 /// part of any token), spec 2.1 (whitespace and comments), spec 2.2 (identifiers), spec 2.3 (keywords), spec 2.4

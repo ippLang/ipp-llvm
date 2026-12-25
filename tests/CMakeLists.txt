@@ -74,6 +74,7 @@ add_executable(ipp-unit-tests
   unit/lexer/IntegerLiteralsTest.cpp
   unit/lexer/KeywordsTest.cpp
   unit/lexer/LexedText.cpp
+  unit/lexer/LexerStopTest.cpp
   unit/lexer/LineContinuationTest.cpp
   unit/lexer/LiteralChecks.cpp
   unit/lexer/LongestMatchTest.cpp
