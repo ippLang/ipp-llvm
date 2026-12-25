@@ -47,9 +47,11 @@ TEST(TokenStart, everyAsciiDigitBeginsANumber) {
 }
 
 // Spec 2.5: a floating-point literal may begin with `.` directly followed by a digit.
-TEST(TokenStart, fullStopBeforeADigitBeginsANumber) {
+TEST(TokenStart, fullStopBeforeEveryAsciiDigitBeginsANumber) {
   IPP_REQUIRE_STAGE(M1);
-  EXPECT_EQ(startOf(".5"), TokenStart::Number);
+  for(const std::string_view text : {".0", ".1", ".2", ".3", ".4", ".5", ".6", ".7", ".8", ".9"}) {
+    EXPECT_EQ(startOf(text), TokenStart::Number) << text;
+  }
 }
 
 TEST(TokenStart, everyTokenOfSpec29BeginsAnOperatorOrPunctuation) {

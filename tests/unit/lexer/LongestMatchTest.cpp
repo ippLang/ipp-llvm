@@ -8,6 +8,8 @@
 
 #include <set>
 #include <string>
+#include <string_view>
+#include <vector>
 
 namespace ipp::test {
 namespace {
@@ -71,6 +73,37 @@ TEST(LexerNotPartOfAnyToken, lexerReadsTokensBehindTheCharacter) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("a`b\n` c");
   EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"a", "b", "c"}));
+}
+
+/// A text with one character that is no part of a token, directly followed by the token `b`, and the tokens of the
+/// text.
+///
+/// **Sources:** spec 2 (a character that is neither whitespace nor part of a token is an error; the lexer reads on),
+/// spec 1 (U+FEFF only at the start of the file is skipped), spec 2.1 (whitespace is space, tab and line break).
+struct CharacterBeforeTokenCase {
+  const std::string_view text;
+  const std::vector<std::string> tokens;
+};
+
+// U+FEFF between tokens, a second U+FEFF at the start (behind the byte order mark), U+00A0, U+000B, U+2003, U+3000 and
+// U+202F (spec 1, spec 2.1).
+const std::vector<CharacterBeforeTokenCase> CHARACTERS_BEFORE_A_TOKEN = {
+    {"a\uFEFFb", {"a", "b"}},
+    {"\xEF\xBB\xBF\uFEFFb", {"b"}},
+    {"a\u00A0b", {"a", "b"}},
+    {"a\x0B"
+     "b",
+     {"a", "b"}},
+    {"a\u2003b", {"a", "b"}},
+    {"a\u3000b", {"a", "b"}},
+    {"a\u202Fb", {"a", "b"}},
+};
+
+TEST(LexerNotPartOfAnyToken, tokenDirectlyBehindEachSuchCharacterIsRead) {
+  IPP_REQUIRE_STAGE(M1);
+  for(const auto& [text, tokens] : CHARACTERS_BEFORE_A_TOKEN) {
+    EXPECT_EQ(textsOf(lexText(text).tokens), tokens) << text;
+  }
 }
 
 TEST(LexerNotPartOfAnyToken, everyCharacterGetsItsOwnError) {
