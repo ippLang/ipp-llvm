@@ -391,10 +391,12 @@ erlaubt, obwohl die Regel das nicht vorsah.
 
 ## Sprachfragen für die gemeinsame Spec
 
-S1 bis S12 betreffen den Lexer. Der Besitzer hat sie am 25.12.2026 beantwortet. Die Fälle, die
+S1 bis S17 betreffen den Lexer. Der Besitzer hat sie am 25.12.2026 beantwortet. Die Fälle, die
 Arbeitsplan Teil 3, Etappe M1, *Offene Fragen*, nennt, werden trotzdem erst gebaut, wenn die Antwort in der Spec steht
 und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1).
-`(Zeile <n>)` in den Beispielen ist eine Anmerkung; sie und die Leerzeichen davor gehören nicht zum Code. F210 und F211
+`(Zeile <n>)` in den Beispielen ist eine Anmerkung; sie und die Leerzeichen davor gehören nicht zum Code. Die Optionen
+nennen alle Fehler des Lexers. Einen Fehler einer anderen Stufe, z.B. des Parsers, weil hinter einem falschen Literal das
+`;` fehlt, nennen sie nur, wenn sich die Optionen darin unterscheiden. F210 und F211
 stehen erst in PR #14 der Java-Version.
 
 ### S1 – Darf eine Variable `when` heißen?
@@ -656,3 +658,121 @@ unter beiden Optionen dazu.
 Kommentare.
 
 **Antwort (25.12.2026):** A (Wortlaut: "S12 A").
+
+### S13 – Wie viele Fehler gibt ein nicht geschlossenes Literal, das auf einer späteren Zeile noch einen Fehler enthält?
+
+Test-README, *Where an error is reported* (gilt nach L2): "an unterminated string, text block or character literal: on the
+line of the opening quote". Spec 2.8: "A `\` in a literal must be followed by one of the forms in the table; otherwise it is
+an error." Ob beide Fehler gemeldet werden, wenn beides zutrifft, sagt keine der beiden Stellen. S2 betrifft nur
+geschlossene Literale. In der Java-Version gibt es dazu im Stand `fe3eea1` keine Frage.
+
+```
+str s = "eins \      (Zeile 1)
+    zwei \q          (Zeile 2)
+i32 k = 1;           (Zeile 3)
+```
+
+Das schließende `"` fehlt, und `\q` gibt es nicht.
+
+- **A:** Ein Fehler, Zeile 1.
+- **B:** Zwei Fehler, Zeile 1 und Zeile 2.
+
+Dieselbe Antwort gilt für einen Textblock ohne schließendes `"""`.
+**Empfehlung:** A. Ein nicht geschlossener Textblock geht bis zum Ende der Datei. Unter B würde dann auch richtiger Code
+dahinter Fehler ergeben, z.B. ein `\` am Ende einer Direktivenzeile.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S13 A").
+
+### S14 – Ist `'''` ein leeres Zeichen-Literal und der Anfang eines zweiten oder ein einziges falsches Literal?
+
+Spec 2.6 nennt `''` ein leeres Zeichen-Literal und einen Fehler. Dieselbe Stelle zeigt `chr j = ''';` mit dem Kommentar
+"error: ' must be written as \'". Ob das dritte `'` ein neues Literal beginnt, sagt sie nicht. In der Java-Version gibt es
+dazu im Stand `fe3eea1` keine Frage.
+
+```
+chr j = ''' /*       (Zeile 1)
+i32 k = 100_;        (Zeile 2)
+*/                   (Zeile 3)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler.
+
+- **A:** `''` ist ein leeres Literal. Das dritte `'` beginnt ein zweites, das bis zum Ende von Zeile 1 nicht geschlossen
+  wird; das `/*` gehört dazu. Zeile 2 ist also Code, und `100_` ist dort ein Fehler. Das `*/` in Zeile 3
+  beendet dann keinen Kommentar, sondern ist die Tokens `*` und `/`; einen weiteren Fehler meldet der Parser dort nach der
+  Regel aus L2 nicht.
+- **B:** `'''` ist ein einziges falsch geschriebenes Literal. Danach beginnt `/*` einen Kommentar bis Zeile 3. Zeile 2 steht
+  im Kommentar und ergibt keinen Fehler.
+
+Bei `chr j = ''';` steht der Fehler des Lexers unter beiden Optionen auf derselben Zeile.
+**Empfehlung:** A. Das nächste `'`, das nicht zu einer Escape-Sequenz gehört, schließt ein Zeichen-Literal immer; `'''`
+braucht keine Sonderregel.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S14 A").
+
+*Hinweis:* In der Fassung, die dem Besitzer vorlag, stand bei A auch auf Zeile 3 ein Fehler. Der Unterschied zwischen den
+Optionen (Zeile 2) war derselbe.
+
+### S15 – Wo endet ein Zeichen-Literal mit einem `\` direkt vor dem Zeilenende?
+
+Spec 2.6: "A character literal must not contain a line break; otherwise it is an error." Spec 2.8: "A line continuation in a
+character literal or in a text block is an error." Ein Textblock geht hinter einer solchen Zeilenfortsetzung weiter. Ob das
+auch für ein Zeichen-Literal gilt, sagt die Spec nicht.
+
+```
+chr a = 'x\          (Zeile 1)
+chr b = 'y';         (Zeile 2)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler.
+
+- **A:** Fehler nur auf Zeile 1. Das Literal endet am Zeilenende und ist nicht geschlossen; Zeile 2 ist richtig.
+- **B:** Fehler auf Zeile 1 und Zeile 2. Das Literal geht in Zeile 2 weiter und endet erst am `'` vor `y`. Das `'` hinter `y`
+  beginnt dann ein neues Literal, das nicht geschlossen ist.
+
+**Empfehlung:** A. Ein Zeichen-Literal endet dann immer spätestens am Zeilenende, und Zeile 2 ist nicht falsch.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S15 A").
+
+### S16 – Wie viele Fehler gibt ein geschlossenes Literal mit Fehlern auf mehreren Zeilen?
+
+Nach der Antwort auf S2 steht der Fehler dort, wo `\q` steht. Ob der Compiler bei mehreren solchen Stellen in einem Literal
+jede meldet, sagt die Spec nicht. S13 betrifft nur nicht geschlossene Literale. In der Java-Version gibt es dazu im Stand
+`fe3eea1` keine Frage.
+
+```
+str t = """          (Zeile 1)
+    eins \q          (Zeile 2)
+    zwei \q          (Zeile 3)
+    """;             (Zeile 4)
+```
+
+- **A:** Zwei Fehler, Zeile 2 und Zeile 3.
+- **B:** Ein Fehler, Zeile 2. Der Compiler meldet nur die erste falsche Stelle eines Literals.
+
+**Empfehlung:** A. Man sieht alle falschen Stellen auf einmal. Weil das Literal geschlossen ist, steht sein Ende fest, und
+der Code dahinter ergibt dadurch keine falschen Fehler.
+
+**Antwort (25.12.2026):** A (Wortlaut zu S16 und S17: "16 und 17 wie empfohlen").
+
+### S17 – Was gilt, wenn in `import <…` auf derselben Zeile kein `>` steht?
+
+Nach der Antwort auf S7 ist alles zwischen `<` und `>` Text, wie in `"…"`. Wo der Pfad endet, wenn das `>` auf der Zeile
+fehlt, sagt weder die Spec noch diese Antwort. In der Java-Version gehört das zu F206 Teil 2.
+
+```
+import <std.ipp;          (Zeile 1)
+i32 a = 100_;             (Zeile 2)
+i32 b = 5 > 4 ? 1 : 2;    (Zeile 3)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler.
+
+- **A:** Fehler auf Zeile 1 und Zeile 2. Der Pfad endet spätestens am Zeilenende, wie ein String. Zeile 2 ist normaler Code,
+  und `100_` ist dort ein Fehler. Zeile 3 ist richtig.
+- **B:** Fehler auf Zeile 1 und Zeile 3. Der Pfad geht bis zum nächsten `>`, also bis in Zeile 3. Der Fehler in Zeile 2 wird
+  nicht gemeldet, und hinter dem `>` steht in Zeile 3 nur noch `4 ? 1 : 2;`, das ist keine Deklaration.
+
+**Empfehlung:** A. Ein vergessenes `>` stört dann nur seine eigene Zeile.
+
+**Antwort (25.12.2026):** A (Wortlaut zu S16 und S17: "16 und 17 wie empfohlen").

@@ -71,20 +71,24 @@ Stage M1 (lexer), in progress. These libraries exist:
 - `ipp::diagnostics` (`src/diagnostics/`): collects errors and warnings (`DiagnosticReporter`) and defines the type of a
   position in the source text (`SourcePosition`).
 - `ipp::lexer` (`src/lexer/`): reads UTF-8 text (a byte order mark at the start of the file is skipped), line breaks,
-  whitespace, comments, identifiers, keywords and number literals. Outside comments and literals it does the following
-  at any other character:
-  - At the first character of any other token (a character or string literal, an operator or punctuation token, a
-    directive name), at a `#` that does not begin a directive name and at a `\` it ends the process with
-    `llvm::report_fatal_error`; the other tasks of stage M1 build these parts.
+  whitespace, comments, identifiers, keywords, number literals, character literals, string literals and text blocks.
+  Outside comments and literals it does the following at any other character:
+  - At the first character of any other token (an operator or punctuation token, a directive name), at a `#` that does
+    not begin a directive name and at a `\` it ends the process with `llvm::report_fatal_error`; task M1.4 builds these
+    parts.
   - At a character that is unassigned in Unicode 15.0 it ends the process in the same way, with the text
     `open question S6` (work plan, part 3, stage M1, *Offene Fragen*).
   - For every other character, for example `€`, it reports an error and reads on.
 
-  A malformed number literal, for example `10_0` or `1_0f_a`, gives one error and no token; the lexer reads on behind
-  it. In two more cases the lexer ends the process with `llvm::report_fatal_error`:
-  - if the file is not valid UTF-8 (text `open question S3`);
+  A malformed literal, for example `10_0` or `"a\q"`, gives one error and no token; the lexer reads on behind it. In the
+  following cases the lexer ends the process with `llvm::report_fatal_error` and the text `open question S<n>`, where
+  `<n>` stands for a number:
+  - if the file is not valid UTF-8 (S3);
   - at a `_` directly behind the suffix `f` of a number literal that is well-formed up to there, for example `1f_a`
-    (text `open question S10`).
+    (S10);
+  - at some malformed character literals, string literals and text blocks, and at some comments and literals that begin
+    behind a malformed text block on the same line (S2, S4, S5, S13, S14 and S15). The work plan,
+    part 3, stage M1, *Offene Fragen*, lists the exact cases.
 
 `src/main.cpp` (program `ippc`) does not use these libraries. It is only an environment smoke test: it creates the LLVM
 IR for a `main` that returns 42 and writes an object file. It is not the i++ compiler yet.
