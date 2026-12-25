@@ -59,10 +59,23 @@ add_executable(ipp-unit-tests
   unit/TextFileTest.cpp
   unit/TextLinesTest.cpp
   unit/Utf8Test.cpp
-  unit/WhitespaceTest.cpp)
+  unit/WhitespaceTest.cpp
+  unit/diagnostics/DiagnosticReporterTest.cpp
+  unit/diagnostics/MessageOriginTest.cpp
+  unit/lexer/CommentsTest.cpp
+  unit/lexer/IdentifiersTest.cpp
+  unit/lexer/KeywordsTest.cpp
+  unit/lexer/LaterTaskStopTest.cpp
+  unit/lexer/LexedText.cpp
+  unit/lexer/LongestMatchTest.cpp
+  unit/lexer/SourceFileTest.cpp
+  unit/lexer/TokenPositionTest.cpp
+  unit/lexer/UnicodeCategoriesTest.cpp
+  unit/lexer/Utf8DecoderTest.cpp
+  unit/lexer/WhitespaceTest.cpp)
 target_include_directories(ipp-unit-tests PRIVATE unit)
 ipp_use_llvm_headers(ipp-unit-tests)
-target_link_libraries(ipp-unit-tests PRIVATE ipp-test-harness llvm_gtest_main llvm_gtest)
+target_link_libraries(ipp-unit-tests PRIVATE ipp-test-harness ipp::lexer llvm_gtest_main llvm_gtest)
 target_compile_definitions(ipp-unit-tests PRIVATE
   IPP_CURRENT_STAGE_FILE="${IPP_CURRENT_STAGE_FILE}"
   IPP_TEST_SCRATCH_DIR="${CMAKE_CURRENT_BINARY_DIR}/unit-test-scratch")

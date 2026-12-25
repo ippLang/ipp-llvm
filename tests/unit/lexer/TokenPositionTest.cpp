@@ -1,0 +1,78 @@
+// Tests of the positions of tokens (work plan, stage M1, item 3): start and end, each with line and byte offset; the
+// end is the position directly after the last byte of the token.
+
+#include "LexedText.h"
+#include "RequireStage.h"
+
+#include <gtest/gtest.h>
+
+namespace ipp::test {
+namespace {
+
+using lexer::TokenKind;
+
+TEST(LexerTokenPosition, startAndEndAreByteOffsetsWithAnExclusiveEnd) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("ab  cd");
+  EXPECT_EQ(lexed.tokens[0].start.offset, 0U);
+  EXPECT_EQ(lexed.tokens[0].end.offset, 2U);
+  EXPECT_EQ(lexed.tokens[1].start.offset, 4U);
+  EXPECT_EQ(lexed.tokens[1].end.offset, 6U);
+}
+
+TEST(LexerTokenPosition, offsetsCountBytesNotCharacters) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("gr\u00F6\u00DFe x");
+  EXPECT_EQ(lexed.tokens[0].end.offset, 7U);
+  EXPECT_EQ(lexed.tokens[1].start.offset, 8U);
+}
+
+TEST(LexerTokenPosition, startAndEndCarryTheLineOfTheToken) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("a\r\n  bc");
+  EXPECT_EQ(lexed.tokens[1].start.line, 2);
+  EXPECT_EQ(lexed.tokens[1].end.line, 2);
+  EXPECT_EQ(lexed.tokens[1].start.offset, 5U);
+  EXPECT_EQ(lexed.tokens[1].end.offset, 7U);
+}
+
+TEST(LexerTokenPosition, commentBetweenTokensLeavesAGap) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("a/**/b");
+  EXPECT_EQ(lexed.tokens[0].end.offset, 1U);
+  EXPECT_EQ(lexed.tokens[1].start.offset, 5U);
+}
+
+TEST(LexerTokenPosition, lastTokenIsEndOfFileAtTheEndOfTheText) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("ab\n");
+  ASSERT_EQ(lexed.tokens.size(), 2U);
+  const auto& endOfFile = lexed.tokens.back();
+  EXPECT_EQ(endOfFile.kind, TokenKind::EndOfFile);
+  EXPECT_EQ(endOfFile.text, "");
+  EXPECT_EQ(endOfFile.start.line, 2);
+  EXPECT_EQ(endOfFile.start.offset, 3U);
+  EXPECT_EQ(endOfFile.end.offset, 3U);
+}
+
+TEST(LexerTokenPosition, emptyFileHasOnlyTheEndOfFileTokenOnLineOne) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("");
+  ASSERT_EQ(lexed.tokens.size(), 1U);
+  EXPECT_EQ(lexed.tokens.front().kind, TokenKind::EndOfFile);
+  EXPECT_EQ(lexed.tokens.front().start.line, 1);
+  EXPECT_EQ(lexed.tokens.front().start.offset, 0U);
+}
+
+TEST(LexerTokenPosition, textOfATokenIsItsBytesBetweenStartAndEnd) {
+  IPP_REQUIRE_STAGE(M1);
+  const std::string_view text = "  _x1\t\u00E9t\u00E9";
+  const auto lexed = lexText(text);
+  for(std::size_t i = 0; i + 1 < lexed.tokens.size(); ++i) {
+    const auto& token = lexed.tokens[i];
+    EXPECT_EQ(token.text, text.substr(token.start.offset, token.end.offset - token.start.offset));
+  }
+}
+
+} // namespace
+} // namespace ipp::test
