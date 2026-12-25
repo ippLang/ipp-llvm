@@ -38,6 +38,10 @@ struct LiteralAtTheStart {
   const std::string_view literal;
 };
 
+// The first characters of the tokens of spec 2.9, in the order of its table, without `.`, which is an error directly
+// behind a literal (spec 2.4).
+constexpr std::string_view OPERATOR_AND_PUNCTUATION_STARTS = "+-*/%=!<>&|^~@(){}[],;:?$";
+
 // Reads only the literal, so the text may go on with a token that a later task of stage M1 builds.
 std::string numberAtTheStartOf(std::string_view text) {
   lexer::SourceCursor cursor(text);
@@ -130,11 +134,12 @@ TEST(LexerNumberEnd, twoOrMorePointsBehindDigitsAreError) {
 }
 
 // `/` and `:` are the neighbours of `0` and `9` in ASCII, `@` and `[` those of `A` and `Z`, `` ` `` and `{` those of
-// `a` and `z`; `^` and `` ` `` are the neighbours of `_`, `-` and `/` those of `.`.
+// `a` and `z`; `^` and `` ` `` are the neighbours of `_`, `-` and `/` those of `.`. All of them except `` ` `` begin a
+// token of spec 2.9.
 TEST(LexerNumberEnd, characterThatIsNoLetterDigitSeparatorOrPointEndsALiteral) {
   IPP_REQUIRE_STAGE(M1);
   for(const char* const literal : {"1", "1.", "1.5", "1f", "1e5", "0x1", "0b1", "0o7"}) {
-    for(const char character : std::string("/:@[`{^+-;,)=\"'#\\ \t\n\r")) {
+    for(const char character : std::string(OPERATOR_AND_PUNCTUATION_STARTS) + "`\"'#\\ \t\n\r") {
       EXPECT_EQ(numberAtTheStartOf(std::string(literal) + character + "1"), literal) << character;
     }
   }

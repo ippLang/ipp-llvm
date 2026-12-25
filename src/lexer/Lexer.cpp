@@ -51,6 +51,13 @@ void stopIfNotUtf8(std::string_view fileName, std::string_view fileContent) {
                                llvm::Twine(cursor.position().line) + " is unassigned in Unicode 15.0.0");
 }
 
+void stopIfSeparatorIsBehindSuffix(const Token& number) {
+  if(hasSeparatorBehindSuffix(number.text)) {
+    stopAtOpenQuestion("S10", "the _ in " + llvm::Twine(number.text) + " on line " + llvm::Twine(number.start.line) +
+                                  " stands directly behind the suffix f of a number literal");
+  }
+}
+
 // One error per character, on its line (spec 2).
 void reportNotPartOfAnyToken(const SourceCursor& cursor, const LexerErrors& errors) {
   errors.report(cursor.position().line,
@@ -68,10 +75,11 @@ void reportMalformedNumber(const Token& number, std::string_view brokenRule, con
 
 // A malformed number literal gives one error, on its line, and no token, like a character that is part of no token.
 void addNumber(const Token& number, const LexerErrors& errors, std::vector<Token>& tokens) {
-  if(const auto brokenRule = findBrokenNumberRule(number)) {
+  if(const auto brokenRule = findBrokenNumberRule(number.text)) {
     reportMalformedNumber(number, *brokenRule, errors);
     return;
   }
+  stopIfSeparatorIsBehindSuffix(number);
   tokens.push_back(number);
 }
 

@@ -1,7 +1,5 @@
 #include "NumberRules.h"
 
-#include "LexerStop.h"
-
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -152,15 +150,6 @@ std::optional<std::string_view> findBrokenDecimalRule(const DecimalParts& parts)
   return std::nullopt;
 }
 
-// Every other `_` belongs to a digit part, so a `_` behind the literal stands directly behind the suffix `f`.
-void stopIfSeparatorIsBehindSuffix(const DecimalParts& parts, const Token& number) {
-  if(parts.behindLiteral.starts_with(SEPARATOR)) {
-    stopAtOpenQuestion("on a _ directly behind the suffix f",
-                       "the spec does not say whether it belongs to the number literal in " + llvm::Twine(number.text) +
-                           " on line " + llvm::Twine(number.start.line));
-  }
-}
-
 } // namespace
 
 TokenKind numberKindOf(std::string_view text) {
@@ -169,19 +158,19 @@ TokenKind numberKindOf(std::string_view text) {
   return isInteger ? TokenKind::IntegerLiteral : TokenKind::FloatingPointLiteral;
 }
 
-std::optional<std::string_view> findBrokenNumberRule(const Token& number) {
-  if(hasUpperCasePrefix(number.text)) {
+std::optional<std::string_view> findBrokenNumberRule(std::string_view text) {
+  if(hasUpperCasePrefix(text)) {
     return UPPER_CASE_PREFIX;
   }
-  if(const PrefixedForm* const form = prefixedFormOf(number.text)) {
-    return findBrokenPrefixedRule(number.text, *form);
+  if(const PrefixedForm* const form = prefixedFormOf(text)) {
+    return findBrokenPrefixedRule(text, *form);
   }
-  const DecimalParts parts = splitDecimal(number.text);
-  const auto brokenRule = findBrokenDecimalRule(parts);
-  if(!brokenRule) {
-    stopIfSeparatorIsBehindSuffix(parts, number);
-  }
-  return brokenRule;
+  return findBrokenDecimalRule(splitDecimal(text));
+}
+
+bool hasSeparatorBehindSuffix(std::string_view text) {
+  // Every other `_` of a decimal literal belongs to a digit part, and behind the `0` of a prefix stands a letter.
+  return splitDecimal(text).behindLiteral.starts_with(SEPARATOR);
 }
 
 } // namespace ipp::lexer

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Token.h"
 #include "TokenKind.h"
 
 #include <optional>
@@ -14,12 +13,16 @@ inline constexpr std::string_view HEXADECIMAL_PREFIX = "0x";
 /// The kind of the well-formed number literal `text`: `IntegerLiteral` (spec 2.4) or `FloatingPointLiteral` (spec 2.5).
 [[nodiscard]] TokenKind numberKindOf(std::string_view text);
 
-/// The rule of spec 2.4 and 2.5 that `number`, read by `readNumber`, breaks, as an English message; empty if the
-/// literal is well-formed. If it breaks several rules, one of them is named. The value of the literal is not checked:
+/// The rule of spec 2.4 and 2.5 that the number literal `text`, read by `readNumber`, breaks, as an English message;
+/// empty if it breaks none. If it breaks several rules, one of them is named. The value of the literal is not checked:
 /// that `1e999` rounds to infinity is found by the parser (work plan, stage M1, *Was der Lexer nicht meldet*).
 ///
-/// The spec in the state `fe3eea1` leaves open whether a `_` directly behind the suffix `f` (`1f_`) belongs to the
-/// literal, and is then an error, or begins an identifier. There the compiler stops with `llvm::report_fatal_error`.
-[[nodiscard]] std::optional<std::string_view> findBrokenNumberRule(const Token& number);
+/// A `_` directly behind the suffix `f` is not named as a broken rule, because it is open question S10
+/// (`hasSeparatorBehindSuffix`).
+[[nodiscard]] std::optional<std::string_view> findBrokenNumberRule(std::string_view text);
+
+/// Tells whether a `_` stands directly behind the suffix `f` of the number literal `text`, read by `readNumber`, as in
+/// `1f_`: open question S10 (work plan, stage M1, *Offene Fragen*).
+[[nodiscard]] bool hasSeparatorBehindSuffix(std::string_view text);
 
 } // namespace ipp::lexer
