@@ -1,7 +1,7 @@
 // Tests of what a token records about its line for the preprocessor (work plan, stage M1, item 3 and *Offene Fragen*):
-// a tab outside a comment before it (S8), before it an error that gives no token (S11, S12), and before it the end of a
-// malformed literal from an earlier line (S9). The preprocessor decides what that means; the lexer only records it.
-// That a line continues a directive is tested in LineContinuationTest.cpp.
+// a tab outside a comment before it (S8), before it an error that gives no token (S11, S12, S18), and before it the end
+// of a malformed literal from an earlier line (S9). The preprocessor decides what that means; the lexer only records
+// it. That a line continues a directive is tested in LineContinuationTest.cpp.
 
 #include "LexedText.h"
 #include "RequireStage.h"
@@ -108,7 +108,8 @@ TEST(LexerTokenLine, literalOfSeveralLinesEndsOnTheLineOfTheDirectiveNameBehindI
 }
 
 // Work plan, stage M1, item 3: a malformed literal gives no token, so the tokens behind it record that it ends there.
-// Of the malformed literals of several lines, only a string with a wrong escape on its first line is no open case.
+// Of the malformed literals of several lines, only a closed string with a wrong escape on its first line is no open
+// case and can have tokens behind it on its last line.
 TEST(LexerTokenLine, everyTokenBehindTheEndOfAMalformedLiteralFromAnEarlierLineRecordsIt) {
   IPP_REQUIRE_STAGE(M1);
   for(const std::string_view text :

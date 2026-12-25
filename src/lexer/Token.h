@@ -20,7 +20,7 @@ namespace ipp::lexer {
 ///
 /// `hasErrorBefore`: before the token on this line stands, or ends, something that the lexer has reported as an error
 /// and that gives no token: a malformed literal, a `#` that begins no directive name, a `\` or another character that
-/// is no part of a token (questions S11 and S12).
+/// is no part of a token (questions S11, S12 and S18). It does not tell which error it is.
 ///
 /// `endsMalformedLiteralBefore`: before the token on this line ends a malformed literal that began on an earlier line
 /// (question S9); `hasErrorBefore` is then true as well. It does not tell on which line the literal began, so not
@@ -30,8 +30,8 @@ namespace ipp::lexer {
 /// for every token.
 ///
 /// **Sources:** docs/fragen.md, L6 (a `\` directly before the line break continues a directive); work plan, stage M1,
-/// item 3 and *Offene Fragen*, S8, S9, S11 and S12 (what a token records); spec 16.1 (a directive is the first token on
-/// its line and ends at the end of that line).
+/// item 3 and *Offene Fragen*, S8, S9, S11, S12 and S18 (what a token records); spec 16.1 (a directive is the first
+/// token on its line and ends at the end of that line).
 struct TokenLine {
   const bool continuesDirective = false;
   const bool hasTabBefore = false;

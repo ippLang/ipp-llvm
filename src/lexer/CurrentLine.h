@@ -5,7 +5,9 @@
 namespace ipp::lexer {
 
 /// How the directive begins that the current line belongs to, if there is one, and whether the spec in the state
-/// `fe3eea1` is clear that it is a directive.
+/// `fe3eea1` is clear that it is a directive. A line that continues a directive belongs to this directive. If a literal
+/// of several lines begins in a directive, or behind a `#` that counts as `UnknownName`, the line on which it ends
+/// belongs to the same one. What else stands on such a line does not change this.
 ///
 /// - `None`: the line belongs to no directive.
 /// - `FirstOnItsLine`: only whitespace and comments stand before the directive name on its line, so it is a directive
