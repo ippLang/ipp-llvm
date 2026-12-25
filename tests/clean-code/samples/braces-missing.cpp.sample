@@ -1,0 +1,6 @@
+// clean-code-sample: expect braces
+// docs/entwurf.md, section 9, violation: an if body without braces (the counterexample of section 9).
+void stopAtZero(int count) {
+  if(count == 0) return;
+  --count;
+}

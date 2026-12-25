@@ -1,0 +1,26 @@
+# Sample work plan for the self-test of scripts/check-clean-code.py
+
+Only part 2.3 is read. Column "Funktion" holds the complete line below the approval comment.
+
+- nolint-approval-listed.cpp.sample: the row matches.
+- nolint-approval-escaped-line.cpp.sample: the row matches; the line is indented in the sample and contains `|`.
+- nolint-approval-other-name.cpp.sample: the row holds the line of another function.
+- nolint-approval-default-argument.cpp.sample: the row holds only a name that occurs in the line.
+- nolint-twice.cpp.sample: the row matches, so only the second suppression word in the approval comment is wrong.
+- nolint-approval-unlisted.cpp.sample: no row in part 2.3, only one in part 2.4.
+
+### 2.3 Freigegebene längere Funktionen (Entwurf 9.1, Regel 2)
+
+| Datei | Funktion | freigegeben am | Grund |
+|---|---|---|---|
+| `tests/clean-code/samples/nolint-approval-listed.cpp.sample` | `int approvedFunction(int first, int second, int third, int fourth, int fifth) {` | 05.01.2027 | escape sequences |
+| `tests/clean-code/samples/nolint-approval-escaped-line.cpp.sample` | `int combined(int first, int second, int third, int fourth, int fifth = 0 \| 1) {` | 05.01.2027 | escape sequences |
+| `tests/clean-code/samples/nolint-approval-other-name.cpp.sample` | `int approvedFunction(int first, int second, int third, int fourth, int fifth) {` | 05.01.2027 | escape sequences |
+| `tests/clean-code/samples/nolint-approval-default-argument.cpp.sample` | `approvedFunction` | 05.01.2027 | escape sequences |
+| `tests/clean-code/samples/nolint-twice.cpp.sample` | `int approvedFunction(int first, int second, int third, int fourth, int fifth) {` | 05.01.2027 | escape sequences // NOLINT |
+
+### 2.4 Another part
+
+| Datei | Funktion | freigegeben am | Grund |
+|---|---|---|---|
+| `tests/clean-code/samples/nolint-approval-unlisted.cpp.sample` | `int unlistedFunction(int first, int second, int third, int fourth, int fifth) {` | 05.01.2027 | escape sequences |

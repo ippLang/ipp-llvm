@@ -1,0 +1,8 @@
+// clean-code-sample: expect none
+// Rule 2, allowed: the approved line is indented and contains the separator of the table; part 2.3 escapes it.
+struct Flags {
+  // NOLINTNEXTLINE(readability-function-size): length approved by the owner on 05.01.2027: escape sequences
+  int combined(int first, int second, int third, int fourth, int fifth = 0 | 1) {
+    return first | second | third | fourth | fifth;
+  }
+};

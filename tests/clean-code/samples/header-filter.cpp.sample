@@ -1,0 +1,7 @@
+// clean-code-sample: expect braces
+// HeaderFilterRegex: the violation is in an included .h file under tests/ and is reported.
+#include "include/BracesMissingInHeader.h"
+
+void callHeader() {
+  stopAtZeroInHeader(1);
+}

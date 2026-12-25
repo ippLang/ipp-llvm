@@ -1,0 +1,49 @@
+// clean-code-sample: expect none
+// Rule 2, allowed boundary: 45 body lines between the lines with the braces.
+int fortyFiveLines(int value) {
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  // filler line of the body
+  return value;
+}

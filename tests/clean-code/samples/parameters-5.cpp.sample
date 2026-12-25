@@ -1,0 +1,5 @@
+// clean-code-sample: expect function-size-parameters
+// Rule 4, violation: 5 parameters.
+int sumOfFive(int first, int second, int third, int fourth, int fifth) {
+  return first + second + third + fourth + fifth;
+}

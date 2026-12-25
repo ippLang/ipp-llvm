@@ -1,0 +1,6 @@
+// clean-code-sample: expect nolint-text
+// Violation: the bare suppression word switches every check of the line off without one of the exceptions of
+// rule 2.
+int doubled(int value) {
+  return value * 2; // NOLINT
+}

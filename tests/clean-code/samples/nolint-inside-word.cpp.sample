@@ -1,0 +1,5 @@
+// clean-code-sample: expect nolint-text
+// Violation: clang-tidy obeys the suppression word also inside a longer word.
+int doubled(int value) {
+  return value * 2; // XNOLINT
+}

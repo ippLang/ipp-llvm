@@ -1,0 +1,11 @@
+// clean-code-sample: expect none
+// Rule 3, allowed boundary: blocks on the levels 1, 2 and 3.
+void levelThree(int value) {
+  for(;;) {
+    if(value > 0) {
+      while(value > 0) {
+        --value;
+      }
+    }
+  }
+}
