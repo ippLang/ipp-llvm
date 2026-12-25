@@ -2,6 +2,7 @@
 
 #include "Comments.h"
 #include "IdentifierReader.h"
+#include "OperatorReader.h"
 #include "UnicodeCategories.h"
 
 #include <string_view>
@@ -23,8 +24,7 @@ bool atFullStopAndDigit(const SourceCursor& cursor) {
   return upcoming.size() == FULL_STOP_AND_DIGIT_LENGTH && upcoming.front() == '.' && isAsciiDigit(upcoming.back());
 }
 
-// Every character that is not a letter, `_`, unassigned or the start of a comment. `/` and `.` stand in the list of
-// operators and punctuation: they begin one whenever they begin no comment and no number.
+// Every character that is not a letter, `_`, unassigned or the start of a comment, an operator or punctuation.
 // NOLINTNEXTLINE(readability-function-size): dispatcher
 TokenStart classifyCharacter(char32_t character) {
   switch(character) {
@@ -44,33 +44,7 @@ TokenStart classifyCharacter(char32_t character) {
     case U'9': return TokenStart::Number;
     case U'\'':
     case U'"': return TokenStart::CharacterOrString;
-    case U'+':
-    case U'-':
-    case U'*':
-    case U'/':
-    case U'%':
-    case U'=':
-    case U'!':
-    case U'<':
-    case U'>':
-    case U'&':
-    case U'|':
-    case U'^':
-    case U'~':
-    case U'@':
-    case U'(':
-    case U')':
-    case U'{':
-    case U'}':
-    case U'[':
-    case U']':
-    case U',':
-    case U';':
-    case U'.':
-    case U':':
-    case U'?':
-    case U'$': return TokenStart::OperatorOrPunctuation;
-    case U'#': return TokenStart::DirectiveName;
+    case U'#': return TokenStart::Hash;
     case U'\\': return TokenStart::Backslash;
     default: return TokenStart::NotPartOfAnyToken;
   }
@@ -94,6 +68,10 @@ TokenStart classifyTokenStart(const SourceCursor& cursor) {
   }
   if(atFullStopAndDigit(cursor)) {
     return TokenStart::Number;
+  }
+  // `/` and `.` are operators whenever they begin no comment and no number, so this question comes behind those two.
+  if(atOperator(cursor)) {
+    return TokenStart::OperatorOrPunctuation;
   }
   return classifyCharacter(character);
 }

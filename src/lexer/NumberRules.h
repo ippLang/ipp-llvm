@@ -25,4 +25,9 @@ inline constexpr std::string_view HEXADECIMAL_PREFIX = "0x";
 /// `1f_`: open question S10 (work plan, stage M1, *Offene Fragen*).
 [[nodiscard]] bool hasSeparatorBehindSuffix(std::string_view text);
 
+/// Tells whether the value of the well-formed number literal `text` rounds to infinity (spec 2.5), as in `1e999` and
+/// `1e39f`. The lexer does not report this error (work plan, stage M1, *Was der Lexer nicht meldet*); it only has to
+/// know it in the path of an import (question S7).
+[[nodiscard]] bool roundsToInfinity(std::string_view text);
+
 } // namespace ipp::lexer

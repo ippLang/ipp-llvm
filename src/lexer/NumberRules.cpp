@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include <string>
 
 namespace ipp::lexer {
@@ -173,6 +175,19 @@ bool hasSeparatorBehindSuffix(std::string_view text) {
   // digit part never ends before a `_`. So a `_` at the start of `behindLiteral` stands directly behind the suffix `f`.
   // In a literal with a prefix, `behindLiteral` begins with the letter of the prefix.
   return splitDecimal(text).behindLiteral.starts_with(SEPARATOR);
+}
+
+// strtod and strtof round as spec 2.5 says (to the nearest value, half to even), read the point `.` because the
+// compiler never changes the locale, and stop before the suffix `f`. Their time grows linearly with the literal.
+bool roundsToInfinity(std::string_view text) {
+  if(numberKindOf(text) != TokenKind::FloatingPointLiteral) {
+    return false;
+  }
+  std::string digits(text);
+  std::erase(digits, SEPARATOR);
+  const bool isSinglePrecision = digits.ends_with('f');
+  return isSinglePrecision ? std::isinf(std::strtof(digits.c_str(), nullptr))
+                           : std::isinf(std::strtod(digits.c_str(), nullptr));
 }
 
 } // namespace ipp::lexer

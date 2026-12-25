@@ -4,13 +4,16 @@ namespace ipp::lexer {
 
 /// The kind of a token.
 ///
-/// The kinds of operators, punctuation and directive names follow in task M1.4 (work plan, stage M1). `When` is not a
-/// keyword of spec 2.3 in the state `fe3eea1`; until question S1 is in the spec, the word `when` gets this kind of its
-/// own, and the parser decides whether it may stand where an identifier stands.
+/// `When` is not a keyword of spec 2.3 in the state `fe3eea1`; until question S1 is in the spec, the word `when` gets
+/// this kind of its own, and the parser decides whether it may stand where an identifier stands.
+///
+/// Operators and punctuation have the names of their characters, not of a use, because one token can have several uses
+/// (spec 2.9: `&`).
 ///
 /// **Sources:** spec 2 (kinds of tokens), spec 2.2 (identifiers), spec 2.3 (the keywords, in the order of its table),
 /// spec 2.4 (integer literals), spec 2.5 (floating-point literals), spec 2.6 (character literals), spec 2.7 (string
-/// literals); work plan, stage M1, *Offene Fragen*, S1; docs/entwurf.md, section 9 (token kinds as `enum class`).
+/// literals), spec 2.9 (operators and punctuation, in the order of its table), spec 2.10 (directive names, in the order
+/// of its table); work plan, stage M1, *Offene Fragen*, S1; docs/entwurf.md, section 9 (token kinds as `enum class`).
 enum class TokenKind {
   Identifier,
   // Number literals. A floating-point literal has the same kind with and without the suffix `f`: whoever computes its
@@ -101,6 +104,73 @@ enum class TokenKind {
   Str,
   // The word `when` (question S1).
   When,
+  // Operators and punctuation of spec 2.9: arithmetic.
+  Plus,
+  Minus,
+  Star,
+  Slash,
+  Percent,
+  PlusPlus,
+  MinusMinus,
+  // Comparison.
+  EqualEqual,
+  ExclamationEqual,
+  Less,
+  LessEqual,
+  Greater,
+  GreaterEqual,
+  // Logic.
+  AmpersandAmpersand,
+  PipePipe,
+  Exclamation,
+  // Bit operations.
+  Ampersand,
+  Pipe,
+  Caret,
+  Tilde,
+  LessLess,
+  LessLessLess,
+  // Assignment.
+  Equal,
+  PlusEqual,
+  MinusEqual,
+  StarEqual,
+  SlashEqual,
+  AmpersandEqual,
+  PipeEqual,
+  CaretEqual,
+  LessLessEqual,
+  LessLessLessEqual,
+  // Pointers.
+  At,
+  Arrow,
+  // Punctuation.
+  LeftParenthesis,
+  RightParenthesis,
+  LeftBrace,
+  RightBrace,
+  LeftBracket,
+  RightBracket,
+  Comma,
+  Semicolon,
+  FullStop,
+  Colon,
+  // Conditional operator, variable type lists, index in an array pattern.
+  QuestionMark,
+  Ellipsis,
+  Dollar,
+  // Directive names of spec 2.10; the name `Directive…` keeps them apart from the keywords `else`, `case`, `default`.
+  DirectiveDefine,
+  DirectiveUndef,
+  DirectiveIfdef,
+  DirectiveIfndef,
+  DirectiveElse,
+  DirectiveEndif,
+  DirectiveSwitchStart,
+  DirectiveCase,
+  DirectiveDefault,
+  DirectiveSwitchEnd,
+  DirectiveError,
   // After the last token of a module; its start and end are the end of the module text.
   EndOfFile,
 };

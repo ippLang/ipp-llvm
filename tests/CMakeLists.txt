@@ -10,6 +10,7 @@ add_library(ipp-test-harness STATIC
   harness/ExitCode.cpp
   harness/HeaderComment.cpp
   harness/KnownDeviations.cpp
+  harness/LexerStageCheck.cpp
   harness/MarkerComparison.cpp
   harness/Markers.cpp
   harness/NotBuiltStageCheck.cpp
@@ -28,7 +29,7 @@ add_library(ipp-test-harness STATIC
 target_include_directories(ipp-test-harness PUBLIC harness)
 ipp_use_llvm_headers(ipp-test-harness)
 # llvm_unreachable after a complete switch (docs/entwurf.md, section 9.1, rule 2).
-target_link_libraries(ipp-test-harness PUBLIC LLVMSupport)
+target_link_libraries(ipp-test-harness PUBLIC LLVMSupport PRIVATE ipp::lexer)
 
 add_executable(ipp-phase-test harness/PhaseTestMain.cpp)
 target_link_libraries(ipp-phase-test PRIVATE ipp-test-harness)
@@ -47,6 +48,7 @@ add_executable(ipp-unit-tests
   unit/FixedStageCheck.cpp
   unit/HeaderCommentTest.cpp
   unit/KnownDeviationsTest.cpp
+  unit/LexerStageCheckTest.cpp
   unit/MarkersTest.cpp
   unit/PhaseStageRuleTest.cpp
   unit/PhaseTestCase.cpp
@@ -64,24 +66,29 @@ add_executable(ipp-unit-tests
   unit/diagnostics/MessageOriginTest.cpp
   unit/lexer/CharacterLiteralsTest.cpp
   unit/lexer/CommentsTest.cpp
+  unit/lexer/DirectiveNamesTest.cpp
   unit/lexer/EscapeSequencesTest.cpp
   unit/lexer/FloatingPointLiteralsTest.cpp
   unit/lexer/IdentifiersTest.cpp
+  unit/lexer/ImportPathTest.cpp
   unit/lexer/IntegerLiteralsTest.cpp
   unit/lexer/KeywordsTest.cpp
   unit/lexer/LaterTaskStopTest.cpp
   unit/lexer/LexedText.cpp
+  unit/lexer/LineContinuationTest.cpp
   unit/lexer/LiteralChecks.cpp
   unit/lexer/LongestMatchTest.cpp
   unit/lexer/NumberEndTest.cpp
   unit/lexer/NumberLiteralChecks.cpp
   unit/lexer/NumberSeparatorsTest.cpp
+  unit/lexer/OperatorsTest.cpp
   unit/lexer/QuotedLiteralChecks.cpp
   unit/lexer/QuotedLiteralEndTest.cpp
   unit/lexer/SourceCursorTest.cpp
   unit/lexer/SourceFileTest.cpp
   unit/lexer/StringLiteralsTest.cpp
   unit/lexer/TextBlocksTest.cpp
+  unit/lexer/TokenLineTest.cpp
   unit/lexer/TokenPositionTest.cpp
   unit/lexer/TokenStartTest.cpp
   unit/lexer/UnicodeCategoriesTest.cpp

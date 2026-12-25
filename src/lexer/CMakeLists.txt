@@ -1,19 +1,27 @@
 # ipp::lexer: the first stage of the compiler, source text to tokens (docs/entwurf.md, sections 6.1 and 6.2).
 add_library(ipp-lexer STATIC
+  CodePointName.cpp
   Comments.cpp
+  ContinuationStops.cpp
+  CurrentLine.cpp
+  DirectiveNameReader.cpp
   EscapeSequences.cpp
   IdentifierReader.cpp
+  ImportPathStops.cpp
   KeywordTable.cpp
   Lexer.cpp
   LexerErrors.cpp
   LexerStop.cpp
+  ModuleReader.cpp
   NumberReader.cpp
   NumberRules.cpp
+  OperatorReader.cpp
   QuotedLiteralReader.cpp
   QuotedLiteralRules.cpp
   QuotedLiteralStops.cpp
   SourceCursor.cpp
   TokenStart.cpp
+  TokenTable.cpp
   UnicodeCategories.cpp
   Utf8Decoder.cpp)
 add_library(ipp::lexer ALIAS ipp-lexer)

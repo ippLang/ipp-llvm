@@ -1,5 +1,6 @@
 #include "StageChecks.h"
 
+#include "LexerStageCheck.h"
 #include "NotBuiltStageCheck.h"
 
 #include <llvm/Support/ErrorHandling.h>
@@ -16,11 +17,11 @@ const StageCheck& stageCheckFor(const StageChecks& stageChecks, Phase phase) {
   llvm_unreachable("every Phase has a stage check");
 }
 
-// Every compiler stage replaces its NotBuiltStageCheck here in the stage M<n> that builds it (lexer M1, preprocessor
-// M2, parser and analyzer M3, docs/entwurf.md, section 5).
+// The lexer is built in stage M1. Every other compiler stage replaces its NotBuiltStageCheck here in the stage M<n>
+// that builds it (preprocessor M2, parser and analyzer M3, docs/entwurf.md, section 5).
 StageChecks createStageChecks() {
   return StageChecks{
-      std::make_unique<NotBuiltStageCheck>(),
+      std::make_unique<LexerStageCheck>(),
       std::make_unique<NotBuiltStageCheck>(),
       std::make_unique<NotBuiltStageCheck>(),
       std::make_unique<NotBuiltStageCheck>(),

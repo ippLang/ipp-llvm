@@ -42,7 +42,7 @@ struct LiteralAtTheStart {
 // behind a literal (spec 2.4).
 constexpr std::string_view OPERATOR_AND_PUNCTUATION_STARTS = "+-*/%=!<>&|^~@(){}[],;:?$";
 
-// Reads only the literal, so the text may go on with a token that a later task of stage M1 builds.
+// Reads only the literal, so the text behind it may be anything, also an error.
 std::string numberAtTheStartOf(std::string_view text) {
   lexer::SourceCursor cursor(text);
   return lexer::readNumber(cursor).text;

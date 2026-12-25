@@ -1,9 +1,10 @@
 // Tests of the classification of the first character of a token (docs/entwurf.md, section 6.2): every character that
-// begins a token must lead to the reader of that token or, until its task is done, to the stop of that task, never to
-// an error in the program. The lists come from the spec, not from the code: spec 2.4 and 2.5 (numbers), 2.6 and 2.7
-// (character and string literals, text blocks), 2.9 (operators and punctuation) and 2.10 (directive names).
+// begins a token must lead to the reader of that token. The lists come from the spec, not from the code: spec 2.4 and
+// 2.5 (numbers), 2.6 and 2.7 (character and string literals, text blocks), 2.9 (operators and punctuation) and 2.10
+// (`#`); a `\` has a reader of its own (docs/fragen.md, L6).
 
 #include "RequireStage.h"
+#include "SpecTables.h"
 
 #include "lexer/SourceCursor.h"
 #include "lexer/TokenStart.h"
@@ -15,20 +16,6 @@
 
 namespace ipp::lexer {
 namespace {
-
-// Every token of the table of spec 2.9, row by row.
-const std::vector<std::string_view> SPEC_OPERATORS_AND_PUNCTUATION = {
-    "+",   "-",  "*",  "/",  "%",  "++",  "--",                      // arithmetic
-    "==",  "!=", "<",  "<=", ">",  ">=",                             // comparison
-    "&&",  "||", "!",                                                // logic
-    "&",   "|",  "^",  "~",  "<<", "<<<",                            // bit operations
-    "=",   "+=", "-=", "*=", "/=", "&=",  "|=", "^=", "<<=", "<<<=", // assignment
-    "@",   "&",  "->",                                               // pointers
-    "(",   ")",  "{",  "}",  "[",  "]",   ",",  ";",  ".",   ":",    // punctuation
-    "?",                                                             // conditional operator
-    "...",                                                           // variable type lists
-    "$",                                                             // index in an array pattern
-};
 
 // The beginnings of the literals of spec 2.6 and 2.7: a character literal, a string literal, a text block, and both
 // with the prefix `u8` directly before the `"`.
@@ -65,8 +52,8 @@ TEST(TokenStart, fullStopBeforeACharacterThatIsNoDigitBeginsPunctuation) {
 
 TEST(TokenStart, everyTokenOfSpec29BeginsAnOperatorOrPunctuation) {
   IPP_REQUIRE_STAGE(M1);
-  for(const std::string_view token : SPEC_OPERATORS_AND_PUNCTUATION) {
-    EXPECT_EQ(startOf(token), TokenStart::OperatorOrPunctuation) << token;
+  for(const auto& [text, kind] : test::SPEC_OPERATORS) {
+    EXPECT_EQ(startOf(text), TokenStart::OperatorOrPunctuation) << text;
   }
 }
 
@@ -77,10 +64,12 @@ TEST(TokenStart, everyLiteralOfSpec26And27BeginsACharacterOrString) {
   }
 }
 
-// Spec 2.10: a directive name is `#` directly followed by the name.
-TEST(TokenStart, hashBeginsADirectiveName) {
+// Spec 2.10: whether the `#` begins a directive name or is an error depends on the name behind it.
+TEST(TokenStart, hashHasAStartOfItsOwn) {
   IPP_REQUIRE_STAGE(M1);
-  EXPECT_EQ(startOf("#define"), TokenStart::DirectiveName);
+  for(const std::string_view text : {"#define", "#foo", "#"}) {
+    EXPECT_EQ(startOf(text), TokenStart::Hash) << text;
+  }
 }
 
 TEST(TokenStart, backslashHasAStartOfItsOwn) {

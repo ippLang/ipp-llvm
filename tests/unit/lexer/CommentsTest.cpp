@@ -71,11 +71,11 @@ TEST(LexerComments, blockCommentSeparatesTokens) {
   EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"a", "b"}));
 }
 
-// Spec 2.1, clarification: `/* a /* b */ c */` is the comment `/* a /* b */` followed by c (and `*`, `/`).
+// Spec 2.1, clarification: `/* a /* b */ c */` is the comment `/* a /* b */` followed by c, `*` and `/`.
 TEST(LexerComments, blockCommentsDoNotNest) {
   IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText("/* a /* b */ c");
-  EXPECT_EQ(textsOf(lexed.tokens), std::vector<std::string>{"c"});
+  const auto lexed = lexText("/* a /* b */ c */");
+  EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"c", "*", "/"}));
   EXPECT_TRUE(lexed.diagnostics.empty());
 }
 
@@ -106,10 +106,10 @@ TEST(LexerComments, blockCommentStartInsideALineCommentHasNoMeaning) {
   EXPECT_TRUE(lexed.diagnostics.empty());
 }
 
-// Counterexample of spec 2.1: `i32 g = 5; /* not closed` as the last line (here without `= 5;`, task M1.4).
+// Counterexample of spec 2.1: `i32 g = 5; /* not closed` as the last line.
 TEST(LexerComments, unclosedBlockCommentIsErrorOnTheLineOfItsStart) {
   IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText("a\ni32 g /* not closed\nb\n");
+  const auto lexed = lexText("a\ni32 g = 5; /* not closed\nb\n");
   EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{2});
 }
 

@@ -4,6 +4,7 @@
 #include "SourceCursor.h"
 
 #include <set>
+#include <vector>
 
 namespace ipp::lexer {
 
@@ -28,8 +29,8 @@ void noteOpenLines(const QuotedLiteral& literal, const SourceCursor& behindLiter
 // Each function stops the compiler in one open case of the spec in the state `fe3eea1` and does nothing in every other
 // case (work plan, stage M1, *Offene Fragen*).
 
-/// S5: a comment or literal from `startLine` to `endLine` begins behind a text block with text behind its opening
-/// `"""`, on the line of this text block, and goes beyond the end of the line.
+/// S5: a comment, literal or continued directive from `startLine` to `endLine` stands behind a text block with text
+/// behind its opening `"""`, on the line of this text block, and goes beyond the end of the line.
 void stopIfItLeavesTheLineOfTextBehindOpeningQuotes(int startLine, int endLine, const OpenLines& lines);
 
 /// S5: a text block has text behind its opening `"""` and no closing `"""` on the same line.
@@ -54,13 +55,14 @@ void stopIfUnclosedLiteralHasErrorOnALaterLine(const QuotedLiteral& literal);
 
 /// S14: `'''`. The empty literal `''` and the start of another literal, or one malformed literal with the character `'`
 /// (spec 2.6, example `chr j`)? Stops if a line break ends the line and the rest of the line contains `"""`, a `/*`
-/// without a `*/` behind it, or a `\` at its end; otherwise both readings give errors on the same lines.
+/// without a `*/` behind it, a `\` at its end, `import`, `from` or, if `import` or `from` is the last one of
+/// `tokensBefore`, a `<`; otherwise both readings give errors on the same lines.
 ///
 /// The function looks only at these characters, not at the tokens and comments of the rest of the line. So it never
 /// misses a case in which the error lines differ, but it also stops in cases in which they agree, for example
-/// `''' // see /*`. `behindLiteral` stands directly behind `literal`. `lines` must not yet contain `literal` itself,
-/// because only the first `'''` of a line is checked.
+/// `''' // see /*` and `''' important`. `behindLiteral` stands directly behind `literal`. `lines` must not yet contain
+/// `literal` itself, because only the first `'''` of a line is checked. `tokensBefore` are the tokens before `literal`.
 void stopIfThreeSingleQuotesDecideOverLaterLines(const QuotedLiteral& literal, const SourceCursor& behindLiteral,
-                                                 const OpenLines& lines);
+                                                 const OpenLines& lines, const std::vector<Token>& tokensBefore);
 
 } // namespace ipp::lexer

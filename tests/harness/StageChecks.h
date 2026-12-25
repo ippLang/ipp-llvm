@@ -21,7 +21,8 @@ struct StageChecks {
 /// The check interface of the compiler stage of `phase`.
 [[nodiscard]] const StageCheck& stageCheckFor(const StageChecks& stageChecks, Phase phase);
 
-/// The check interfaces of this build. No compiler stage is built in M0 (work plan, task M0.2, item 3).
+/// The check interfaces of this build: the lexer is built (work plan, stage M1, item 4), the other three compiler
+/// stages are not.
 [[nodiscard]] StageChecks createStageChecks();
 
 } // namespace ipp::test

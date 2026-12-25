@@ -1,5 +1,6 @@
 #include "QuotedLiteralStops.h"
 
+#include "ImportPathStops.h"
 #include "LexerStop.h"
 #include "QuotedLiteralRules.h"
 
@@ -11,6 +12,9 @@ namespace {
 constexpr std::string_view TEXT_BLOCK_QUOTES = "\"\"\"";
 constexpr std::string_view BLOCK_COMMENT_START = "/*";
 constexpr std::string_view BLOCK_COMMENT_END = "*/";
+constexpr std::string_view IMPORT = "import";
+constexpr std::string_view FROM = "from";
+constexpr std::string_view IMPORT_PATH_START = "<";
 
 // `''` directly followed by a third `'`.
 bool isStartOfThreeSingleQuotes(const QuotedLiteral& literal, const SourceCursor& behindLiteral) {
@@ -41,15 +45,27 @@ bool lastBlockCommentStartIsOpen(std::string_view restOfLine) {
 
 // Only a text block, a block comment and a `\` before the line break (line continuation, continued directive) go beyond
 // the end of a line. Without their characters nothing does; with them something may, but need not: they can also stand
-// in a comment or a closed literal. Without a line break at the end of the line no other line can be read differently.
-bool hasCharactersThatCanGoBeyondTheLine(SourceCursor cursor) {
+// in a comment or a closed literal.
+bool hasCharactersThatCanGoBeyondTheLine(std::string_view restOfLine) {
+  return restOfLine.find(TEXT_BLOCK_QUOTES) != std::string_view::npos || lastBlockCommentStartIsOpen(restOfLine) ||
+         restOfLine.ends_with('\\');
+}
+
+// A path of an import needs `import` or `from` and a `<` (questions S7 and S17). As above, only the characters count,
+// also in a longer word, a comment or a closed literal.
+bool hasCharactersOfAnImportPath(std::string_view restOfLine, const std::vector<Token>& tokensBefore) {
+  return restOfLine.find(IMPORT) != std::string_view::npos || restOfLine.find(FROM) != std::string_view::npos ||
+         (endsWithImportOrFrom(tokensBefore) && restOfLine.find(IMPORT_PATH_START) != std::string_view::npos);
+}
+
+// The text from the cursor to the line break that ends its line; empty if the file ends before, because then no other
+// line can be read differently.
+std::string_view restOfLineBeforeLineBreak(SourceCursor cursor) {
   const diagnostics::SourcePosition start = cursor.position();
   while(!cursor.atEnd() && !cursor.atLineBreak()) {
     cursor.advance();
   }
-  const std::string_view restOfLine = cursor.textBetween(start, cursor.position());
-  return !cursor.atEnd() && (restOfLine.find(TEXT_BLOCK_QUOTES) != std::string_view::npos ||
-                             lastBlockCommentStartIsOpen(restOfLine) || restOfLine.ends_with('\\'));
+  return cursor.atEnd() ? "" : cursor.textBetween(start, cursor.position());
 }
 
 } // namespace
@@ -70,7 +86,8 @@ void noteOpenLines(const QuotedLiteral& literal, const SourceCursor& behindLiter
 void stopIfItLeavesTheLineOfTextBehindOpeningQuotes(int startLine, int endLine, const OpenLines& lines) {
   if(startLine == lines.ofTextBehindOpeningQuotes && endLine > startLine) {
     stopAtOpenQuestion("S5", "behind the text block with text behind its opening \"\"\" on line " +
-                                 llvm::Twine(startLine) + ", a comment or literal goes beyond the end of this line");
+                                 llvm::Twine(startLine) +
+                                 ", a comment, a literal or a directive goes beyond the end of this line");
   }
 }
 
@@ -115,15 +132,20 @@ void stopIfUnclosedLiteralHasErrorOnALaterLine(const QuotedLiteral& literal) {
 }
 
 // The rest of the line behind a later `'''` is the end of the rest behind the first `'''` of this line. So it contains
-// `"""`, a last `/*` without a `*/` behind it, or a `\` at its end only if the longer rest does, and then the compiler
-// has already stopped at the first `'''`. Searching only there keeps the time for a long line with many `'''` linear.
+// `"""`, a last `/*` without a `*/` behind it, a `\` at its end, `import` or `from` only if the longer rest does. If
+// `import` or `from` is the last token before the later `'''`, it stands in the longer rest or is the last token before
+// the first `'''` as well. In each case the compiler has already stopped at the first `'''`. Searching only there keeps
+// the time for a long line with many `'''` linear.
 void stopIfThreeSingleQuotesDecideOverLaterLines(const QuotedLiteral& literal, const SourceCursor& behindLiteral,
-                                                 const OpenLines& lines) {
+                                                 const OpenLines& lines, const std::vector<Token>& tokensBefore) {
   const bool isBehindThreeSingleQuotesOfItsLine = lines.behindThreeSingleQuotes.contains(literal.token.start.line + 1);
-  if(isStartOfThreeSingleQuotes(literal, behindLiteral) && !isBehindThreeSingleQuotesOfItsLine &&
-     hasCharactersThatCanGoBeyondTheLine(behindLiteral)) {
+  if(!isStartOfThreeSingleQuotes(literal, behindLiteral) || isBehindThreeSingleQuotesOfItsLine) {
+    return;
+  }
+  const std::string_view restOfLine = restOfLineBeforeLineBreak(behindLiteral);
+  if(hasCharactersThatCanGoBeyondTheLine(restOfLine) || hasCharactersOfAnImportPath(restOfLine, tokensBefore)) {
     stopAtOpenQuestion("S14", "behind ''' on line " + llvm::Twine(literal.token.start.line) +
-                                  " there are characters that can go beyond the end of this line");
+                                  " there are characters that can change how later lines are read");
   }
 }
 

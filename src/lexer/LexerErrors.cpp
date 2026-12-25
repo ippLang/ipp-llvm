@@ -1,11 +1,55 @@
 #include "LexerErrors.h"
 
+#include "CodePointName.h"
+
+#include <llvm/Support/ErrorHandling.h>
+
 #include <utility>
 
 namespace ipp::lexer {
+namespace {
+
+// The name that the spec gives a literal of `form` (spec 2.6 and 2.7).
+// NOLINTNEXTLINE(readability-function-size): dispatcher
+std::string_view quotedFormName(QuotedForm form) {
+  switch(form) {
+    case QuotedForm::Character: return "character literal";
+    case QuotedForm::RegularString: return "regular string literal";
+    case QuotedForm::TextBlock: return "text block";
+  }
+  llvm_unreachable("every QuotedForm has a name");
+}
+
+} // namespace
 
 LexerErrors::LexerErrors(std::string fileName, diagnostics::DiagnosticReporter& reporter)
     : fileName(std::move(fileName)), reporter(reporter) {}
+
+void LexerErrors::reportNotPartOfAnyToken(int line, char32_t codePoint) const {
+  report(line, "the character " + codePointName(codePoint) + " is not whitespace and not part of any token");
+}
+
+void LexerErrors::reportBackslash(int line) const {
+  report(line, "outside comments and literals a \\ may stand only directly before the line break of a directive line");
+}
+
+void LexerErrors::reportUnknownDirectiveName(int line, std::string_view hashAndName) const {
+  report(line, std::string(hashAndName) + " is not the name of a directive");
+}
+
+void LexerErrors::reportUnclosedBlockComment(int line) const {
+  report(line, "block comment is not closed by */ before the end of the file");
+}
+
+void LexerErrors::reportMalformedNumber(const Token& number, std::string_view brokenRule) const {
+  report(number.start.line, "malformed number literal " + number.text + ": " + std::string(brokenRule));
+}
+
+// The message does not repeat the text of the literal, which may contain line breaks.
+void LexerErrors::reportMalformedQuotedLiteral(const QuotedLiteral& literal, std::string_view brokenRule) const {
+  report(literal.token.start.line,
+         "malformed " + std::string(quotedFormName(literal.form)) + ": " + std::string(brokenRule));
+}
 
 void LexerErrors::report(int line, std::string_view text) const {
   reporter.reportError(diagnostics::MessageOrigin::Lexer, fileName, line, text);

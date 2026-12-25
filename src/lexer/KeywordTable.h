@@ -1,6 +1,6 @@
 #pragma once
 
-#include "TokenKind.h"
+#include "TokenTable.h"
 
 #include <array>
 #include <optional>
@@ -8,18 +8,9 @@
 
 namespace ipp::lexer {
 
-/// One entry of the keyword table: the text of a word and its token kind.
-///
-/// **Sources:** spec 2.3 (the keywords); work plan, stage M1, item 5 (keywords stand in a table, so that question S1
-/// and PR #14 of the Java version only change entries).
-struct KeywordEntry {
-  const std::string_view text;
-  const TokenKind kind;
-};
-
 // The only list of keywords of the lexer, in the order of the table of spec 2.3. `when` is the last entry: it is not a
 // keyword of spec 2.3 in the state fe3eea1, but gets a token kind of its own until question S1 is in the spec.
-inline constexpr auto KEYWORDS = std::to_array<KeywordEntry>({
+inline constexpr auto KEYWORDS = std::to_array<TokenTableEntry>({
     {"fn", TokenKind::Fn},
     {"const", TokenKind::Const},
     {"return", TokenKind::Return},
