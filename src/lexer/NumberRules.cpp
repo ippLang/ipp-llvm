@@ -169,7 +169,9 @@ std::optional<std::string_view> findBrokenNumberRule(std::string_view text) {
 }
 
 bool hasSeparatorBehindSuffix(std::string_view text) {
-  // Every other `_` of a decimal literal belongs to a digit part, and behind the `0` of a prefix stands a letter.
+  // If `splitDecimal` takes no suffix `f`, `behindLiteral` begins where a digit part (maybe an empty one) ends, and a
+  // digit part never ends before a `_`. So a `_` at the start of `behindLiteral` stands directly behind the suffix `f`.
+  // In a literal with a prefix, `behindLiteral` begins with the letter of the prefix.
   return splitDecimal(text).behindLiteral.starts_with(SEPARATOR);
 }
 

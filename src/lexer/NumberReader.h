@@ -7,7 +7,8 @@ namespace ipp::lexer {
 
 /// Reads the number literal that begins at the cursor (a digit, or `.` directly followed by a digit; spec 2.4 and 2.5)
 /// and moves behind it, whether it is well-formed or malformed; `findBrokenNumberRule` tells which of the two it is,
-/// except for a `_` directly behind the suffix `f`: whether that `_` belongs to the literal is open question S10.
+/// except where it names no rule and a `_` stands directly behind the suffix `f`: whether that `_` belongs to the
+/// literal is open question S10.
 ///
 /// One rule decides how far the literal goes: it is the longest sequence of letters (spec 2.2), the digits `0` to `9`,
 /// `_` and `.`, and of a `+` or `-` directly behind an `e`, except in a literal that begins with `0x`, where `e` is a
