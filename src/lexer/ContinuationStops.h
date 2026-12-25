@@ -11,14 +11,15 @@ namespace ipp::lexer {
 // hold, the first one in the order of the functions counts.
 
 /// S11: the directive name stands behind something that is an error and gives no token, for example `100_ #define X \`.
+/// Behind a `#` that begins no directive name, S18 holds instead.
 void stopIfContinuedDirectiveNameIsBehindError(const CurrentLine& line);
 
 /// S12: on the line of the directive name, only the end of a literal from an earlier line stands before it.
 void stopIfContinuedDirectiveNameIsBehindLiteralEnd(const CurrentLine& line);
 
-/// S18: instead of a directive name, a `#` with another name stands there, for example `#foo X \` or `# define X \`. Is
-/// this a directive with a wrong name, which the `\` continues, or no directive (spec 2.10), so that a `\` at the end
-/// of the next line is an error too?
+/// S18: instead of a directive name, a `#` with another name stands there, for example `#foo X \`, `# define X \` or
+/// `#foo #define X \`. Is this a directive with a wrong name, which the `\` continues, or no directive (spec 2.10), so
+/// that a `\` at the end of the next line is an error too?
 void stopIfContinuedLineBeginsWithUnknownDirectiveName(const CurrentLine& line);
 
 /// S9: a literal of several lines that began in the directive ends on this line.

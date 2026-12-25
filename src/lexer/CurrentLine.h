@@ -10,11 +10,12 @@ namespace ipp::lexer {
 /// - `None`: the line belongs to no directive.
 /// - `FirstOnItsLine`: only whitespace and comments stand before the directive name on its line, so it is a directive
 ///   (spec 16.1).
-/// - `BehindError`: no token stands before it, but an error that begins on this line (question S11).
+/// - `BehindError`: no token and no `#` with another name stands before it, but another error that begins on this line
+///   (question S11).
 /// - `BehindLiteralEnd`: no token stands before it except the end of a literal from an earlier line, and no error
 ///   begins on this line before it (question S12).
 /// - `UnknownName`: it is no directive name but a `#` with another name, and no token stands before it on its line
-///   except the end of a literal from an earlier line (question S18).
+///   except the end of a literal from an earlier line (question S18). A directive name behind it does not change this.
 ///
 /// **Sources:** spec 16.1 (a directive is the first token on its line), spec 2.1 (comments before a directive name),
 /// spec 2.10 (directive names); work plan, stage M1, *Offene Fragen*, S11, S12 and S18.

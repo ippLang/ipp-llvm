@@ -54,9 +54,7 @@ void CurrentLine::noteToken() {
 }
 
 void CurrentLine::noteDirectiveName() {
-  const bool belongsToDirective =
-      state.directiveStart != DirectiveStart::None && state.directiveStart != DirectiveStart::UnknownName;
-  if(!belongsToDirective && !state.hasToken) {
+  if(state.directiveStart == DirectiveStart::None && !state.hasToken) {
     state.directiveStart = startOfDirectiveNameHere();
   }
   state.hasToken = true;
