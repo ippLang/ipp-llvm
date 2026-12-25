@@ -20,10 +20,10 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 | Was | Stand |
 |---|---|
-| Aktuelle Etappe | M0; Aufgabe M0.2 fertig (`41a3608`): vier Korrekturrunden, Code-Prüfung Runde 5 am 24.12.2026 ohne Fund. Es läuft M0.3. |
+| Aktuelle Etappe | M1; Aufgabe M1.1 fertig (Code `b86abf7`): fünf Korrekturrunden, Code-Prüfung Runde 6 am 25.12.2026 ohne Fund. Als Nächstes kommt M1.2. |
 | Prüfberichte | außerhalb des Repositorys in `/run/media/richard/2TB/CompilerDevelopment/ipp-llvm-reviews/` |
-| Datei der aktuellen Etappe | `tests/current-stage.txt` (Inhalt `M0`) |
-| Fertige Etappen | keine |
+| Datei der aktuellen Etappe | `tests/current-stage.txt` (Inhalt `M1`) |
+| Fertige Etappen | M0 (am 25.12.2026 nach `ipp-reference` gemergt, `3b2f421`) |
 | Submodul | `fe3eea1` (Branch `ipp-reference` der Java-Version, Commit vom 10.12.2026) |
 | Freigabe des Entwurfs | erteilt am 24.12.2026; spätere Änderungen: L4, L5 und L6 (am 24.12.2026 beantwortet), L7 (am 25.12.2026 beantwortet) |
 
@@ -50,7 +50,7 @@ Liste, bis die Antwort in der Spec steht und das Submodul diesen Stand hat (Entw
 | S8 | Darf ein Tab vor einer Direktive stehen? | A | F84 | im Lexer nichts; ob der Tab erlaubt ist, prüft der Präprozessor |
 | S9 | Darf ein Textblock oder ein String mit Zeilenfortsetzung in einer Direktive stehen? | A | keine | ein `\` am Zeilenende hinter einem solchen Literal |
 
-Beantwortet am 24.12.2026 (Wortlaut im Fragen-Dokument):
+Beantwortet am 24.12.2026, L7 und L8 am 25.12.2026 (Wortlaut im Fragen-Dokument):
 
 | Nr. | Thema | Antwort |
 |---|---|---|
@@ -61,6 +61,7 @@ Beantwortet am 24.12.2026 (Wortlaut im Fragen-Dokument):
 | L5 | Nachtrag zu L4 und Lücken im Entwurf | A |
 | L6 | Beginnt M1, bevor PR #14 der Java-Version gemergt ist? | B: ja; die Regel aus F35 Teil a gilt vorab |
 | L7 | Sechs Einzelheiten, die L4 und L5 nicht genannt haben | A (25.12.2026) |
+| L8 | Kopien und eigene Python-Skripte der Unteragenten außerhalb des Repositorys | A (25.12.2026): erlaubt (`AGENTS.md` 2.3) |
 
 ### 2.2 Verworfene Prüfer-Funde (`AGENTS.md` 2.2, Punkt 2)
 
@@ -112,6 +113,10 @@ Wird ab M3 geführt.
 | 7 | Nach dem Merge von PR #14 der Java-Version das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2; L6). Er bringt neue Tokens (`#target`, `#arch`, `#<`, `>#`), Spec 20 und die Markierung `// expect-info`. | am Anfang der ersten Etappe nach dem Merge, früher nur auf Wunsch des Besitzers |
 | 8 | Erledigt am 25.12.2026: Runde 4 der Textprüfung in M0.3 hat die Änderungen aus Y1 bis Y6 gelesen; alle behoben (Bericht `m03-textreview4.md`). | – |
 | 9 | Steht eine Antwort auf S1 bis S9 in der Spec auf `origin/ipp-reference` der Java-Version, das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2). Danach für jede übernommene Antwort den Abbruch `open question S<n>` durch die Regel der Spec ersetzen, Einheitentests ergänzen und die Zeile in Teil 2.1 aus der Liste nehmen. Der Auftrag an eine Java-Sitzung liegt bei den Prüfberichten (`java-antworten-s1-s9.md`). | am Anfang der ersten Etappe danach, früher nur auf Wunsch des Besitzers |
+| 10 | Eine Position im Quelltext (`SourcePosition`) besteht aus der Zeile und dem Abstand vom Anfang des Modultexts in Bytes (`offset`). Entwurf 6.2 verlangt für jeden Knoten des AST Datei, Zeile und Spalte; Datei und Spalte fehlen. Der Controller legt fest, woher ein Knoten die Datei bekommt, in welcher Einheit die Spalte zählt (Bytes, Unicode-Zeichen oder UTF-16-Einheiten) und wo sie berechnet wird. | vor M3 |
+| 11 | Das installierte LLVM bezeichnet `llvm::report_fatal_error` in `llvm/Support/ErrorHandling.h` als veraltet und nennt als Ersatz `reportFatalInternalError` und `reportFatalUsageError`. Entwurf 6.10 und 9 schreiben `llvm::report_fatal_error` vor. Prüfen, ob beide Funktionen mit dem Handler aus Entwurf 9 denselben Exit-Code ergeben wie `llvm::report_fatal_error`. Wenn ja, dem Besitzer vorschlagen, sie im Entwurf statt `llvm::report_fatal_error` vorzuschreiben; wenn nein, den Übertrag mit Begründung schließen. | vor M3 |
+| 12 | Entwurf 3, *Abhängigkeiten*, nennt Python 3 nur "für Prüfskripte unter `scripts/`". `scripts/generate-unicode-tables.py` (seit M1.1) ist kein Prüfskript: Es erzeugt `src/lexer/UnicodeTables.h`; der Build braucht es nicht. Dem Besitzer vorschlagen, Python 3 im Entwurf aus dem Punkt "zum Testen" zu nehmen und als eigenen Punkt aufzuführen: "Python 3 für die Skripte unter `scripts/`". | in M1.5 |
+| 13 | Runde 3 der Textprüfung in M1.1 hat acht Stellen gemeldet (Bericht `m11-textreview3.md`). Alle acht sind umformuliert; diese Änderungen hat noch kein Prüfer gelesen. Der nächste Textprüfer liest sie mit. | bei der nächsten Textprüfung, spätestens in M1.5 |
 
 ### 2.9 Abgeschaltete Pässe von LLVM (Entwurf 6.6)
 
@@ -177,7 +182,7 @@ Beginnt erst nach der Freigabe des Entwurfs. Jeder Punkt unten ist eine Anforder
 6. **`.clang-format`** nach Entwurf 9.
 7. **Vorhandener Code:** `src/main.cpp` (Umgebungs-Test) an Entwurf 9 und 9.1 angleichen; `cmake/smoke-test.cmake`
    und `CMakeLists.txt` an die Regeln 1, 6 und 8 aus Entwurf 9.1. `CMakeLists.txt` setzt `CMAKE_CXX_STANDARD` auf
-   `20` (heute `17`). Die README, Abschnitt *Current state*, beschreibt danach den neuen Stand. Das Verhalten bleibt: Die Tests `smoke-linux` und
+   `20` (vorher `17`). Die README, Abschnitt *Current state*, beschreibt danach den neuen Stand. Das Verhalten bleibt: Die Tests `smoke-linux` und
    `smoke-windows` bestehen. `smoke-windows` wird künftig auch ohne Wine angelegt und dann übersprungen (Entwurf 7).
 8. **Build:** `-Wall -Wextra -Werror=switch` für jedes Ziel dieses Repositorys.
 
@@ -196,7 +201,7 @@ Der Implementer meldet sie dem Controller, der sie nach Entwurf 3.1, Punkt 3 ein
       Nachprüfung am 24.12.2026 ohne Fund (Bericht `m03-review2.md`).
 - [x] Fragen: L4 bis L7 sind beantwortet, S1 bis S9 ebenfalls.
 - [x] Etappen-Beschreibung für M1 in diesem Teil.
-- [ ] Pull Request `ipp-m0` → `ipp-reference` nach `AGENTS.md` 2.4.
+- [x] Pull Request `ipp-m0` → `ipp-reference` nach `AGENTS.md` 2.4: PR #1, gemergt am 25.12.2026 (`3b2f421`).
 
 ### Etappe M1: Lexer
 
@@ -218,8 +223,8 @@ in Teil 2.1 steht und dem Besitzer vorgelegt ist (Entwurf 3.1, Punkt 1).
 4. Der Lexer wird in `createStageChecks` angemeldet (`tests/harness/StageChecks.cpp`). Der Test
    `StageChecks.noStageIsBuiltInM0` wird dabei ersetzt: ein Test mit `IPP_REQUIRE_STAGE(M1)`, dass der Lexer gebaut
    ist, und einer, dass die anderen drei Stufen es nicht sind.
-5. Schlüsselwörter, Operatoren und Direktivennamen stehen in Tabellen, damit S1 und PR #14 der Java-Version später nur
-   Einträge ändern.
+5. Schlüsselwörter, Operatoren, Satzzeichen und Direktivennamen stehen in Tabellen, damit S1 und PR #14 der Java-Version
+   später nur Einträge ändern.
 6. Einheitentests mit `IPP_REQUIRE_STAGE(M1)`: je Regel aus Spec 1 und 2 ein Fall, der sie einhält, und einer, der sie
    verletzt (Entwurf 7, *Einheitentests*). Dazu gehört, was keine `.ipp`-Datei prüft: BOM am Dateianfang, die drei
    Formen des Zeilenumbruchs, Token-Arten, Anfang und Ende. Ausgenommen sind die Fälle unter *Offene Fragen* und *Was der
@@ -228,11 +233,15 @@ in Teil 2.1 steht und dem Besitzer vorgelegt ist (Entwurf 3.1, Punkt 1).
    beschreiben den neuen Stand.
 
 **Aufgaben** (nacheinander, jede nach dem Ablauf aus `AGENTS.md` 3):
-- M1.1: Etappe `M1`, `ipp::diagnostics`, Token-Typen, Einlesen nach Spec 1 (UTF-8, BOM, Zeilenumbrüche), Leerraum,
-  Kommentare, Namen, Schlüsselwörter.
+- M1.1: Etappe `M1`, `ipp::diagnostics`, die Typen `Token` und `TokenKind` (mit den Token-Arten dieser Aufgabe; die
+  übrigen kommen mit M1.2 bis M1.4), Einlesen nach Spec 1 (UTF-8, BOM, Zeilenumbrüche), Leerraum, Kommentare, Namen,
+  Schlüsselwörter, der Fehler für ein Zeichen, das zu keinem Token gehört (Spec 2; für `\` und für ein `#`,
+  das keinen Direktivennamen beginnt, erst in M1.4).
 - M1.2: Zahlen.
 - M1.3: Zeichen-Literale, Strings, Textblöcke.
-- M1.4: Operatoren, Direktivennamen, `\` am Zeilenende, Anmeldung in `createStageChecks`.
+- M1.4: Operatoren und Satzzeichen (Spec 2.9), Direktivennamen und der Fehler für jedes andere `#` (Spec 2.10), `\`
+  außerhalb von Kommentaren und Literalen (am Ende einer Direktivenzeile die Fortsetzung nach L6, im Fall S9 der
+  Abbruch nach *Offene Fragen*, sonst ein Fehler nach Spec 2), Anmeldung in `createStageChecks`.
 - M1.5: Abschluss mit denselben Schritten wie M0.3.
 
 **Erwartet am Ende von M1:** Die 195 Lexer-Tests bestehen. 576 Phasen-Tests sind wegen der Etappe übersprungen und 9 nach
@@ -274,6 +283,7 @@ in der Spec steht und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1).
 
 **Vorab gilt** die Regel für `\` am Ende einer Direktivenzeile (L6).
 
-**Übertrag:** Teil 2.8, Nr. 7 und 9. Ist beim Beginn von M1 PR #14 gemergt oder steht eine Antwort auf S1 bis S9 in der
+**Übertrag:** Teil 2.8, Nr. 7 und 9 aus früheren Etappen; in M1 entstanden und spätestens in M1.5 fällig sind Nr. 12 und
+13. Ist beim Beginn von M1 PR #14 gemergt oder steht eine Antwort auf S1 bis S9 in der
 Spec auf `origin/ipp-reference` der Java-Version, ist die Übernahme die erste Aufgabe, vor M1.1. Der Controller passt
 danach den Stand der Spec, die Testzahlen und die Fälle unter *Offene Fragen* an.

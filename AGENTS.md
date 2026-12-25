@@ -7,8 +7,9 @@
 > **Vorrang:** Widerspricht dieses Dokument der Spec, gilt für die Sprache die Spec. Widerspricht es dem Entwurf,
 > gilt für Ablauf, Architektur und Tests der Entwurf; für die Aufgaben gilt der Arbeitsplan.
 >
-> **Stand:** 25.12.2026. Abschnitt 4 *Projektstand* gilt für diesen Tag. Für den Stand danach ist `git log` von
-> `origin/ipp-reference` maßgeblich.
+> **Stand:** 25.12.2026. Abschnitt 4 *Projektstand* gilt für diesen Tag. Was danach nach `ipp-reference` gemergt wurde,
+> zeigt `git log` von `origin/ipp-reference`; den Stand der laufenden Etappe `M<n>` zeigen auf ihrem Arbeitsbranch
+> `ipp-m<n>` Arbeitsplan Teil 1 und `git log`.
 >
 > **Begriffe** (*Besitzer*, *Bauender*, *LLVM-Compiler*, *Java-Version*, *Submodul*, *Ziel*, *Stufe*, *Etappe*,
 > *Spec-Abweichung*, *Test-Abweichung*, *B1* … *L1* … *S1* …) wie im Kopf des Entwurfs. Dazu:
@@ -93,13 +94,21 @@ Submodul.
     (`/app/extra/clion/bin/clang/linux/x64/bin/clang-tidy`,
     `/app/extra/clion/plugins/clion-radler/DotFiles/linux-x64/clang-format`);
   - Skripte, die sie selbst geschrieben haben, außerhalb des Repositorys (z.B. im temporären Ordner der Sitzung),
-    wenn diese nur Befehle dieser Liste und lesende Befehle aufrufen.
+    wenn diese nur Befehle dieser Liste und lesende Befehle aufrufen;
+  - in einem eigenen Ordner außerhalb des Repositorys (z.B. im temporären Ordner der Sitzung): `mkdir`, `cp`, `tar`,
+    `diff` und `python3` mit selbst geschriebenen Skripten (L8; vom Besitzer stammt die Erlaubnis, die Einzelheiten
+    dieses Punkts sind Festlegungen des Bauenden). Auch ein solches Python-Skript ruft nur Befehle dieser
+    Liste und lesende Befehle auf. Lesen dürfen alle diese Befehle überall; geschrieben wird nur in diesen Ordner.
+    Beispiel: eine Kopie von `src/` und `tests/`, in die der Prüfer absichtlich Fehler einbaut, um zu sehen, ob die
+    Tests sie bemerken. Gegenbeispiel: `cp` in den Worktree, nach `ipp-llvm/` oder nach `llvm-install/`.
+    **Klarstellung:** Die Liste der Abhängigkeiten in Entwurf 3 nennt nur, was dieses Repository selbst braucht; die
+    eigenen Skripte der Unteragenten gehören nicht dazu.
 
   `git fetch`, `git merge`, `git push`, `git worktree`, `git submodule` mit Wirkung auf das Submodul und Pull
   Requests führt nur der Controller aus.
 - **Prüfer** ändern keine Datei des Repositorys und benutzen dieselbe Liste ohne `git add` und `git commit`. Eigene
-  Skripte (nach demselben Punkt der Liste) dürfen sie außerhalb des Repositorys schreiben und ausführen; Build und
-  Tests dürfen sie in einem eigenen Build-Ordner außerhalb des Repositorys laufen lassen.
+  Skripte und Kopien (nach den letzten zwei Punkten der Liste) dürfen sie außerhalb des Repositorys anlegen und die
+  Skripte ausführen; Build und Tests dürfen sie in einem eigenen Build-Ordner außerhalb des Repositorys laufen lassen.
 
 ### 2.4 Branches, Commits, Pull Requests
 
@@ -126,7 +135,8 @@ Submodul.
   - sonst: `Driver:`, `Tests:`, `Docs:`, `Build:`.
 
   Für jeden Commit gilt:
-  - Eine Korrekturrunde heißt `<Bereich>: <Thema>, fix round <k> (review of <alt>..<neu>) (M<n>)`.
+  - Eine Korrekturrunde heißt `<Bereich>: <Thema>, fix round <k> (review of <alt>..<neu>) (M<n>.<m>)`. `M<n>.<m>` ist
+    die Nummer der Aufgabe, z.B. `M1.1`.
   - Jede Nachricht endet mit der Co-Authored-By-Zeile, die die Umgebung für Commits vorgibt.
   - Committet wird mit `git -c user.name=Hermes -c user.email=hermes@localhost commit`.
 
@@ -152,8 +162,8 @@ Vorbild der Regeldatei der Java-Version (`external/CompilerInfrastructure/CLAUDE
   3. Meldet der Prüfer Funde, folgt eine Korrekturrunde durch denselben Implementer.
   4. Danach prüft ein **neuer** Prüfer nur die Änderungen dieser Runde (`<alt>..<neu>`).
 
-  Die Schritte 3 und 4 wiederholen sich, bis eine Nachprüfung keinen Fund mehr meldet. Nach fünf Korrekturrunden
-  fragt der Controller den Besitzer, wie es weitergeht.
+  Die Schritte 3 und 4 wiederholen sich, bis eine Nachprüfung keinen Fund mehr meldet. Meldet die Nachprüfung der
+  fünften Korrekturrunde noch einen Fund, fragt der Controller den Besitzer, wie es weitergeht.
 - **Schwere der Funde:** *Critical* und *Important* lösen eine Korrekturrunde aus, ebenso *Minor* in Code, Tests oder
   einer festen Regel. Ein *Minor*, der nur den Text einer offenen Frage betrifft, geht als Übertrag in Arbeitsplan
   Teil 2.8.
@@ -186,8 +196,8 @@ Vorbild der Regeldatei der Java-Version (`external/CompilerInfrastructure/CLAUDE
 - **Entwurf:** freigegeben am 24.12.2026; den späteren Änderungen hat der Besitzer mit den Antworten auf L4 bis L7
   zugestimmt (Wortlaut im Fragen-Dokument). Fragen und Antworten stehen in Arbeitsplan Teil 2.1.
 - **Java-Version:** Regeln für das Nebeneinander in Entwurf 4.1.
-- **Vorhanden auf `ipp-reference`** (Stand `cae331e`): CMake-Projekt mit Presets, `scripts/build-llvm.sh`, der
-  Umgebungs-Test `src/main.cpp` und die CTest-Tests `smoke-linux` und `smoke-windows`.
+- **Vorhanden auf `ipp-reference`** (Stand `3b2f421`): Etappe M0, also die Dokumente, das Submodul, das CMake-Projekt
+  mit Presets, `scripts/build-llvm.sh`, der Umgebungs-Test `src/main.cpp`, das Testgerüst und die Clean-Code-Prüfung.
 - **LLVM:** `llvm-project` Branch `main`, 24.0.0git, mit lld und GoogleTest (`LLVM_INSTALL_GTEST=ON`), Ziel-Backend
   `X86`, `Release` mit Assertions; neu gebaut am 24.12.2026 in Aufgabe M0.2 (948 s, ein Versuch).
 - **Submodul:** `external/CompilerInfrastructure` auf `fe3eea1` (Branch `ipp-reference` der Java-Version, Commit vom

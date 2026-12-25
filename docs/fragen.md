@@ -10,8 +10,9 @@
 >   Fragen-Dokument der Java-Version übertragen, steht hier zusätzlich die dortige Nummer.
 >
 > Jede offene Frage hat neutrale Optionen, eine Empfehlung und bis zur Entscheidung **keine Antwort**. Eine Antwort
-> steht unter ihrer Frage mit Datum und im Wortlaut des Besitzers. Was der Bauende daraus folgert, steht im Entwurf
-> und ist dort als Folgerung oder Festlegung des Bauenden gekennzeichnet.
+> steht unter ihrer Frage mit Datum und im Wortlaut des Besitzers. Was der Bauende daraus folgert, steht im
+> Entwurf, in `AGENTS.md`, im Arbeitsplan oder direkt unter der Antwort und ist dort als Folgerung oder Festlegung des
+> Bauenden gekennzeichnet.
 
 ---
 
@@ -370,6 +371,21 @@ wurde. Kein Punkt ändert das Verhalten eines i++-Programms.
 Etappe M1 nicht auf.
 
 **Antwort (25.12.2026):** A für alle sechs Punkte (Wortlaut: "L7 A").
+
+### L8 – Dürfen Unteragenten außerhalb des Repositorys Kopien anlegen und eigene Python-Skripte ausführen?
+
+**Anlass:** In Aufgabe M1.1 haben Implementer und Prüfer in einer Kopie des Quelltexts absichtlich Fehler eingebaut, um
+zu sehen, ob die Tests sie bemerken. Die dafür nötigen Befehle `mkdir`, `cp`, `tar`, `diff` und `python3` mit selbst
+geschriebenen Skripten standen nicht in der Liste in `AGENTS.md` 2.3. Der Controller hatte sie in einzelnen Aufträgen
+erlaubt, obwohl die Regel das nicht vorsah.
+
+**Optionen:**
+- **A:** Die Liste erlaubt diese Befehle, aber nur für Ordner außerhalb des Repositorys.
+- **B:** Die Liste bleibt, wie sie ist. Solche Tests gibt es ab M1.2 nicht mehr.
+
+**Empfehlung:** A. In M1.1 haben solche Tests fast alle Testlücken gefunden.
+
+**Antwort (25.12.2026):** A (Wortlaut: "A, ergänze die Regel und mach dann weiter.").
 
 ---
 
