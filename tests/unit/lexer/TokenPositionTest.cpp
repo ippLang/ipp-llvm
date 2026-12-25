@@ -48,6 +48,29 @@ TEST(LexerTokenPosition, commentBetweenTokensLeavesAGap) {
   EXPECT_EQ(lexed.tokens[1].start.offset, 5U);
 }
 
+TEST(LexerTokenPosition, numberLiteralStartsAtItsFirstAndEndsBehindItsLastCharacter) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("x\n 1_000.5e+3f 0xFF");
+  EXPECT_EQ(lexed.tokens[1].start.offset, 3U);
+  EXPECT_EQ(lexed.tokens[1].end.offset, 14U);
+  EXPECT_EQ(lexed.tokens[2].start.offset, 15U);
+  EXPECT_EQ(lexed.tokens[2].end.offset, 19U);
+}
+
+TEST(LexerTokenPosition, numberLiteralCarriesItsLineAtItsStartAndItsEnd) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("x\n17\n");
+  EXPECT_EQ(lexed.tokens[1].start.line, 2);
+  EXPECT_EQ(lexed.tokens[1].end.line, 2);
+}
+
+TEST(LexerTokenPosition, malformedNumberLiteralLeavesAGap) {
+  IPP_REQUIRE_STAGE(M1);
+  const auto lexed = lexText("a 2f\u00E4st 17");
+  EXPECT_EQ(lexed.tokens[0].end.offset, 1U);
+  EXPECT_EQ(lexed.tokens[1].start.offset, 9U);
+}
+
 TEST(LexerTokenPosition, lastTokenIsEndOfFileAtTheEndOfTheText) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("ab\n");

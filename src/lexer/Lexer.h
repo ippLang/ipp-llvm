@@ -14,13 +14,14 @@ namespace ipp::lexer {
 ///
 /// Errors in the file are reported to the `DiagnosticReporter`, and reading goes on behind them. Where the spec in the
 /// state `fe3eea1` leaves a case open (work plan, stage M1, *Offene Fragen*: S3 invalid UTF-8, S6 a character that is
-/// unassigned in Unicode 15.0) and where a token begins that a later task of stage M1 builds, the lexer stops the
-/// compiler with `llvm::report_fatal_error`.
+/// unassigned in Unicode 15.0; `NumberRules.h`: a `_` directly behind the suffix `f`) and where a token begins that a
+/// later task of stage M1 builds, the lexer stops the compiler with `llvm::report_fatal_error`.
 ///
 /// **Sources:** spec 1 (UTF-8, byte order mark, line breaks), spec 2 (tokens, longest match, characters that are not
-/// part of any token), spec 2.1 (whitespace and comments), spec 2.2 (identifiers), spec 2.3 (keywords); test README,
-/// section *Where an error is reported* (an unterminated block comment on the line of its `/*`); docs/entwurf.md,
-/// section 6.2 (a `switch` over the first character with a helper per token kind) and section 9; work plan, stage M1.
+/// part of any token), spec 2.1 (whitespace and comments), spec 2.2 (identifiers), spec 2.3 (keywords), spec 2.4
+/// (integer literals), spec 2.5 (floating-point literals); test README, section *Where an error is reported* (an
+/// unterminated block comment on the line of its `/*`); docs/entwurf.md, section 6.2 (a `switch` over the first
+/// character with a helper per token kind) and section 9; work plan, stage M1.
 class Lexer final {
 public:
   /// A lexer for the file `fileName` with the bytes `fileContent`; `fileContent` and `reporter` must outlive it.

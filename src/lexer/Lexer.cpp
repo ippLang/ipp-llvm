@@ -4,6 +4,8 @@
 #include "IdentifierReader.h"
 #include "LexerErrors.h"
 #include "LexerStop.h"
+#include "NumberReader.h"
+#include "NumberRules.h"
 #include "SourceCursor.h"
 #include "TokenStart.h"
 #include "Utf8Decoder.h"
@@ -60,7 +62,20 @@ void reportUnclosedBlockComment(int startLine, const LexerErrors& errors) {
   errors.report(startLine, "block comment is not closed by */ before the end of the file");
 }
 
-// After an error the lexer reads on behind the character or comment (spec 2).
+void reportMalformedNumber(const Token& number, std::string_view brokenRule, const LexerErrors& errors) {
+  errors.report(number.start.line, "malformed number literal " + number.text + ": " + std::string(brokenRule));
+}
+
+// A malformed number literal gives one error, on its line, and no token, like a character that is part of no token.
+void addNumber(const Token& number, const LexerErrors& errors, std::vector<Token>& tokens) {
+  if(const auto brokenRule = findBrokenNumberRule(number)) {
+    reportMalformedNumber(number, *brokenRule, errors);
+    return;
+  }
+  tokens.push_back(number);
+}
+
+// After an error the lexer reads on behind the character, comment or number literal (spec 2).
 void readNext(SourceCursor& cursor, const LexerErrors& errors, std::vector<Token>& tokens) {
   const int line = cursor.position().line;
   switch(classifyTokenStart(cursor)) {
@@ -71,7 +86,7 @@ void readNext(SourceCursor& cursor, const LexerErrors& errors, std::vector<Token
       }
       return;
     case TokenStart::IdentifierOrKeyword: tokens.push_back(readIdentifierOrKeyword(cursor)); return;
-    case TokenStart::Number: stopAtLaterTask(LaterLexerTask::Numbers, line);
+    case TokenStart::Number: addNumber(readNumber(cursor), errors, tokens); return;
     case TokenStart::CharacterOrString: stopAtLaterTask(LaterLexerTask::CharacterAndStringLiterals, line);
     case TokenStart::OperatorOrPunctuation: stopAtLaterTask(LaterLexerTask::OperatorsAndPunctuation, line);
     case TokenStart::DirectiveName: stopAtLaterTask(LaterLexerTask::DirectiveNames, line);

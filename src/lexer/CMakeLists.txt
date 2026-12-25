@@ -6,6 +6,8 @@ add_library(ipp-lexer STATIC
   Lexer.cpp
   LexerErrors.cpp
   LexerStop.cpp
+  NumberReader.cpp
+  NumberRules.cpp
   SourceCursor.cpp
   TokenStart.cpp
   UnicodeCategories.cpp

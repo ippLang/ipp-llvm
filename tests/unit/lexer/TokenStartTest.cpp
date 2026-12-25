@@ -1,7 +1,7 @@
 // Tests of the classification of the first character of a token (docs/entwurf.md, section 6.2): every character that
-// begins a token of a later task of stage M1 must lead to the stop of that task, never to an error in the program.
-// The lists come from the spec, not from the code: spec 2.4 and 2.5 (numbers), 2.6 and 2.7 (character and string
-// literals, text blocks), 2.9 (operators and punctuation) and 2.10 (directive names).
+// begins a token must lead to the reader of that token or, until its task is done, to the stop of that task, never to
+// an error in the program. The lists come from the spec, not from the code: spec 2.4 and 2.5 (numbers), 2.6 and 2.7
+// (character and string literals, text blocks), 2.9 (operators and punctuation) and 2.10 (directive names).
 
 #include "RequireStage.h"
 
