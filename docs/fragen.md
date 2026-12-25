@@ -6,8 +6,8 @@
 > **Aufbau:**
 > - *Beantwortete Grundsatzfragen* `B1` bis `B5` (24.12.2026) und die Quelle `Q1` der Clean-Code-Regeln.
 > - *LLVM-spezifische Fragen* haben die Nummern `L1`, `L2` usw.
-> - *Sprachfragen für die gemeinsame Spec* stehen hier nur, bis sie nach Entwurf 4 ins Fragen-Dokument der
->   Java-Version übertragen sind; dann steht bei ihnen die dortige Nummer.
+> - *Sprachfragen für die gemeinsame Spec* haben die Nummern `S1`, `S2` usw. Ist eine Frage nach Entwurf 4 ins
+>   Fragen-Dokument der Java-Version übertragen, steht hier zusätzlich die dortige Nummer.
 >
 > Jede offene Frage hat neutrale Optionen, eine Empfehlung und bis zur Entscheidung **keine Antwort**. Eine Antwort
 > steht unter ihrer Frage mit Datum und im Wortlaut des Besitzers. Was der Bauende daraus folgert, steht im Entwurf
@@ -238,8 +238,328 @@ und als eigener Commit im Pull Request sichtbar.
 
 **Antwort (24.12.2026):** A (Wortlaut bei L1: "Mach einfach wie empfphlen.").
 
+### L4 – Zustimmung zu den Änderungen am Entwurf nach der Freigabe
+
+**Anlass:** Du hast den Entwurf am 24.12.2026 freigegeben (Commit `2a57768`). Bei der Prüfung von Aufgabe M0.2 hat der
+Bauende danach Stellen geändert, die mehrdeutig, widersprüchlich oder lückenhaft waren. Laut Kopf des Entwurfs braucht
+er vor einer Abweichung von einer ausdrücklichen Aussage deine Zustimmung; die hat er nicht vorher eingeholt. Kein
+Punkt ändert das Verhalten eines i++-Programms.
+
+**Die Änderungen:**
+1. **Testdateien lesen** (Abschnitt 7, Unterschied 7 und 9, g1 bis g6): Wo die Test-README offen lässt, wie eine Datei
+   gelesen wird, gilt das Verhalten des Testgerüsts der Java-Version. Beispiel: Eine Datei unter `invalid/` ohne
+   Markierung lässt ihre Tests fehlschlagen.
+2. **Bewusste Unterschiede zum Testgerüst der Java-Version** (Unterschied 9, g7 bis g10). Beispiel: Eine Datei unter
+   `invalid/` hat vier Tests statt einem.
+3. **Grund (b)** (Abschnitt 7, *Was "grün" heißt*) steht jetzt im Wortlaut der Test-README.
+4. **Kommentare** (Abschnitt 9; Abschnitt 9.1, Beispiel zu Regel 8): In `.cpp`- und `.h`-Dateien sind alle Kommentare
+   deutsch, auch unter `tests/`. Vorher verlangte der Entwurf für Tests an einer Stelle deutsche und an einer anderen
+   englische Kommentare. Ein einzelner GoogleTest-Test braucht keinen Kommentar mehr. Typen unter `tests/` nennen ihre
+   Quellen wie Typen im Hauptcode.
+5. **Wiederholungen** (Abschnitt 9.1, Regel 6): Auch leere Zeilen, `#include`-Zeilen und `namespace`-Zeilen zählen
+   nicht mit; vorher waren nur Zeilen aus Klammern ausgenommen.
+6. **Clean-Code-Prüfung** (Abschnitt 9.1, *Prüfung*): Die Zeichenfolge `NOLINT` ist außer in den zwei Zeilen aus Regel
+   2 überall verboten, weil sie `clang-tidy` abschaltet. Dazu genauere Angaben zu den Beispielen des Selbsttests.
+7. **Pfade** von `clang-tidy` und `clang-format`: Abschnitt 3 verweist auf `AGENTS.md` 2.3.
+
+**Optionen:**
+- **A:** Du stimmst allen sieben Punkten zu.
+- **B:** Du lehnst einzelne Punkte ab (Nummern nennen). Dort gilt wieder der Wortlaut der Freigabe, und der Bauende
+  passt den Code an. Bei Punkt 4 musst du dann sagen, welche der zwei alten Aussagen gilt.
+
+**Empfehlung:** A. Mit den Punkten 1 bis 3 lesen beide Compiler dieselben Testdateien gleich, soweit sie nicht bewusst
+abweichen; die Punkte 4 bis 7 machen die Regeln eindeutig prüfbar.
+
+**Antwort (24.12.2026):** Punkt 4: "Nein immer English". Zu den Punkten 5 und 6 fragte der Besitzer nach; nach der
+Erklärung antwortete er auf die Frage nach den Punkten 1, 2, 3, 5, 6 und 7: "ja, Rest A".
+
+*Folgerung des Bauenden:* Alle Kommentare in `.cpp`- und `.h`-Dateien sind englisch, unter `src/` und unter `tests/`,
+auch die Doku-Kommentare und die zwei Ausnahmezeilen aus Abschnitt 9.1, Regel 2. Die übrigen Aussagen von Punkt 4
+(kein Kommentar für einen einzelnen GoogleTest-Test nötig; Typen unter `tests/` nennen ihre Quellen) gelten, weil die
+Ablehnung nur die Sprache nennt.
+
+### L5 – Nachtrag zu L4 und Lücken im Entwurf
+
+**Anlass:** Die Prüfung am Ende von M0 hat gezeigt, dass L4 unvollständig war (Teil 1). Außerdem hat sie Lücken und
+Fehler im Entwurf gefunden (Teil 2). Kein Punkt ändert das Verhalten eines i++-Programms.
+
+**Teil 1 – Was in L4 fehlte.** Alles hier steht schon so im Entwurf.
+1. **Nebeneinander mit der Java-Version** (Abschnitt 4.1): Die sechs Regeln dort hat der Bauende erst nach deiner
+   Freigabe aus deinem Satz "Die Hauptsache ist nur, dass das llvm und Java im workflow sich nicht stören, wenn etwas
+   sich ändert oder entschieden wird." abgeleitet. L4 hat das nicht erwähnt. Beispiel: Ein neuer Stand der
+   Java-Version wird nur mit einer eigenen Aufgabe übernommen, nie mitten in einer Aufgabe.
+2. **Grund (b)** (L4 Punkt 3) ist mehr als eine Formulierung. Vorher wurde ein Test übersprungen, wenn eine frühere
+   Phase *die erwarteten* Fehler meldet, jetzt bei *jedem* Fehler einer früheren Phase. Ein falscher Fehler fällt
+   trotzdem auf, weil der Test der früheren Phase dann fehlschlägt.
+3. **Warnungen in `valid/`** (L4 Punkt 1, g5): Hier weicht das Testgerüst vom Wortlaut der Test-README ab ("Warnings
+   are only compared in files that contain an `// expect-warning` marker"). In `valid/` werden Warnungen nie
+   verglichen, auch nicht mit dieser Markierung. Das Testgerüst der Java-Version verhält sich ebenso.
+4. **Wiederholungen** (L4 Punkt 5): Die nicht mitgezählten Zeilen unterbrechen eine Folge gleicher Zeilen auch nicht.
+   Beispiel: Drei gleiche Zeilen, eine leere Zeile und zwei gleiche Zeilen ergeben fünf gleiche Zeilen.
+
+**Teil 2 – Vorgeschlagene Änderungen.** Als die Frage gestellt wurde, standen die Punkte 5 bis 9 noch nicht im Entwurf;
+seit der Antwort stehen sie dort.
+5. **Nummern für Sprachfragen:** LLVM-spezifische Fragen heißen `L<n>`, Sprachfragen haben noch keine Nummer. Ein Test,
+   der von einer offenen Sprachfrage abhängt, lässt sich deshalb nicht in `tests/known-deviations.txt` eintragen.
+   Vorschlag: Sprachfragen heißen hier `S<n>`.
+6. **Etappe mit offener Sprachfrage:** Der Entwurf sagt nicht, ob eine Etappe fertig sein kann, solange eine Sprachfrage
+   offen ist. Vorschlag wie in Java-Entwurf 3.1: Ja, wenn jede offene Frage im Arbeitsplan steht und dir vorgelegt
+   ist. Der abhängige Teil wird nachgeholt, sobald die Antwort in der Spec steht.
+7. **Zwei Berichtigungen:** Das Beispiel `run/defer.ipp` (Abschnitt 7) gibt es nicht; es wird `run/stack_overflow.ipp`.
+   Und Spec 10.1 und 12.3 legen die Zeile für mehr Fälle einer doppelten Deklaration fest, als Abschnitt 7 sagt.
+8. **Name im Grund (c)** (`phase <Name> is not built yet`): Der Entwurf sagt nicht, welche Phase `<Name>` ist. Vorschlag:
+   die erste Phase, die nicht gebaut ist. So verhält sich das Testgerüst schon.
+9. **Nicht eingebundene `.h`-Dateien** (Abschnitt 9.1, *Prüfung*): Die Clean-Code-Prüfung meldet eine `.h`-Datei, die
+   keine `.cpp`-Datei einbindet, weil `clang-tidy` sie sonst nie prüft. Das Skript tut das schon.
+
+**Optionen:**
+- **A:** Du stimmst allen neun Punkten zu.
+- **B:** Du lehnst einzelne Punkte ab (Nummern nennen). Bei 1 entfällt die Regel, die du nennst; bei 2 und 4 gilt wieder
+  der Wortlaut der Freigabe; bei 3 gilt der Wortlaut der Test-README; bei 5 bis 8 bleibt der Entwurf, wie er ist;
+  bei 9 wird die Prüfung wieder ausgebaut.
+
+**Empfehlung:** A. Die Punkte 5 und 6 werden schon in M1 gebraucht, die übrigen beschreiben, was das Testgerüst tut.
+
+**Antwort (24.12.2026):** A für alle neun Punkte. Der Bauende hatte L5 (Punkte 1 bis 8), Punkt 9 und L6 im Chat
+zusammen vorgelegt und geschrieben: "Wenn alles passt, reicht **„1A, 2 ja, 3B“**." Dabei war 1 die Frage L5 (Punkte 1
+bis 8), 2 der Punkt 9 und 3 die Frage L6. Der Besitzer antwortete: "passt".
+
+### L6 – Beginnt M1, bevor PR #14 der Java-Version gemergt ist?
+
+**Anlass:** Spec 2 verweist für `\` am Ende einer Direktivenzeile auf Spec 16, aber dort fehlt die Regel. Der Besitzer
+hat sie für die Java-Version am 30.10.2026 festgelegt (F35 Teil a, Antwort A). Die Antwort steht im Fragen-Dokument der
+Java-Version, der Spec-Text bisher nur in PR #14 der Java-Version, der am 24.12.2026 noch offen ist. Option A von F35
+Teil a lautet: "Steht ein Backslash als **letztes Zeichen** einer Direktivenzeile (direkt vor dem Zeilenumbruch, ohne
+Leerzeichen und ohne Kommentar dahinter), setzt die nächste Zeile die Direktive fort. Das gilt für jede Direktive. Der
+Zeilenumbruch zählt dann als Leerraum zwischen Tokens."
+
+**Optionen:**
+- **A:** M1 wartet auf den Merge von PR #14 und übernimmt zuerst die neue Spec.
+- **B:** M1 beginnt mit dem Stand `fe3eea1`. Die Regel aus F35 Teil a gilt für den LLVM-Compiler schon vorab. Den Rest
+  von PR #14 übernimmt nach dem Merge eine eigene Aufgabe.
+
+**Empfehlung:** B. Der Lexer wartet dann nicht auf die Java-Version, und die späteren Ergänzungen sind klein.
+
+**Antwort (24.12.2026):** B (Wortlaut bei L5: "passt").
+
+### L7 – Sechs Einzelheiten, die L4 und L5 nicht genannt haben
+
+**Anlass:** Die Textprüfung in Aufgabe M0.3 hat Stellen im Entwurf gefunden, zu denen der Besitzer nicht gefragt
+wurde. Kein Punkt ändert das Verhalten eines i++-Programms.
+1. **Englisch** (Abschnitt 9, *Sprache*) sind auch Namen im Code und Kommentare in `.cmake`-Dateien und
+   `CMakeLists.txt`. Beispiel: `tokenStart`, nicht `tokenAnfang`.
+2. **Beispiele der Clean-Code-Prüfung** (Abschnitt 9.1, *Prüfung*): Nennt ein Beispiel einen Pfad unter `tests/`, wird es
+   ohne Regel 7 (magische Zahlen) geprüft, wie jede Datei unter `tests/`.
+3. **`.h`-Dateien unter `src/`** (Abschnitt 9.1, *Prüfung*; strenger als L5 Punkt 9): Sie müssen von einer `.cpp`-Datei
+   unter `src/` eingebunden sein. Eine Testdatei genügt nicht, weil dort Regel 7 nicht geprüft wird.
+4. **Etappe mit offener Sprachfrage** (Abschnitt 3.1, Punkt 1; genauer als L5 Punkt 6): Vorgelegt sein müssen nur die
+   Sprachfragen, die diese Etappe betreffen. Beispiel: Eine offene Frage zum Präprozessor (M2) hält M1 nicht auf.
+5. **Quellen im Doku-Kommentar** (Abschnitt 9): Auch die Test-README und der Entwurf zählen als Quelle, und die Liste der
+   Quellen nennt nur Beispiele. In der freigegebenen Fassung war die Liste abschließend und nannte beide nicht.
+6. **Ordner der Beispiele** (Abschnitt 9.1, *Prüfung*): Auch die `.h`-Dateien unter `tests/clean-code/samples/` sind vom
+   Lauf über `src/` und `tests/` ausgenommen, nicht nur die Dateien `.cpp.sample`.
+
+**Optionen:**
+- **A:** Du stimmst allen sechs Punkten zu.
+- **B:** Du lehnst einzelne Punkte ab (Nummern nennen). Bei 1 sagst du, welche Sprache gilt; bei 2 und 3 entfällt der
+  Satz, und der Bauende passt das Skript an; bei 4 gilt wieder L5 Punkt 6 für jede offene Sprachfrage; bei 5 gilt wieder
+  die Liste der freigegebenen Fassung, und der Bauende ändert die Doku-Kommentare, die Test-README oder Entwurf nennen;
+  bei 6 sind wieder nur die Dateien `.cpp.sample` ausgenommen, und der Bauende passt Skript und Beispiele an.
+
+**Empfehlung:** A. Die Punkte 1, 2, 3, 5 und 6 sind schon so gebaut; mit Punkt 4 hält eine Frage zu einer späteren
+Etappe M1 nicht auf.
+
+**Antwort (25.12.2026):** A für alle sechs Punkte (Wortlaut: "L7 A").
+
 ---
 
 ## Sprachfragen für die gemeinsame Spec
 
-Noch keine.
+S1 bis S9 betreffen den Lexer. Der Besitzer hat sie am 25.12.2026 beantwortet. Die Fälle, die Arbeitsplan Teil 3, Etappe
+M1, *Offene Fragen*, nennt, werden trotzdem erst gebaut, wenn die Antwort in der Spec steht und das Submodul diesen Stand
+hat (Entwurf 3.1, Punkt 1).
+`(Zeile <n>)` in den Beispielen ist eine Anmerkung und gehört nicht zum Code. F210 und F211 stehen erst in PR #14 der
+Java-Version.
+
+### S1 – Darf eine Variable `when` heißen?
+
+Spec 2.3: "Whether `when` is a keyword, and with it whether `i32 when = 1;` is allowed, is not fixed yet." In der
+Java-Version ist das F137 Teil 5 (ohne Antwort). `when` steht heute hinter einem Typmuster:
+`case Circle c when c.radius > 1.0 -> big(c);`. Offen ist diese Zeile:
+
+```
+i32 when = 1;
+```
+
+- **A:** Fehler auf dieser Zeile. `when` ist überall reserviert, wie `case`.
+- **B:** Erlaubt. `when` hat nur direkt hinter einem Typmuster in einem `case` eine besondere Bedeutung.
+
+**Empfehlung:** A. Weitere Stellen für `when` brauchen dann keine Sonderregel.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S1 A").
+
+### S2 – Welche Zeile nennt der Fehler in einem Literal über mehrere Zeilen?
+
+Die Spec nennt die Zeile nicht. In der Java-Version ist das für Textblöcke F210 Teil 1 (ohne Antwort; dort wird A
+empfohlen). `\q` gibt es nicht:
+
+```
+str t = """          (Zeile 1)
+    eins
+    zwei \q          (Zeile 3)
+    """;
+str s = "eins \      (Zeile 5)
+    zwei \q";        (Zeile 6)
+```
+
+- **A:** Zeile 1 und Zeile 5, also dort, wo das Literal beginnt.
+- **B:** Zeile 3 und Zeile 6, also dort, wo `\q` steht.
+
+**Empfehlung:** B. In einem langen Textblock findet man den Fehler sofort.
+
+**Antwort (25.12.2026):** B (Wortlaut: "S2 B").
+
+### S3 – Was meldet der Compiler bei ungültigem UTF-8?
+
+Spec 1: "The file must be valid UTF-8; otherwise it is an error." Zeile und Anzahl der Fehler sind offen. Beispiel: Zeile
+7 und Zeile 9 enthalten je ein ungültiges Byte, Zeile 7 in einem Kommentar.
+
+- **A:** Genau ein Fehler, auf Zeile 7 (erstes ungültiges Byte). Sonst wird an der Datei nichts geprüft.
+- **B:** Je ein Fehler auf Zeile 7 und Zeile 9. Der Rest der Datei wird normal geprüft.
+- **C:** Genau ein Fehler, immer auf Zeile 1.
+
+**Empfehlung:** A. Meist ist die ganze Datei falsch gespeichert; eine Meldung mit der ersten Stelle reicht.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S3 A").
+
+### S4 – Wie viele Fehler gibt ein String, der über das Zeilenende läuft?
+
+Dass der String ein Fehler ist, steht in Spec 2.7; dass der Fehler auf Zeile 1 gemeldet wird, in der Test-README (gilt
+nach L2). Offen ist, wo der Lexer weiterliest. In der Java-Version ist das für
+Zeichen-Literale F211 (ohne Antwort; dort wird B empfohlen).
+
+```
+str d = "Hello       (Zeile 1)
+World";              (Zeile 2)
+```
+
+- **A:** Zwei Fehler, Zeile 1 und Zeile 2. Das `"` in Zeile 2 beginnt einen neuen String, der auch nicht geschlossen ist.
+- **B:** Ein Fehler, Zeile 1. Auf der Zeile direkt danach meldet der Compiler kein weiteres nicht geschlossenes Literal.
+
+Dieselbe Antwort gilt für Zeichen-Literale. **Empfehlung:** A. Die Regel hat keine Ausnahme, und kein echter Fehler
+bleibt verborgen.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S4 A").
+
+### S5 – Was gilt, wenn hinter dem öffnenden `"""` Text steht?
+
+Spec 2.7: "Between this opening `"""` and the end of its line there must be nothing but spaces and tabs; otherwise it is
+an error." Offen ist, wo der Lexer weiterliest.
+
+```
+str t = """text      (Zeile 1)
+    mehr
+    """;             (Zeile 3)
+```
+
+- **A:** Ein Fehler, Zeile 1. Der Compiler liest den Textblock trotzdem bis zum schließenden `"""`.
+- **B:** Fehler auf Zeile 1 und Zeile 3. Der Textblock endet mit Zeile 1; das `"""` in Zeile 3 beginnt einen neuen.
+
+**Empfehlung:** A. Das Ende des Textblocks ist eindeutig, und Zeile 3 ist nicht falsch.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S5 A").
+
+### S6 – Welche Unicode-Version bestimmt, was ein Buchstabe ist?
+
+Spec 2.2: "A **letter** is a character of the Unicode general category L (Lu, Ll, Lt, Lm or Lo)". Eine Version nennt sie
+nicht, und neue Versionen bringen neue Buchstaben. Beispiel: `i32 X = 1;`, wobei `X` für das Zeichen U+2EBF0 steht, das
+es erst seit Unicode 15.1 gibt.
+
+- **A:** Die Spec nennt eine feste Version, 15.0. Beide Compiler melden im Beispiel einen Fehler.
+- **B:** Die Spec nennt keine Version; jeder Compiler benutzt seine eigene. Dann kann ein Compiler das Beispiel annehmen
+  und der andere es ablehnen.
+
+**Empfehlung:** A. Beide Compiler verhalten sich gleich, und 15.0 ist die Version von Java 21.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S6 A").
+
+### S7 – Wie wird der Pfad zwischen `<` und `>` in `import` gelesen?
+
+Spec 12.3 nennt "how `<path>` is read into tokens and parsed" ausdrücklich "Not fixed yet". In der Java-Version ist das
+F206 Teil 2 (ohne Antwort; dort wird A empfohlen).
+
+```
+import <geometry/3D.ipp> as geo;     (Zeile 1)
+import < std.ipp >;                  (Zeile 2)
+import <my lib/x.ipp> as x;          (Zeile 3)
+```
+
+Für Zeile 1 und Zeile 3 gibt es die genannten Ordner und Dateien.
+
+- **A:** Alles zwischen `<` und `>` ist Text, wie in `"…"`. Zeile 1 und Zeile 3 sind gültig. Zeile 2 ist ein Fehler, weil
+  der Pfad mit einem Leerzeichen statt mit `.ipp` endet.
+- **B:** Wie A, aber jedes Leerzeichen und jeder Kommentar zwischen `<` und `>` ist ein Fehler. Zeile 1 ist gültig,
+  Zeile 2 und Zeile 3 sind Fehler.
+- **C:** Zwischen `<` und `>` steht normaler Code. Zeile 1 ist ein Fehler, weil `3D` eine falsche Zahl ist. Zeile 2 ist
+  gültig. Zeile 3 ist ein Fehler, weil zwischen `my` und `lib` kein `/` steht.
+
+**Empfehlung:** A. `<…>` und `"…"` erlauben dann dieselben Dateinamen.
+
+**Rückfrage (25.12.2026):** "S7 wie macht das c/c++?" Antwort des Bauenden: wie A. Mit GCC und Clang (C und C++)
+ausprobiert: `#include <geometry/3D.h>` und `#include <my lib/x.h>` gehen; `#include < stdio.h >` ist ein Fehler, weil die
+Leerzeichen zum Dateinamen gehören; ein Kommentar zwischen `<` und `>` gehört ebenfalls zum Dateinamen.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S7 A").
+
+### S8 – Darf ein Tab vor einer Direktive stehen?
+
+Spec 16.1: "A directive is the first token on its line (spaces before it are allowed; so are comments, section 2.1)".
+Offen ist, ob "spaces" auch Tabs meint. In der Java-Version ist das F84 (ohne Antwort; dort wird A empfohlen). `→` steht
+im Beispiel für einen Tab:
+
+```
+→#define LOGGING
+```
+
+- **A:** Ja. Leerzeichen, Tabs und Kommentare sind erlaubt. Die Zeile ist eine Direktive.
+- **B:** Nein. Nur Leerzeichen und Kommentare sind erlaubt. Die Zeile ist ein Fehler.
+
+**Empfehlung:** A. Spec 2.1 erlaubt Tabs vor jedem anderen Token, und Einrückung mit Tabs ist verbreitet.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S8 A").
+
+### S9 – Darf ein Literal über mehrere Zeilen in einer Direktive stehen?
+
+**Teil 1 – Textblock.** Spec 16.1: Eine Direktive "ends at the end of that line". Zu einem Textblock, der über mehrere
+Zeilen geht, sagt die Spec dort nichts. In der Java-Version gibt es dazu keine Frage.
+
+```
+#define TEXT """     (Zeile 1)
+    Hallo
+    """              (Zeile 3)
+str s = TEXT;
+```
+
+- **A:** Ja. Der Textblock gehört ganz zur Direktive; sie endet am Ende von Zeile 3.
+- **B:** Nein. Fehler auf Zeile 1, weil eine Direktive am Zeilenende endet.
+
+**Empfehlung:** A. Ein Textblock ist ein einziges Token und wird nicht zerschnitten. Für B spricht, dass ein
+Zeilenumbruch in einem Block-Kommentar die Direktive beendet (Spec 2.1).
+
+**Teil 2 – String mit Zeilenfortsetzung.** Option A von F35 Teil a (vom Besitzer am 30.10.2026 gewählt, Wortlaut bei L6)
+sagt, dass ein Backslash als letztes Zeichen einer Direktivenzeile die Direktive fortsetzt. Ein Beispiel mit einem String
+gab es dort nicht.
+
+```
+#define S "a \       (Zeile 1)
+  b"                 (Zeile 2)
+```
+
+- **A:** Erlaubt. Die Direktive endet am Ende von Zeile 2; `S` steht für `"a b"`.
+- **B:** Fehler auf Zeile 1, weil die Direktive dort endet.
+
+**Empfehlung:** A. Das entspricht dem Wortlaut von F35 Teil a.
+
+Die Antworten auf beide Teile gelten für jede Direktive, z.B. auch für `#error`.
+
+**Antwort (25.12.2026):** A für beide Teile (Wortlaut: "S9 A").

@@ -19,8 +19,11 @@ branch `ipp-reference`, together with the `.ipp` test files:
 [`ippLang/CompilerInfrastructure`: `src/main/java/org/example/compiler/frontend/ipp/ipp-Specification.md`](https://github.com/ippLang/CompilerInfrastructure/blob/ipp-reference/src/main/java/org/example/compiler/frontend/ipp/ipp-Specification.md)
 
 This repository includes that repository as a Git submodule in `external/CompilerInfrastructure/`, fixed to one
-commit, so the specification and the tests always fit together. After `git clone`, fetch it with:
+commit, so the specification and the tests always fit together. The submodule exists on the branch `ipp-reference`, not
+on the default branch `main`. Clone and fetch it with:
 
+    git clone -b ipp-reference https://github.com/ippLang/ipp-llvm.git
+    cd ipp-llvm
     git submodule update --init
 
 Nothing is copied, and nothing in the submodule is changed here.
@@ -31,7 +34,8 @@ Nothing is copied, and nothing in the submodule is changed here.
       llvm-project/    LLVM source (git, branch main)
       llvm-build/      LLVM build folder (Ninja)
       llvm-install/    installed LLVM (headers, libraries, CMake files, tools such as llc, opt, ld.lld)
-      ipp-llvm/        checkout of the branch main (no longer changed; the shared branch is ipp-reference)
+      ipp-llvm/        main checkout (branch ipp-reference after the clone command above, main in older checkouts);
+                       no work happens here
       ipp-llvm-m<n>/   Git worktree of the work branch ipp-m<n> of stage M<n>, for example ipp-llvm-m0
 
 `<n>` stands for the number of a stage, from 0 to 12 inclusive.
@@ -55,6 +59,9 @@ In a terminal, inside CLion's Flatpak sandbox so that the same GCC is used as in
 
     flatpak run --command=bash com.jetbrains.CLion -c 'cmake --preset debug && cmake --build --preset debug && ctest --preset debug'
 
+Configure, build and run `ctest` in the same environment. A build folder configured inside the sandbox contains paths
+that exist only there; `ctest` on the host then reports failures instead of skipped tests.
+
 ## Current state
 
 Stage M0 (setup). `src/main.cpp` is only an environment smoke test: it creates the LLVM IR for a `main` that returns
@@ -77,10 +84,11 @@ The current stage is in `tests/current-stage.txt`. `ctest --preset debug` runs t
 - The unit tests of the harness (`tests/unit/`, GoogleTest from the LLVM installation), one CTest test each.
 - `clean-code`: `scripts/check-clean-code.py` runs CLion's `clang-tidy` with `.clang-tidy` over every `.cpp` file
   under `src/` and `tests/` (and the `.h` files they include from there), and checks every `.cpp` and `.h` file there
-  for the file length, the texts of `NOLINTNEXTLINE(readability-function-size)`,
-  that every approved longer function is listed in the work plan, part 2.3, and that no comment uses another `NOLINT`
-  form. It first tests itself on the samples in `tests/clean-code/samples/`. Outside CLion's sandbox (no
-  `clang-tidy`) it is skipped.
+  (both without the samples in `tests/clean-code/samples/`) for the file length, the texts of `NOLINTNEXTLINE(readability-function-size)`,
+  that every approved longer function is listed in the work plan, part 2.3, that the text `NOLINT` appears
+  nowhere else, and that every `.h` file is included, directly or indirectly, by at least one `.cpp` file (for a header
+  under `src/`: a `.cpp` file outside `tests/`). It first tests itself on the samples in `tests/clean-code/samples/`.
+  If the build folder was configured outside CLion's sandbox (no `clang-tidy`), it is skipped.
 
 C++ files are formatted with `.clang-format`.
 

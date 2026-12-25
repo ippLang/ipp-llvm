@@ -7,11 +7,11 @@
 > **Vorrang:** Widerspricht dieses Dokument der Spec, gilt für die Sprache die Spec. Widerspricht es dem Entwurf,
 > gilt für Ablauf, Architektur und Tests der Entwurf; für die Aufgaben gilt der Arbeitsplan.
 >
-> **Stand:** 24.12.2026. Abschnitt 4 *Projektstand* gilt für diesen Tag. Für den Stand danach ist `git log` von
+> **Stand:** 25.12.2026. Abschnitt 4 *Projektstand* gilt für diesen Tag. Für den Stand danach ist `git log` von
 > `origin/ipp-reference` maßgeblich.
 >
 > **Begriffe** (*Besitzer*, *Bauender*, *LLVM-Compiler*, *Java-Version*, *Submodul*, *Ziel*, *Stufe*, *Etappe*,
-> *Spec-Abweichung*, *Test-Abweichung*, *B1* … *L1* …) wie im Kopf des Entwurfs. Dazu:
+> *Spec-Abweichung*, *Test-Abweichung*, *B1* … *L1* … *S1* …) wie im Kopf des Entwurfs. Dazu:
 > - *Controller*: die Hauptsitzung einer Etappe. Sie plant, schreibt Texte, startet Unteragenten, führt Git-Befehle
 >   mit Wirkung nach außen aus und spricht mit dem Besitzer.
 > - *Implementer*: ein Unteragent, der Code schreibt.
@@ -35,8 +35,9 @@ stehen in Entwurf 1, Tabelle *Dokumente*.
 - die Test-README im Submodul (`external/CompilerInfrastructure/src/test/resources/ipp/README.md`);
 - den Abschnitt der Spec, den deine Aufgabe betrifft.
 
-**Einrichten:** README, Abschnitte *Folder layout* und *LLVM build*. Nach `git clone` holt
-`git submodule update --init` das Submodul.
+**Einrichten:** README, Abschnitte *Folder layout* und *LLVM build*. Geklont wird der Branch `ipp-reference`
+(`git clone -b ipp-reference …`), weil `main` das Submodul nicht enthält; danach holt `git submodule update --init` das
+Submodul.
 
 ---
 
@@ -47,8 +48,8 @@ stehen in Entwurf 1, Tabelle *Dokumente*.
 - Es gibt **keine Spec-Abweichung**, auch keine gekennzeichnete (Entwurf 2, Anti-Ziele; Entwurf 3.1).
 - **Der Bauende entscheidet keine Sprachfrage.** Legt die Spec einen Fall nicht eindeutig fest, gilt Entwurf 4:
   Die Frage kommt ins Fragen-Dokument, eine Zeile in Arbeitsplan Teil 2.1, und nichts, was davon abhängt, wird
-  gebaut, bis die Antwort in der Spec steht und das Submodul diesen Stand hat. Ausnahme: L2 nach Entwurf 3.1,
-  Punkt 1.
+  gebaut, bis die Antwort in der Spec steht und das Submodul diesen Stand hat. Ausnahmen: die Regeln aus L2 und die
+  Regel aus L6 (`\` am Ende einer Direktivenzeile) nach Entwurf 3.1, Punkt 1.
 - Kein Test erwartet etwas für einen offenen Fall.
 - Frei wählen darf der Bauende nur, was Entwurf 8 aufzählt, und jede Einzelheit, die der Entwurf nicht festlegt,
   solange sich nichts von außen Sichtbares ändert.
@@ -104,9 +105,10 @@ stehen in Entwurf 1, Tabelle *Dokumente*.
 
 - **`ipp-reference`** ist der gemeinsame Branch (Entwurf 3, *Branches*). `main` wird nicht geändert.
 - **Arbeitsbranch:** Jede Etappe arbeitet auf einem eigenen Branch `ipp-m<n>` (`<n>` ist die Nummer der Etappe), der
-  von `origin/ipp-reference` abzweigt, in einem eigenen Worktree neben dem Checkout von `main`:
-  `git worktree add ../ipp-llvm-m<n> -b ipp-m<n> origin/ipp-reference`. Danach wechselt man in diesem Worktree nicht
-  mehr den Branch.
+  von `origin/ipp-reference` abzweigt, in einem eigenen Worktree neben dem Ordner `ipp-llvm/`:
+  `git worktree add ../ipp-llvm-m<n> -b ipp-m<n> origin/ipp-reference`. Danach holt `git submodule update --init` in
+  diesem Worktree das Submodul (ohne die Testdateien bricht das Konfigurieren mit CMake ab), und man wechselt dort
+  nicht mehr den Branch.
 - **Pull Request** (einer je Etappe, L3, Entwurf 3, *Branches*):
   1. `git fetch`, `git merge origin/ipp-reference`, dann alle Tests (Abschnitt 5). Kein Test darf fehlschlagen.
   2. `git push origin ipp-m<n>`, dann ein Pull Request mit Basis `ipp-reference`, nie `main`. Die Beschreibung nennt
@@ -178,11 +180,11 @@ Vorbild der Regeldatei der Java-Version (`external/CompilerInfrastructure/CLAUDE
 
 ---
 
-## 4. Projektstand (24.12.2026)
+## 4. Projektstand (25.12.2026)
 
-- **Aktuelle Etappe:** M0 (Einrichtung). M0.1 ist fertig. M0.2 ist auf `ipp-m0` umgesetzt und in Prüfung;
-  `tests/current-stage.txt` enthält `M0`.
-- **Entwurf:** freigegeben am 24.12.2026. L1 bis L3 beantwortet (jeweils A). Offene Fragen: keine.
+- **Aktuelle Etappe:** steht in Arbeitsplan Teil 1 und in `tests/current-stage.txt`.
+- **Entwurf:** freigegeben am 24.12.2026; den späteren Änderungen hat der Besitzer mit den Antworten auf L4 bis L7
+  zugestimmt (Wortlaut im Fragen-Dokument). Fragen und Antworten stehen in Arbeitsplan Teil 2.1.
 - **Java-Version:** Regeln für das Nebeneinander in Entwurf 4.1.
 - **Vorhanden auf `ipp-reference`** (Stand `cae331e`): CMake-Projekt mit Presets, `scripts/build-llvm.sh`, der
   Umgebungs-Test `src/main.cpp` und die CTest-Tests `smoke-linux` und `smoke-windows`.

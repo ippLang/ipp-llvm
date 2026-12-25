@@ -1,6 +1,6 @@
 # Arbeitsplan – LLVM-Compiler für i++
 
-Stand: 24.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
+Stand: 25.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
 
 > **Art dieses Dokuments:** Arbeitsdokument im Sinn von Entwurf 3.2. Es legt **kein Sprachverhalten** fest.
 > Verbindlich für die Sprache ist allein die Spec, für Ablauf, Architektur und Tests der Entwurf `docs/entwurf.md`
@@ -10,8 +10,8 @@ Stand: 24.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
 > Entwurfs, *Spec 2.3* Abschnitt 2.3 der Spec, *L1* die Frage L1 im Fragen-Dokument `docs/fragen.md`. In Tabellen
 > steht `\|` für das Zeichen `|`.
 
-**Ziel:** den LLVM-Compiler nach dem Entwurf in den Etappen M0 bis M12 bauen. Dieser Stand plant M0 im Einzelnen.
-Die Aufgaben einer Etappe `M<n>` ab M1 schreibt der Controller am Ende der Etappe davor als eigenen Abschnitt in
+**Ziel:** den LLVM-Compiler nach dem Entwurf in den Etappen M0 bis M12 bauen. Dieser Stand plant M0 und M1 im
+Einzelnen. Die Aufgaben einer Etappe `M<n>` ab M1 schreibt der Controller am Ende der Etappe davor als eigenen Abschnitt in
 Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die Nummer.
 
 ---
@@ -20,11 +20,12 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 | Was | Stand |
 |---|---|
-| Aktuelle Etappe | M0; Aufgabe M0.2 umgesetzt, in Prüfung |
+| Aktuelle Etappe | M0; Aufgabe M0.2 fertig (`41a3608`): vier Korrekturrunden, Code-Prüfung Runde 5 am 24.12.2026 ohne Fund. Es läuft M0.3. |
+| Prüfberichte | außerhalb des Repositorys in `/run/media/richard/2TB/CompilerDevelopment/ipp-llvm-reviews/` |
 | Datei der aktuellen Etappe | `tests/current-stage.txt` (Inhalt `M0`) |
 | Fertige Etappen | keine |
 | Submodul | `fe3eea1` (Branch `ipp-reference` der Java-Version, Commit vom 10.12.2026) |
-| Freigabe des Entwurfs | erteilt am 24.12.2026 |
+| Freigabe des Entwurfs | erteilt am 24.12.2026; spätere Änderungen: L4, L5 und L6 (am 24.12.2026 beantwortet), L7 (am 25.12.2026 beantwortet) |
 
 ---
 
@@ -32,19 +33,47 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 ### 2.1 Offene Fragen (Entwurf 4)
 
-Keine offene Frage. Beantwortet am 24.12.2026 (jeweils A, Wortlaut im Fragen-Dokument):
+Offene LLVM-spezifische Fragen: keine.
+
+Sprachfragen (Wortlaut im Fragen-Dokument): Der Besitzer hat S1 bis S9 am 25.12.2026 beantwortet. Sie bleiben in dieser
+Liste, bis die Antwort in der Spec steht und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1). F210 und F211 stehen erst in PR #14 der Java-Version.
+
+| Nr. | Thema | Antwort | Nummer in der Java-Version | was darauf wartet (genaue Fälle: Etappe M1 in Teil 3) |
+|---|---|---|---|---|
+| S1 | Ist `when` ein Schlüsselwort? | A | F137 Teil 5 | im Lexer nichts; ob `when` ein Name sein darf, prüft der Parser |
+| S2 | Zeile eines Fehlers in einem Literal über mehrere Zeilen | B | F210 Teil 1 (nur Textblöcke) | die Zeile dieser Meldungen |
+| S3 | Meldungen bei ungültigem UTF-8 | A | keine | Zeile und Anzahl dieser Meldungen |
+| S4 | Weitere Fehler nach einem nicht geschlossenen String | A | F211 (nur Zeichen-Literale) | wo der Lexer danach weiterliest |
+| S5 | Text hinter dem öffnenden `"""` | A | keine | wo der Lexer danach weiterliest |
+| S6 | Unicode-Version für Buchstaben | A | keine | Buchstaben, die erst nach Unicode 15.0 dazukamen |
+| S7 | Wie wird der Pfad zwischen `<` und `>` in `import` gelesen? | A | F206 Teil 2 | Pfade mit einem Lexer-Fehler wie `<geometry/3D.ipp>`, mit Leerraum oder mit einem Kommentar |
+| S8 | Darf ein Tab vor einer Direktive stehen? | A | F84 | im Lexer nichts; ob der Tab erlaubt ist, prüft der Präprozessor |
+| S9 | Darf ein Textblock oder ein String mit Zeilenfortsetzung in einer Direktive stehen? | A | keine | ein `\` am Zeilenende hinter einem solchen Literal |
+
+Beantwortet am 24.12.2026 (Wortlaut im Fragen-Dokument):
 
 | Nr. | Thema | Antwort |
 |---|---|---|
 | L1 | Einteilung der Fragen und Ablauf bei einer Sprachfrage | A und A (Entwurf 4) |
 | L2 | Regeln aus Java-Entwurf 4.1 und der Test-README, die noch nicht in der Spec stehen | A: gelten wie die Spec, bis sie dort stehen |
 | L3 | Ein Pull Request je Aufgabe oder je Etappe? | A: je Etappe |
+| L4 | Zustimmung zu den Änderungen am Entwurf nach der Freigabe | A außer Punkt 4: Kommentare in C++-Dateien immer englisch |
+| L5 | Nachtrag zu L4 und Lücken im Entwurf | A |
+| L6 | Beginnt M1, bevor PR #14 der Java-Version gemergt ist? | B: ja; die Regel aus F35 Teil a gilt vorab |
+| L7 | Sechs Einzelheiten, die L4 und L5 nicht genannt haben | A (25.12.2026) |
 
 ### 2.2 Verworfene Prüfer-Funde (`AGENTS.md` 2.2, Punkt 2)
 
 Noch keine.
 
 ### 2.3 Freigegebene längere Funktionen (Entwurf 9.1, Regel 2)
+
+In der Spalte *Funktion* steht die ganze Zeile, die im Quelltext direkt unter dem Freigabe-Kommentar steht, Zeichen für
+Zeichen ohne die Leerzeichen am Anfang und Ende, in Backticks; das Zeichen `|` schreibt man dort als `\|`. Beispiel:
+`Token Lexer::readEscape(const SourcePosition& start) {`. Gegenbeispiel: nur `readEscape`. Ändert sich diese Zeile, passt
+der Controller den Eintrag an; die Freigabe selbst bleibt bestehen. In *Datei* steht der Pfad ab dem Wurzelordner des
+Repositorys, z.B. `src/lexer/Lexer.cpp`. *freigegeben am* und *Grund* stehen Zeichen für Zeichen wie im Kommentar; ein
+Grund beginnt und endet nicht mit einem Backtick.
 
 | Datei | Funktion | freigegeben am | Grund |
 |---|---|---|---|
@@ -75,9 +104,14 @@ Wird ab M3 geführt.
 | Nr. | Thema | fällig |
 |---|---|---|
 | 1 | Welche Kodierung `print` und `println` unter Linux schreiben, legt die Spec im Stand `fe3eea1` nicht fest (Entwurf 10). Prüfen, ob die Spec es inzwischen regelt; sonst Sprachfrage nach Entwurf 4. | vor M5 |
-| 2 | Die Änderungen nach Runde 3 der Textprüfung (Funde R1 bis R22) hat kein Prüfer mehr gelesen (`AGENTS.md` 2.2, Punkt 3). Dem Besitzer am 24.12.2026 vorgelegt; er hat den Entwurf freigegeben. Die Prüfung am Ende von M0 (M0.3) liest sie mit. | M0.3 |
+| 2 | Erledigt am 24.12.2026: Prüfer B am Ende von M0 hat die Änderungen aus den Funden R1 bis R22 gelesen; alle behoben (Bericht `m0-final-B.md`). | – |
 | 3 | Was die Regel `DLL_PATH` aus Java-Entwurf 4.1 (Kopie neben das Programm) für eine `.so` unter Linux bedeutet: Sprachfrage nach Entwurf 4. | vor M10 |
-| 4 | Nach der Freigabe vom Bauenden festgelegte Änderungen am Entwurf (Liste im Kopf des Entwurfs) dem Besitzer vorlegen. | M0.3 |
+| 4 | Erledigt am 24.12.2026: Prüfer B am Ende von M0 hat die Änderungen aus den Funden T1 bis T10 gelesen. Der Rest von T5 steckt in L5, die Reste von T3 und T4 sind behoben (Bericht `m0-final-B.md`). | – |
+| 5 | Ist ein Literal mit zu großem Wert (`1e999`) oder ein einzelnes Surrogat in `u8"…"` auch in einem weggelassenen Zweig ein Fehler? Sprachfrage nach Entwurf 4; Entwurf im Bericht `m1-questions.md`, Punkt 7. | vor M2 |
+| 6 | Erledigt am 25.12.2026: jetzt Frage S7, mit A beantwortet (Teil 2.1). | – |
+| 7 | Nach dem Merge von PR #14 der Java-Version das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2; L6). Er bringt neue Tokens (`#target`, `#arch`, `#<`, `>#`), Spec 20 und die Markierung `// expect-info`. | am Anfang der ersten Etappe nach dem Merge, früher nur auf Wunsch des Besitzers |
+| 8 | Erledigt am 25.12.2026: Runde 4 der Textprüfung in M0.3 hat die Änderungen aus Y1 bis Y6 gelesen; alle behoben (Bericht `m03-textreview4.md`). | – |
+| 9 | Steht eine Antwort auf S1 bis S9 in der Spec auf `origin/ipp-reference` der Java-Version, das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2). Danach für jede übernommene Antwort den Abbruch `open question S<n>` durch die Regel der Spec ersetzen, Einheitentests ergänzen und die Zeile in Teil 2.1 aus der Liste nehmen. Der Auftrag an eine Java-Sitzung liegt bei den Prüfberichten (`java-antworten-s1-s9.md`). | am Anfang der ersten Etappe danach, früher nur auf Wunsch des Besitzers |
 
 ### 2.9 Abgeschaltete Pässe von LLVM (Entwurf 6.6)
 
@@ -89,7 +123,7 @@ Wird in M12 geführt.
 
 ### Globale Vorgaben (gelten für jede Aufgabe)
 
-- Gearbeitet wird nur im Worktree der Etappe (`AGENTS.md` 2.4), nie im Checkout von `main`.
+- Gearbeitet wird nur im Worktree der Etappe (`AGENTS.md` 2.4), nie im Ordner `ipp-llvm/`.
 - C++20, CMake mit den Presets aus `CMakePresets.json`, gebaut und getestet in der Sandbox von CLion (Entwurf 3).
   Keine Abhängigkeit außer denen aus Entwurf 3.
 - Code-Stil und Clean Code nach Entwurf 9 und 9.1.
@@ -155,40 +189,91 @@ Der Implementer meldet sie dem Controller, der sie nach Entwurf 3.1, Punkt 3 ein
 
 ### Aufgabe M0.3: Abschluss von M0 (Controller)
 
-- [ ] Prüfung am Ende der Etappe durch mindestens zwei unabhängige Prüfer (Entwurf 3.1, Punkt 4).
-- [ ] Offene Fragen der Etappe dem Besitzer vorlegen (Entwurf 4).
-- [ ] Etappen-Beschreibung für M1 in Teil 3 schreiben; Teil 1 nachführen.
+- [x] Prüfung am Ende der Etappe durch zwei unabhängige Prüfer am 24.12.2026 (Berichte `m0-final-A.md` und
+      `m0-final-B.md`; Critical / Important / Minor: 0 / 1 / 4 und 0 / 4 / 7).
+- [x] Korrekturen aus dieser Prüfung und aus L4 Punkt 4 (`5b2ca82`, `3b6a25c`, `9025661`): englische Kommentare, Abbruch
+      ohne Testdateien, Meldung nicht eingebundener `.h`-Dateien, Verweis `S<n>` in `tests/known-deviations.txt`;
+      Nachprüfung am 24.12.2026 ohne Fund (Bericht `m03-review2.md`).
+- [x] Fragen: L4 bis L7 sind beantwortet, S1 bis S9 ebenfalls.
+- [x] Etappen-Beschreibung für M1 in diesem Teil.
 - [ ] Pull Request `ipp-m0` → `ipp-reference` nach `AGENTS.md` 2.4.
 
----
+### Etappe M1: Lexer
 
-## Pause (24.12.2026, angeordnet vom Besitzer)
+**Ziel (Entwurf 5):** Der Lexer liest jede Datei nach Spec 2. Fertig ist M1, wenn alle Lexer-Phasen-Tests und alle
+Einheitentests mit Etappe M1 grün sind. Offene Sprachfragen halten den Abschluss nicht auf, wenn jede, die M1 betrifft,
+in Teil 2.1 steht und dem Besitzer vorgelegt ist (Entwurf 3.1, Punkt 1).
 
-**Stand:** Branch `ipp-m0`, Commit dieses Abschnitts. Prüfbefehl vom Controller frisch nachgeprüft:
-143 ausgeführt / 781 übersprungen / 0 fehlgeschlagen, 0 Compiler-Warnungen (`LC_ALL=C`, `grep '\[-W'`).
+**Verbindlich:** Spec 1 und 2 im Stand `fe3eea1`; Entwurf 3.1, 4, 6, 7, 9 und 9.1; die Test-README; `AGENTS.md`.
 
-**Erledigt:**
-- M0.1 vollständig.
-- M0.2 umgesetzt (Commits `2e024dd`, `a395189`, `7a5583d`, `9024aea`) und Korrekturrunde 1 nach der ersten
-  Code-Prüfung (`4480ac2`): Warnungen, Regel 11, deutsche Kommentare, Unterschied 9 (g1 bis g6), `NOLINT` nur in
-  Kommentaren, fehlende Tests, Aufteilung der Testdateien.
-- LLVM neu gebaut mit GoogleTest (ein Versuch, 948 s).
-- Texte nach der Freigabe geändert (Liste im Kopf des Entwurfs); Textprüfung Runde 1 eingearbeitet.
+**Umfang:**
+1. `tests/current-stage.txt` bekommt den Inhalt `M1`. Das ist Teil der ersten Aufgabe.
+2. Die Bibliothek `ipp::diagnostics` mit `DiagnosticReporter` (Entwurf 6 und 9) entsteht in M1, weil der Lexer sie
+   braucht.
+3. Der Lexer und seine Tokens. Ein Token kennt Anfang **und** Ende: Spec 7.5 verlangt "no character between them",
+   Spec 16.1 "the first token on its line". Ein Token vermerkt außerdem, ob seine Zeile die Direktive der vorigen Zeile
+   fortsetzt (`\`, L6), weil der Präprozessor nur Tokens sieht. Ein `\` innerhalb eines Literals zählt dafür nicht; ob die
+   Direktive hinter einem Literal über mehrere Zeilen weitergeht (S9), entscheidet später der Präprozessor. Der Lexer
+   prüft die Form und liefert Art, Text und Position. Den Wert eines Literals berechnet der Parser.
+4. Der Lexer wird in `createStageChecks` angemeldet (`tests/harness/StageChecks.cpp`). Der Test
+   `StageChecks.noStageIsBuiltInM0` wird dabei ersetzt: ein Test mit `IPP_REQUIRE_STAGE(M1)`, dass der Lexer gebaut
+   ist, und einer, dass die anderen drei Stufen es nicht sind.
+5. Schlüsselwörter, Operatoren und Direktivennamen stehen in Tabellen, damit S1 und PR #14 der Java-Version später nur
+   Einträge ändern.
+6. Einheitentests mit `IPP_REQUIRE_STAGE(M1)`: je Regel aus Spec 1 und 2 ein Fall, der sie einhält, und einer, der sie
+   verletzt (Entwurf 7, *Einheitentests*). Dazu gehört, was keine `.ipp`-Datei prüft: BOM am Dateianfang, die drei
+   Formen des Zeilenumbruchs, Token-Arten, Anfang und Ende. Ausgenommen sind die Fälle unter *Offene Fragen* und *Was der
+   Lexer nicht meldet*.
+7. README, Abschnitt *Current state*, und der Kommentar über `createStageChecks` in `tests/harness/StageChecks.h`
+   beschreiben den neuen Stand.
 
-**Offen, in dieser Reihenfolge:**
-1. Textprüfung Runde 2 ist gelaufen (geprüft `9024aea..5e9ea45`): F1 bis F13 aus Runde 1 bis auf F5 behoben;
-   neu 2 Important, 6 Minor, noch nicht eingearbeitet. Die zwei wichtigen:
-   - N1: Was die drei zusätzlichen Phasen-Tests einer `invalid/`-Datei prüfen, steht nicht im Entwurf; nach einer
-     Lesart schlagen ab M1 die Lexer-Tests der 9 Dateien unter `invalid/analyzer/` mit `// expect-warning` fehl.
-     Vorschlag des Prüfers: Regel g7 in Entwurf 7, Unterschied 9.
-   - N2: Offen ist, ob die Änderungen nach der Freigabe sofort gelten oder erst nach Zustimmung des Besitzers.
+**Aufgaben** (nacheinander, jede nach dem Ablauf aus `AGENTS.md` 3):
+- M1.1: Etappe `M1`, `ipp::diagnostics`, Token-Typen, Einlesen nach Spec 1 (UTF-8, BOM, Zeilenumbrüche), Leerraum,
+  Kommentare, Namen, Schlüsselwörter.
+- M1.2: Zahlen.
+- M1.3: Zeichen-Literale, Strings, Textblöcke.
+- M1.4: Operatoren, Direktivennamen, `\` am Zeilenende, Anmeldung in `createStageChecks`.
+- M1.5: Abschluss mit denselben Schritten wie M0.3.
 
-   Danach Runde 3 (`AGENTS.md` 2.2). Alle Prüfberichte liegen außerhalb des Repositorys in
-   `/run/media/richard/2TB/CompilerDevelopment/ipp-llvm-reviews/` (`m02-textreview2.md` usw.).
-2. Code-Prüfung Runde 2 durch einen neuen Prüfer über `9024aea..4480ac2`, mit Negativprüfungen in einer Kopie
-   (die Korrekturrunde hat sie nicht wiederholt).
-3. Offene Lesart: Das Testgerüst erfasst `.ipp`-Dateien auch in Unterordnern von `valid/` und `invalid/<Phase>/`;
-   das Java-Testgerüst nicht (`Files.list`). Im Stand `fe3eea1` ist keine Datei betroffen. In Unterschied 9
-   aufnehmen oder dem Besitzer vorlegen.
-4. Aufgabe M0.3 (Prüfung am Ende der Etappe, Vorlage an den Besitzer mit Teil 2.8 Nr. 2 und 4, Etappen-Beschreibung
-   M1, Pull Request).
+**Erwartet am Ende von M1:** Die 195 Lexer-Tests bestehen. 576 Phasen-Tests sind wegen der Etappe übersprungen und 9 nach
+Grund (b), weil der Lexer in den drei Dateien mit Etappe M1 Fehler meldet. Kein Test schlägt fehl. (Zahlen aus einem Lauf
+mit einem Probe-Lexer, Bericht `m0-final-A.md`.)
+
+**Orte der Dokumente:** Entwurf 1, Tabelle *Dokumente*.
+
+**Was der Lexer nicht meldet:** `u8"\uD83D"` und `1e999` sind nach Spec 2 Fehler, aber die Tests
+`invalid/parser/u8_lone_surrogate.ipp` und `invalid/parser/float_literal_range.ipp` verlangen sie vom Parser. Meldet der
+Lexer sie, schlägt der Lexer-Test dieser Dateien fehl (Entwurf 7, Unterschied 9, g7).
+
+**Offene Fragen:** S1 bis S9 (Teil 2.1), offen im Stand `fe3eea1` der Spec. Der Lexer baut alles, was unter jeder
+Option gleich ist. Nur in den folgenden Fällen unterscheiden sich die Optionen; dort endet er mit `llvm::report_fatal_error` und dem Text
+`open question S<n>`. Kein Test erwartet dort etwas.
+- S1: kein Abbruch. `when` bekommt eine eigene Token-Art; ob es ein Name sein darf, prüft später der Parser.
+- S2: ein Fehler in einem Literal, der auf einer späteren Zeile liegt als der Anfang des Literals. Ein nicht
+  geschlossenes Literal gehört nicht dazu (Test-README, *Where an error is reported*).
+- S3: eine Datei mit ungültigem UTF-8.
+- S4: Nach einem nicht geschlossenen String oder Zeichen-Literal liest der Lexer am Anfang der nächsten Zeile weiter.
+  Abbruch nur, wenn auf dieser Zeile wieder ein nicht geschlossenes Literal beginnt.
+- S5: Text hinter dem öffnenden `"""`, wenn auf derselben Zeile kein schließendes `"""` folgt oder wenn hinter dem
+  schließenden `"""` auf dieser Zeile ein Literal, ein Kommentar oder ein `\` steht, das über das Zeilenende hinausgeht.
+- S6: Die Tabelle enthält die Buchstaben von Unicode 15.0. Abbruch bei einem Zeichen außerhalb von Kommentaren und
+  Literalen, das in 15.0 nicht zugewiesen ist (Kategorie Cn). Quelle ist `DerivedGeneralCategory.txt` der Unicode
+  Character Database 15.0.0; der Controller legt die Datei vor M1.1 außerhalb des Repositorys bereit. Die Tabellen von
+  Python und LLVM gehören zu anderen Versionen und sind keine Quelle.
+- S7: Leerraum, ein Kommentar oder irgendein Lexer-Fehler nach Spec 2 zwischen `<` und `>` hinter `import` oder `from`.
+  In jedem anderen Pfad, z.B. `<std.ipp>`, liefert der Lexer vorläufig normale Tokens; ob ein Programm angenommen wird,
+  hängt davon nicht ab.
+- S8: kein Abbruch. Eine Zeile gilt für den Lexer auch dann als Direktivenzeile, wenn ein Tab vor dem Direktivennamen
+  steht. Ob das erlaubt ist, prüft später der Präprozessor. Dafür vermerkt das Token eines Direktivennamens, ob auf
+  seiner Zeile vor ihm ein Tab außerhalb eines Kommentars steht.
+- S9: `\` am Zeilenende hinter einem Textblock oder einem String mit Zeilenfortsetzung, der in einer Direktivenzeile
+  begonnen hat.
+
+Der Besitzer hat S1 bis S9 am 25.12.2026 beantwortet (Teil 2.1). Die Fälle oben gelten trotzdem weiter, bis die Antwort
+in der Spec steht und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1).
+
+**Vorab gilt** die Regel für `\` am Ende einer Direktivenzeile (L6).
+
+**Übertrag:** Teil 2.8, Nr. 7 und 9. Ist beim Beginn von M1 PR #14 gemergt oder steht eine Antwort auf S1 bis S9 in der
+Spec auf `origin/ipp-reference` der Java-Version, ist die Übernahme die erste Aufgabe, vor M1.1. Der Controller passt
+danach den Stand der Spec, die Testzahlen und die Fälle unter *Offene Fragen* an.

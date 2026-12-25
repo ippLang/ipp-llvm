@@ -1,6 +1,6 @@
 # LLVM-Compiler für i++ – Entwurf
 
-Stand: 24.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
+Stand: 25.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
 
 > **Art dieses Dokuments:** Arbeitsdokument im Sinn der Schreibregeln (Abschnitt 3.2). Es legt **kein
 > Sprachverhalten** fest. Was die Sprache i++ ist, legt allein die Spec fest (Abschnitt 1, *Dokumente*).
@@ -19,12 +19,31 @@ Stand: 24.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
 >   Runde*).
 >
 > Nach einer Freigabe steht an der jeweiligen Stelle "erteilt am `<Datum>`" (`<Datum>` ist ein Platzhalter).
-> L1, L2 und L3 sind am 24.12.2026 beantwortet (jeweils Option A).
+> L1 bis L6 sind am 24.12.2026 beantwortet: L1, L2, L3 und L5 mit Option A, L4 mit Option A außer Punkt 4, L6 mit
+> Option B. L7 ist am 25.12.2026 mit Option A beantwortet.
 >
-> **Nach der Freigabe vom Bauenden festgelegt** (24.12.2026, bei der Prüfung von Aufgabe M0.2; dem Besitzer mit dem
-> Abschluss von M0 vorgelegt, Arbeitsplan Teil 2.8): Abschnitt 7, Unterschied 7 (Prüfung der Markierungen) und
-> Unterschied 9, Grund (b) im Wortlaut der Test-README; Abschnitt 9, Doku-Kommentare unter `tests/` und Absatz
-> *Sprache*; Abschnitt 9.1, Regel 6 (entfernte Zeilen), Regel 8 (Beispiel) und *Prüfung* (`NOLINT`).
+> **Nach der Freigabe geändert** (24.12.2026, in den Aufgaben M0.2 und M0.3): Der Besitzer hat den Änderungen dieser
+> Liste zugestimmt (L4, Wortlaut im Fragen-Dokument), außer der Sprache der Kommentare. Dazu hat er entschieden, dass
+> Kommentare in C++-Dateien immer englisch sind. Was L4 ihm nicht oder nicht vollständig genannt hat, steht in L5,
+> ebenso die Punkte, die unten mit *L5* gekennzeichnet sind; auch ihnen hat er zugestimmt. Die Punkte, die unten mit
+> *L7* gekennzeichnet sind, hat der Bauende festgelegt; der Besitzer hat ihnen danach zugestimmt (Frage L7).
+> Die Punkte mit *L6* folgen aus seiner Antwort auf L6.
+> Für jede weitere Änderung gilt die Pflicht zur vorherigen Zustimmung (oben) ohne Ausnahme.
+> - Abschnitt 2, *Anti-Ziele*, und Abschnitt 4.1, Regeln 2 und 5: Ausnahme für die Regel aus L6.
+> - Abschnitt 3, *Abhängigkeiten*: Verweis auf die Pfade in `AGENTS.md` 2.3.
+> - Abschnitt 3.1, Punkt 1: Etappe mit offener Sprachfrage (L5), nur Fragen, die die Etappe betreffen (L7); Ausnahme
+>   für die Regel aus L6.
+> - Abschnitt 4: Nummern `S<n>` (L5), Verweis auf die Ausnahmen (L6).
+> - Abschnitt 4.1: sechs Regeln, die schon in Commit `2a57768` stehen, aber nach der Freigabe entstanden (L5).
+> - Abschnitt 7: Unterschied 7 (Prüfung der Markierungen); Unterschied 9 (neu); in *Was "grün" heißt* der Wortlaut
+>   von Grund (b). Mit L5: Unterschied 3 (Name der Phase), Unterschied 8 (doppelte Deklaration), Beispiel der
+>   End-to-End-Tests, Verweis `S<n>` in *Bekannte Test-Abweichungen*.
+> - Abschnitt 9: Doku-Kommentare (Liste der Quellen (L7), Typen unter `tests/`); *Sprache* der Kommentare; ein
+>   einzelner GoogleTest-Test braucht keinen Kommentar mehr; Namen im Code und Kommentare in CMake-Dateien englisch (L7).
+> - Abschnitt 9.1: Regel 2 (die zwei Ausnahmezeilen englisch); Regel 6 (entfernte Zeilen); *Prüfung* (`NOLINT`;
+>   Beispiele: Ordner der Beispiele (L7), Ausnahme von Regel 7 (L7); nicht eingebundene `.h`-Dateien (L5), strenger
+>   für `src/` (L7)).
+>
 > Solange bei "Entwurf als Ganzes" *ausstehend* steht, führt der Bauende nur Aufgabe M0.1 des Arbeitsplans aus
 > (Texte, README, Submodul). Er beginnt keine andere Aufgabe und schreibt keinen Code.
 >
@@ -49,7 +68,7 @@ Stand: 24.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
 >   lehnt es ab, meldet eine Warnung oder übersetzt ein Verhalten anders). Eine Spec-Abweichung ist immer ein Fehler.
 > - *Test-Abweichung*: Eine `.ipp`-Testdatei im Submodul widerspricht der Spec oder der Test-README (Abschnitt 3.1,
 >   Punkt 3).
-> - *B1* bis *B5*, *Q1* und *L1*, *L2* … sind Einträge im Fragen-Dokument `docs/fragen.md`.
+> - *B1* bis *B5*, *Q1*, *L1*, *L2* … und *S1*, *S2* … sind Einträge im Fragen-Dokument `docs/fragen.md`.
 >
 > **Abschnittsnummern:** Eine Nummer ohne Zusatz ("Abschnitt 4") meint einen Abschnitt **dieses** Dokuments.
 > Abschnitte der Spec heißen immer *Spec `<Nummer>`*, z.B. Spec 13.3; Abschnitte des Entwurfs der Java-Version
@@ -106,7 +125,7 @@ Daraus folgt:
 **Anti-Ziele** – das wäre ein Fehlschlag, auch wenn es funktioniert:
 - **jede Spec-Abweichung**, auch eine markierte oder begründete. Ein Verhalten, das nur in einem Kommentar, in diesem
   Dokument, im Java-Entwurf oder in der Java-Version steht und nicht in der Spec, gilt als Spec-Abweichung.
-  Ausnahme: die Regeln, die L2 betrifft (L2 ist mit A beantwortet), bis sie in der Spec stehen.
+  Ausnahme: die Regeln aus L2 und die Regel aus L6 (Abschnitt 3.1, Punkt 1), bis sie in der Spec stehen.
 - Entscheidungen über das Verhalten von Programmen, die der Bauende allein trifft (Abschnitt 4).
 - fremde Bibliotheken und Werkzeuge außer denen aus Abschnitt 3, *Abhängigkeiten*.
 - eine C-Laufzeit unter Windows; unter Linux eine andere Bibliothek als die libc (B2, Abschnitt 6.9).
@@ -153,9 +172,11 @@ Daraus folgt:
 
 1. **Die Spec zuerst.** Was gebaut wird, steht vorher in der Spec. Gibt es dort eine Lücke (ein Verhalten ist nicht
    festgelegt, oder zwei Stellen widersprechen sich), wird nicht weitergebaut, was davon abhängt. Die Lücke wird
-   nach Abschnitt 4 behandelt. Ausnahme: Die Regeln aus L2 gelten seit der Antwort A vom 24.12.2026. Sonst gilt:
-   Erst wenn die Antwort in der Spec steht und das Submodul diesen Stand hat, wird der
-   abhängige Teil gebaut.
+   nach Abschnitt 4 behandelt. Ausnahmen: Die Regeln aus L2 und die Regel aus L6 (`\` am Ende einer Direktivenzeile)
+   gelten schon, bevor sie in der Spec stehen. Sonst gilt: Erst wenn die Antwort in der Spec steht und das Submodul
+   diesen Stand hat, wird der abhängige Teil gebaut. Eine Etappe darf mit offenen Sprachfragen abgeschlossen werden,
+   wenn jede, die diese Etappe betrifft, in Arbeitsplan Teil 2.1 steht und dem Besitzer vorgelegt ist. Der abhängige
+   Teil wird nachgeholt, sobald die Antwort in der Spec steht und das Submodul diesen Stand hat.
 2. **Jede Regel hat Tests.** Die `.ipp`-Testdateien im Submodul sind die Tests der Sprachregeln. Der LLVM-Compiler
    muss jede von ihnen in den Phasen und Etappen bestehen, die Abschnitt 7 festlegt. Fehlt zu einer Regel ein Test,
    schreibt der Bauende keinen eigenen `.ipp`-Test, sondern trägt die Regel in Arbeitsplan Teil 2.5 ein; sie geht
@@ -193,7 +214,8 @@ die Java-Version, sonst teilen sich beide die Spec. Daraus folgert der Bauende d
 am 24.12.2026 bestätigt (L1 Teil 1, Antwort A):
 
 1. **Sprachfrage:** Die Spec legt ein Verhalten eines i++-Programms nicht eindeutig fest (Lücke oder Widerspruch).
-   Die Antwort gilt für jeden Compiler und gehört zur gemeinsamen Spec.
+   Die Antwort gilt für jeden Compiler und gehört zur gemeinsamen Spec. Im Fragen-Dokument dieses Repositorys hat
+   sie eine Nummer `S<n>`. Diese Nummer behält sie auch, wenn die Frage in der Java-Version eine eigene Nummer hat.
 2. **LLVM-spezifische Frage:** Wie der LLVM-Compiler etwas umsetzt, ohne dass sich ein Verhalten eines
    i++-Programms ändert, z.B. ein Punkt dieses Entwurfs, eine Abhängigkeit, eine Option von `ippc` oder das
    Verhalten des Testgerüsts. Sie kommt ins Fragen-Dokument dieses Repositorys mit einer Nummer `L<n>`.
@@ -204,7 +226,8 @@ am 24.12.2026 bestätigt (L1 Teil 1, Antwort A):
 - Er legt sie dem Besitzer vor. Ins Fragen-Dokument der Java-Version überträgt sie der Besitzer oder eine Sitzung der
   Java-Version nach deren Regeln. Der Bauende ändert nichts im Repository der Java-Version und nichts im Submodul
   (Abschnitt 3).
-- Bis die Antwort in der Spec steht und das Submodul diesen Stand hat, baut der Bauende nichts, was von ihr abhängt.
+- Bis die Antwort in der Spec steht und das Submodul diesen Stand hat, baut der Bauende nichts, was von ihr abhängt
+  (Ausnahmen: Abschnitt 3.1, Punkt 1).
 
 **Für beide Arten:** Offene Fragen werden gesammelt und am Ende einer Etappe gemeinsam vorgelegt. Nur eine Frage,
 die die ganze Etappe aufhält, geht sofort an den Besitzer. Dem Besitzer wird nie mehr zugeschrieben, als er
@@ -221,13 +244,14 @@ wenn etwas sich ändert oder entschieden wird." Daraus folgen diese Regeln (Fest
 2. **Änderungen der Java-Version kommen nur gewollt an.** Das Submodul steht auf einem festen Commit (Abschnitt 3,
    *Spec-Stand*). Was die Java-Version ändert oder entscheidet (Spec, Tests, Antworten auf Fragen), wirkt hier erst,
    wenn der Controller das Submodul mit einer eigenen Aufgabe auf einen neuen Stand setzt; nie mitten in einer
-   Aufgabe. Diese Aufgabe beginnt nur am Anfang einer Etappe oder auf Wunsch des Besitzers.
+   Aufgabe. Diese Aufgabe beginnt nur am Anfang einer Etappe oder auf Wunsch des Besitzers. Ausnahme: Die Regel aus L6
+   gilt schon vorher.
 3. **Entscheidungen dieses Repositorys bleiben hier.** Eine Antwort auf eine LLVM-spezifische Frage (`L<n>`) ändert
    kein Sprachverhalten und nichts im Repository der Java-Version.
 4. **Sprachfragen gehen über den Besitzer.** Eine Sprachfrage, die hier auffällt, legt der Bauende dem Besitzer vor
    (Abschnitt 4); in die gemeinsame Spec kommt sie nur über die Java-Version und auf deren Weg.
-5. **Regeln aus L2 weichen der Spec.** Kommt eine Regel aus L2 mit anderem Wortlaut in die Spec, gilt ab dem neuen
-   Stand des Submoduls die Spec. Der Controller trägt jeden solchen Unterschied bei der Übernahme als Aufgabe ein.
+5. **Regeln aus L2 und L6 weichen der Spec.** Kommt eine dieser Regeln mit anderem Wortlaut in die Spec, gilt ab dem
+   neuen Stand des Submoduls die Spec. Der Controller trägt jeden solchen Unterschied bei der Übernahme als Aufgabe ein.
 6. **Getrennte Ordner.** Dieses Repository arbeitet nur in seinen eigenen Worktrees (`ipp-llvm-m<n>`) und nie im
    Checkout der Java-Version (`/home/richard/IdeaProjects/CompilerInfrastructure`).
 
@@ -432,8 +456,9 @@ Eine `llvm::TargetMachine` für das Ziel schreibt die Objektdatei: COFF unter Wi
      U+2008 bis U+200A, U+2028, U+2029, U+205F und U+3000 (alle Bereiche mit beiden Grenzen). U+00A0, U+2007 und U+202F
      gehören nicht dazu.
   3. Statt "`UnsupportedOperationException("TODO: …")`" gilt: Eine Stufe, die noch nicht gebaut ist, meldet das dem
-     Testgerüst; ihre Tests werden mit dem Grund `phase <Name> is not built yet` übersprungen (`<Name>` ist ein
-     Platzhalter für die Phase).
+     Testgerüst; jeder Test dieser und jeder späteren Phase wird mit dem Grund `phase <Name> is not built yet`
+     übersprungen (`<Name>` ist ein Platzhalter für die erste Phase, die nicht gebaut ist). Die Reihenfolge der
+     Prüfungen steht in Unterschied 7.
   4. Die Umgehung des Präprozessors für Dateien ohne Direktiven (Test-README, *Phases that do not exist yet*) gibt es
      hier nicht, weil der Präprozessor (M2) vor dem Parser (M3) gebaut wird.
   5. Statt "Java test" mit `@Stage` gilt die Regel für Einheitentests aus Abschnitt 5.
@@ -451,7 +476,7 @@ Eine `llvm::TargetMachine` für das Ziel schreibt die Objektdatei: COFF unter Wi
      - ein unbeendeter Block-Kommentar;
      - ein `goto`, das eine Regel verletzt;
      - ein fehlendes `return` (in einer Funktion und in einem Lambda);
-     - eine doppelte Deklaration, außer zwei Feldern mit gleichem Namen in einer Klasse (Spec 10.1);
+     - eine doppelte Deklaration, außer in den Fällen, für die Spec 10.1 oder Spec 12.3 die Zeile selbst nennt;
      - ein nie geschlossenes `#ifdef`, `#ifndef` oder `#switch-start`;
      - ein doppelt definiertes Makro.
 
@@ -474,8 +499,25 @@ Eine `llvm::TargetMachine` für das Ziel schreibt die Objektdatei: COFF unter Wi
      - (g6) Eine Datei unter `invalid/` ohne `// expect-error` und ohne `// expect-warning` lässt jeden ihrer
        Phasen-Tests fehlschlagen (Stelle in der Reihenfolge: Unterschied 7).
 
-     Bewusst anders als in der Java-Version: Für eine Datei unter `invalid/` gibt es vier Phasen-Tests (einen je
-     Phase), Grund (b) gilt nur dort, und kein Test hat ein eigenes Zeitlimit.
+     Außer den Unterschieden 1 bis 8 sind genau diese Punkte bewusst anders als in der Java-Version:
+     - (g7) Für eine Datei unter `invalid/<Phase>/` gibt es vier Phasen-Tests, einen je Phase. Nur der Test der Phase
+       `<Phase>` vergleicht die Markierungen (Fehler und Warnungen, Test-README, *Markers*), und zwar mit den
+       Meldungen aller Phasen vom Lexer bis `<Phase>`. Für jeden der vier Tests gilt: Meldet eine Phase vor der, die
+       er prüft, einen Fehler, wird er nach Grund (b) übersprungen. Für jeden der drei anderen Tests gilt, wenn
+       Unterschied 7 ihn weder überspringt noch fehlschlagen lässt: Er besteht, wenn die Phase, die er prüft, keinen
+       Fehler meldet; sonst schlägt er fehl. Warnungen vergleicht er nicht. Beispiel (ab M1):
+       `lexer:invalid/analyzer/unused_label.ipp` besteht, wenn der Lexer keinen Fehler meldet, auch wenn die Datei
+       `// expect-warning` enthält.
+     - (g8) Meldet in einem Test einer Datei unter `valid/` eine Phase vor der geprüften einen Fehler, schlägt der
+       Test fehl, an der Stelle von Grund (b) in der Reihenfolge aus Unterschied 7, also vor Grund (c). Grund (b)
+       selbst gilt nur unter `invalid/`.
+     - (g9) Auch eine `.ipp`-Datei in einem Unterordner von `valid/` oder `invalid/<Phase>/` bekommt vier
+       Phasen-Tests und wird wie eine Datei direkt in diesem Ordner geprüft. Eine `.ipp`-Datei an jeder anderen Stelle
+       unter `invalid/` (z.B. `invalid/x.ipp`) lässt jeden ihrer vier Phasen-Tests fehlschlagen, an der Stelle der
+       Prüfung des Kopfkommentars (Unterschied 7). Die Java-Version liest weder Dateien in Unterordnern noch Dateien
+       an anderer Stelle unter `invalid/`. Eine Datei an anderer Stelle soll hier auffallen, deshalb schlagen ihre
+       Tests fehl. Im Stand `fe3eea1` gibt es keine Datei der beiden Arten.
+     - (g10) Kein Phasen-Test hat ein eigenes Zeitlimit.
 - **Ziel der Phasen-Tests:** wie in der Test-README, `Target` = `win`, `Arch` = `x86_64`, weil die Testdateien dafür
   geschrieben sind.
 - **Jede Prüfung ist ein CTest-Test.**
@@ -489,7 +531,7 @@ Eine `llvm::TargetMachine` für das Ziel schreibt die Objektdatei: COFF unter Wi
 - **End-to-End-Tests** (`run/`, ab M3): Markierungen `// expect-exit` und `// expect-output` und ihr Vergleich wie
   Java-Entwurf 7, Punkt *End-to-End-Tests*. Jedes Programm läuft auf **beiden** Zielen, je mit `-O0` und `-O1`. Der
   Test heißt `run-<Ziel>-<Optimierung>:<Pfad>`; dabei ist `<Ziel>` `win` oder `linux` und `<Optimierung>` `O0` oder
-  `O1`. Beispiel: `run-linux-O1:run/defer.ipp`, `run-win-O0:run/defer.ipp`.
+  `O1`. Beispiel: `run-linux-O1:run/stack_overflow.ipp`, `run-win-O0:run/stack_overflow.ipp`.
   - **Windows:** Erwartet wird der Wert aus `// expect-exit`, die unteren 32 Bit als `i32` (Spec 5.3). Weil Wine den
     Exit-Code an einen Linux-Prozess nur mit 8 Bit weitergibt, startet ein Start-Programm unter Wine das
     Testprogramm, wartet auf sein Ende und schreibt den vollen 32-Bit-Code als Dezimalzahl in eine Datei, deren Pfad
@@ -519,7 +561,7 @@ Eine `llvm::TargetMachine` für das Ziel schreibt die Objektdatei: COFF unter Wi
   GoogleTest-Tests. Ein Eintrag, zu dem es keinen Test gibt, und eine Zeile in falschem Format lassen den CTest-Test
   `known-deviations` fehlschlagen; das Konfigurieren mit CMake schlägt dadurch nicht fehl. Ein Eintrag verweist auf
   Arbeitsplan Teil 2.5 oder, für einen Test, der von einer offenen Frage abhängt, auf Teil 2.1
-  (`Arbeitsplan 2.1, L<n>`).
+  (`Arbeitsplan 2.1, L<n>` oder `Arbeitsplan 2.1, S<n>`).
   Beispiel: `lexer:invalid/lexer/foo.ipp` TAB `stage line missing` TAB `Arbeitsplan 2.5, Nr. 1`.
   Gegenbeispiel: `lexer:invalid/lexer/foo.ipp stage line missing` (Leerzeichen statt TAB, kein Verweis) lässt
   `known-deviations` fehlschlagen.
@@ -582,15 +624,15 @@ Fehler und Warnungen stehen, Ausgabe (außer dem Wortlaut einer Laufzeitmeldung,
   - `[Lexer]`, `[Preprocessor]`, `[Parser]`, `[Analyzer]`;
   - `[IRGen]`, `[Passes]`, `[Codegen]`, `[Linker]`;
   - `[Driver]` für den Treiber.
-- Jeder neue Typ der obersten Ebene im Hauptcode bekommt einen deutschen Doku-Kommentar (`///`): ein Satz zum Zweck,
-  danach ein Abschnitt **Recherche** mit den Quellen (z.B. Spec-Abschnitt, Test-README, Entwurf,
-  LLVM-Dokumentation, Formatbeschreibung), auf denen er beruht. Das gilt auch für die Typen unter `tests/` (z.B. das Testgerüst). Verschachtelte Typen bekommen
-  einen kurzen deutschen Kommentar ohne Recherche.
-- **Sprache:** Kommentare in `.cpp`- und `.h`-Dateien unter `src/` und `tests/` sind deutsch. Englisch sind:
-  Meldungen, Namen im Code, Kommentare in `.ipp`-Dateien, Kommentare in `.cmake`-Dateien und `CMakeLists.txt` und
-  Commit-Nachrichten. Ein einzelner GoogleTest-Test braucht keinen Kommentar; sein Name sagt, was er prüft (Abschnitt
-  9.1, Regel 10). Beispiel: `/// Liest die aktuelle Etappe aus tests/current-stage.txt.` Gegenbeispiel:
-  `/// Reads the current stage.` in einer `.h`-Datei.
+- Jeder neue Typ der obersten Ebene im Hauptcode bekommt einen englischen Doku-Kommentar (`///`): ein Satz zum Zweck,
+  danach ein Abschnitt **Sources** mit den Quellen (z.B. Spec-Abschnitt, Test-README, Entwurf,
+  LLVM-Dokumentation, Formatbeschreibung), auf denen er beruht. Das gilt auch für die Typen unter `tests/` (z.B. das
+  Testgerüst). Verschachtelte Typen bekommen einen kurzen englischen Kommentar ohne den Abschnitt *Sources*.
+- **Sprache** (Entscheidung des Besitzers, L4 Punkt 4): Alle Kommentare in `.cpp`- und `.h`-Dateien unter `src/` und
+  `tests/` sind englisch. Englisch sind auch: Meldungen, Namen im Code, Kommentare in `.ipp`-Dateien, Kommentare in
+  `.cmake`-Dateien und `CMakeLists.txt` und Commit-Nachrichten. Ein einzelner GoogleTest-Test braucht keinen
+  Kommentar; sein Name sagt, was er prüft (Abschnitt 9.1, Regel 10). Beispiel:
+  `/// Reads the current stage from tests/current-stage.txt.` Gegenbeispiel: `/// Liest die aktuelle Etappe.`
 - Die Regeln dieses Abschnitts prüft `clang-tidy`, soweit Abschnitt 9.1, *Prüfung*, es nennt; jeden anderen Punkt dieses
   Abschnitts prüft der Prüfer jeder Aufgabe.
 
@@ -623,15 +665,15 @@ und 8.
    - **Verteiler:** eine Funktion, deren Rumpf aus einem `switch` und höchstens einer Anweisung danach besteht (z.B.
      `llvm_unreachable(…)`, damit kein Pfad ohne `return` bleibt). Im `switch` besteht jeder Fall aus einer oder
      mehreren Marken `case …:` und genau einer Anweisung, die kein Block `{ … }` ist. Direkt über der Zeile mit dem
-     Namen der Funktion steht `// NOLINTNEXTLINE(readability-function-size): Verteiler`. Beispiel:
+     Namen der Funktion steht `// NOLINTNEXTLINE(readability-function-size): dispatcher`. Beispiel:
      `case TokenKind::Plus: return "+";`. Gegenbeispiel: ein Fall mit zwei Anweisungen.
    - **Freigabe:** eine Funktion, für die der Besitzer eine größere Länge freigegeben hat. Direkt über der Zeile mit
      dem Namen der Funktion steht
-     `// NOLINTNEXTLINE(readability-function-size): Länge freigegeben vom Besitzer am <Datum>: <Grund>` (`<Datum>` im
-     Format `TT.MM.JJJJ`), und dieselbe Freigabe steht in Arbeitsplan Teil 2.3. Hält der Bauende eine längere
-     Funktion für sinnvoll, legt der Controller das dem Besitzer sofort vor; bis zur Antwort arbeitet der Bauende an
-     anderen Teilen. Beispiel:
-     `// NOLINTNEXTLINE(readability-function-size): Länge freigegeben vom Besitzer am 05.01.2027: Escape-Folgen`.
+     `// NOLINTNEXTLINE(readability-function-size): length approved by the owner on <Datum>: <Grund>` (`<Datum>` im
+     Format `TT.MM.JJJJ`, `<Grund>` auf Englisch), und dieselbe Freigabe steht in Arbeitsplan Teil 2.3. Hält der Bauende
+     eine längere Funktion für sinnvoll, legt der Controller das dem Besitzer sofort vor; bis zur Antwort arbeitet der
+     Bauende an anderen Teilen. Beispiel:
+     `// NOLINTNEXTLINE(readability-function-size): length approved by the owner on 05.01.2027: escape sequences`.
      Gegenbeispiel: dasselbe ohne Eintrag in Teil 2.3.
 3. **Verschachtelung:** höchstens **3 Ebenen**. Der Rumpf der Funktion ist Ebene 0. Jeder Block `{ … }` darin liegt
    eine Ebene tiefer als der Block, der ihn enthält:
@@ -664,7 +706,7 @@ und 8.
    Beispiel: `constexpr int EXIT_RUNTIME_ERROR = 70;`. Gegenbeispiel: `return 70;`, `const auto bytes = count * 8;`,
    `#define EXIT_RUNTIME_ERROR 70`.
 8. **Kommentare** erklären das Warum, nicht das Was. Kein auskommentierter Code. Ein `TODO` nur mit Verweis auf eine
-   Frage oder Etappe (`L3`, `M4`). Beispiel: `// Die Spec zählt hier UTF-16-Einheiten (Spec 8.5).` Gegenbeispiel:
+   Frage oder Etappe (`L3`, `M4`). Beispiel: `// The spec counts UTF-16 units here (spec 8.5).` Gegenbeispiel:
    `// increment i`.
 9. **Unveränderliche Daten:** Mitglieder und lokale Variablen sind `const`, wo sie nach dem Anlegen nicht mehr
    geändert werden. Beispiel: `const auto tokenCount = tokens.size();`. Gegenbeispiel: `auto tokenCount = …;` ohne
@@ -698,12 +740,20 @@ und 8.
     sieht `#define` nicht; diese Fälle von Regel 7 beurteilt der Prüfer.
   - `readability-braces-around-statements` prüft die Klammerpflicht aus Abschnitt 9.
   - Das Skript prüft Regel 5 (Zeilen je Datei), dass jedes `NOLINTNEXTLINE(readability-function-size)` einen der
-    zwei Texte aus Regel 2 trägt, dass jede Freigabe in Arbeitsplan Teil 2.3 steht und dass jedes Vorkommen von
-    `NOLINT` in einem Kommentar eine der zwei Zeilen aus Regel 2 ist (also z.B. kein `// NOLINT`, kein
-    `NOLINTNEXTLINE(*)`). Das Wort `NOLINT` in einer Zeichenkette ist kein Verstoß.
+    zwei Texte aus Regel 2 trägt, dass jede Freigabe in Arbeitsplan Teil 2.3 steht und dass die
+    Zeichenfolge `NOLINT` sonst nirgends vorkommt. Jedes Vorkommen in einer `.cpp`- oder `.h`-Datei unter `src/` und
+    `tests/`, das nicht zu einer der zwei Zeilen aus Regel 2 gehört, ist ein Verstoß, auch in einem Wort (`XNOLINT`)
+    und in einer Zeichenkette, weil `clang-tidy` die Zeichenfolge auch dort befolgt. Braucht ein Programm diesen Text,
+    schreibt man `"NO" "LINT"`.
+  - Das Skript meldet jede `.h`-Datei unter `src/` und `tests/`, die keine `.cpp`-Datei direkt oder indirekt
+    einbindet, weil `clang-tidy` sie sonst nicht prüft. Für eine `.h`-Datei unter `src/` zählt nur eine `.cpp`-Datei
+    unter `src/`, weil Regel 7 unter `tests/` nicht geprüft wird.
   - Beispiele für Verstöße, an denen sich die Prüfung selbst testet, liegen unter `tests/clean-code/samples/` mit
-    der Endung `.cpp.sample` und sind vom Lauf über `src/` und `tests/` ausgenommen. Der Selbsttest prüft sie mit
-    `-x c++` und der Konfiguration aus dem Wurzelordner (`--config-file=.clang-tidy`), also mit Regel 7.
+    der Endung `.cpp.sample`; die `.h`-Dateien der Beispiele liegen in `tests/clean-code/samples/include/`. Der
+    ganze Ordner `tests/clean-code/samples/` ist vom Lauf über `src/` und `tests/` ausgenommen. Der Selbsttest prüft
+    jede Datei `.cpp.sample` mit `-x c++` und der Konfiguration aus dem Wurzelordner (`--config-file=.clang-tidy`),
+    also mit Regel 7. Ausnahme: Nennt ihre erste Zeile einen Pfad unter `tests/` (`… as tests/…`), wird sie wie eine
+    Datei unter `tests/` geprüft, also ohne Regel 7.
 - **Prüfer:** Diese Punkte beurteilt der Prüfer jeder Aufgabe; jeder Verstoß ist ein Fund der Schwere *Important*:
   - die Regeln 1, 6 und 8 bis 12;
   - Regel 4 für Schalter-Parameter und für Lambdas, Regel 5 für den Zweck;
