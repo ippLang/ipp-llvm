@@ -12,8 +12,8 @@ namespace ipp::lexer {
 /// **Sources:** spec 2.6 (character literals), spec 2.7 (regular string literals, text blocks).
 enum class QuotedForm { Character, RegularString, TextBlock };
 
-/// How a literal between quotes ends: with its closing quotes, or without them at the end of its line (a text block: at
-/// the end of the file).
+/// How a literal between quotes ends: with its closing quotes, or without them at the end of a line or of the file (a
+/// text block: only at the end of the file).
 ///
 /// **Sources:** spec 2.6 and 2.7 (a literal without its closing quotes is an error).
 enum class QuotedEnd { Closed, Unclosed };
@@ -25,7 +25,7 @@ enum class QuotedEnd { Closed, Unclosed };
 /// the line of this character in the module.
 ///
 /// **Sources:** spec 2.6 (one character or one escape sequence), spec 2.7, spec 2.8 (the forms that may follow a `\`);
-/// docs/fragen.md, S2 (an error in a closed literal stands on the line of the `\`).
+/// docs/fragen.md, S2 (in a closed literal, the error for a `\` that begins no escape sequence stands on its line).
 struct QuotedPart {
   const char32_t codePoint;
   const int line;

@@ -30,7 +30,7 @@ public:
   /// The character `codePoint` on `line` is neither whitespace nor part of a token.
   void reportNotPartOfAnyToken(int line, char32_t codePoint) const;
 
-  /// A `\` on `line`, outside comments and literals, does not continue a directive.
+  /// A `\` on `line`, outside comments, literals and paths of imports, does not continue a directive.
   void reportBackslash(int line) const;
 
   /// `hashAndName`, a `#` and the name directly behind it, is on `line` and no directive name.
