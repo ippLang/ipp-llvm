@@ -86,17 +86,24 @@ TEST(LexerCharacterLiterals, eachLineBreakBeforeTheClosingQuoteIsError) {
   }
 }
 
-// Spec 2.8: a line continuation is only allowed in a regular string literal. Where the literal ends is open question
-// S15, but it is malformed in both readings: not closed, or with a `\` that begins no escape sequence.
-TEST(LexerCharacterLiterals, eachLineBreakBehindABackslashBreaksARule) {
-  IPP_REQUIRE_STAGE(M1);
+// Spec 2.8: a line continuation is only allowed in a regular string literal. The literal ends at the end of its line
+// (docs/fragen.md, S15), so it is not closed.
+TEST(LexerCharacterLiterals, eachLineBreakBehindABackslashEndsTheLiteral) {
+  IPP_REQUIRE_STAGE(M2);
   for(const auto& lineBreak : LINE_BREAKS) {
-    EXPECT_TRUE(brokenRuleAtTheStartOf("'\\" + lineBreak + "'").has_value());
+    EXPECT_EQ(brokenRuleAtTheStartOf("'\\" + lineBreak + "'"), CHARACTER_NOT_CLOSED);
   }
 }
 
-// Whether the literal ends at a line break behind a `\` or goes on behind it is open question S15. At the end of the
-// file it is not closed in both cases (spec 2.6), which is one error on the line of its `'` (test README).
+// The example of S15: line 2 is right.
+TEST(LexerCharacterLiterals, lineBehindALiteralWithABackslashAtItsEndIsCode) {
+  IPP_REQUIRE_STAGE(M2);
+  const std::string text = "chr a = 'x\\\nchr b = 'y';";
+  EXPECT_TRUE(hasErrorsOnLines(text, {1}));
+  EXPECT_EQ(textsOf(lexText(text).tokens), (std::vector<std::string>{"chr", "a", "=", "chr", "b", "=", "'y'", ";"}));
+}
+
+// At the end of the file the literal is not closed (spec 2.6), which is one error on the line of its `'` (test README).
 TEST(LexerCharacterLiterals, backslashAtTheEndOfTheFileIsError) {
   IPP_REQUIRE_STAGE(M1);
   for(const char* const literal : {"'\\", "'a\\"}) {

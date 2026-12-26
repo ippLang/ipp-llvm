@@ -18,9 +18,8 @@ namespace ipp::lexer {
 /// functions ends the compiler (`stopAtOpenQuestion`).
 ///
 /// **Sources:** spec 2 (tokens, longest match, errors); docs/entwurf.md, section 6.2 (a `switch` over the first
-/// character with a helper per token kind); docs/fragen.md, L6 (a `\` at the end of a directive line), S4 (reading on
-/// behind an unclosed literal) and S14 (`'''` is an empty literal and the start of another one); work plan, stage M1 (a
-/// malformed literal gives no token; what a token records; *Offene Fragen*).
+/// character with a helper per token kind); docs/fragen.md, S4 (reading on behind an unclosed literal) and S14 (`'''`
+/// is an empty literal and the start of another one); work plan, stage M1 (a malformed literal gives no token).
 class ModuleReader final {
 public:
   /// A reader for `moduleText`, which must be valid UTF-8 without the byte order mark of the file; the text and
@@ -34,7 +33,6 @@ private:
   void readNext();
 
   // One function per case of `readNext`; the cursor stands where the case begins.
-  void readWhitespace();
   void readComment();
   void readWord();
   void readNumberLiteral();
@@ -44,12 +42,7 @@ private:
   void readBackslash();
   void readCharacterOfNoToken();
 
-  // Continues the directive of the current line; the cursor stands on a `\` directly before a line break.
-  void continueDirective();
-
-  void addToken(const Token& token);
   void stopIfImportPathIsOpenQuestion();
-  void stopIfContinuationIsOpenQuestion() const;
 
   const LexerErrors& errors;
   SourceCursor cursor;

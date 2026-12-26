@@ -1,7 +1,7 @@
 #include "ModuleReader.h"
 
 #include "Comments.h"
-#include "ContinuationStops.h"
+#include "DirectiveContinuation.h"
 #include "DirectiveNameReader.h"
 #include "IdentifierReader.h"
 #include "ImportPathStops.h"
@@ -10,22 +10,12 @@
 #include "OperatorReader.h"
 #include "QuotedLiteralReader.h"
 #include "QuotedLiteralRules.h"
-#include "QuotedLiteralStops.h"
 #include "TokenStart.h"
 
 #include <string>
 #include <utility>
 
 namespace ipp::lexer {
-namespace {
-
-bool atBackslashBeforeLineBreak(const SourceCursor& cursor) {
-  SourceCursor behindBackslash = cursor;
-  behindBackslash.advance();
-  return behindBackslash.atLineBreak();
-}
-
-} // namespace
 
 ModuleReader::ModuleReader(std::string_view moduleText, const LexerErrors& errors)
     : errors(errors), cursor(moduleText) {}
@@ -36,14 +26,14 @@ std::vector<Token> ModuleReader::readTokens() {
   }
   const diagnostics::SourcePosition end = cursor.position();
   currentLine.enter(end.line);
-  addToken(Token{TokenKind::EndOfFile, "", end, end});
+  tokens.push_back(currentLine.record(Token{TokenKind::EndOfFile, "", end, end}));
   return std::move(tokens);
 }
 
 void ModuleReader::readNext() {
   currentLine.enter(cursor.position().line);
   switch(classifyTokenStart(cursor)) {
-    case TokenStart::Whitespace: readWhitespace(); return;
+    case TokenStart::Whitespace: cursor.advance(); return;
     case TokenStart::Comment: readComment(); return;
     case TokenStart::IdentifierOrKeyword: readWord(); return;
     case TokenStart::Number: readNumberLiteral(); return;
@@ -55,13 +45,6 @@ void ModuleReader::readNext() {
   }
 }
 
-void ModuleReader::readWhitespace() {
-  if(cursor.startsWith("\t")) {
-    currentLine.noteTab();
-  }
-  cursor.advance();
-}
-
 void ModuleReader::readComment() {
   const int startLine = cursor.position().line;
   if(skipComment(cursor) == CommentEnd::Unclosed) {
@@ -70,8 +53,7 @@ void ModuleReader::readComment() {
 }
 
 void ModuleReader::readWord() {
-  addToken(readIdentifierOrKeyword(cursor));
-  currentLine.noteToken();
+  tokens.push_back(currentLine.record(readIdentifierOrKeyword(cursor)));
 }
 
 void ModuleReader::readNumberLiteral() {
@@ -81,27 +63,26 @@ void ModuleReader::readNumberLiteral() {
     currentLine.noteError();
     return;
   }
-  addToken(number);
-  currentLine.noteToken();
+  tokens.push_back(currentLine.record(number));
 }
 
 void ModuleReader::readLiteralBetweenQuotes() {
   const QuotedLiteral literal = readQuotedLiteral(cursor);
-  stopIfCharacterLiteralHasBackslashBeforeLineBreak(literal, cursor);
   const std::vector<QuotedLiteralError> literalErrors = findQuotedLiteralErrors(literal);
-  if(!literalErrors.empty()) {
-    errors.reportMalformedQuotedLiteral(literal.form, literalErrors);
-    currentLine.noteMalformedLiteral(literal.token);
+  if(literalErrors.empty()) {
+    tokens.push_back(currentLine.record(literal.token));
     return;
   }
-  addToken(literal.token);
-  currentLine.noteLiteral(literal.token);
+  errors.reportMalformedQuotedLiteral(literal.form, literalErrors);
+  currentLine.noteMalformedLiteral(literal.token);
+  if(literal.end == QuotedEnd::Unclosed) {
+    continueDirectiveBehindUnclosedText(literal.token.text, cursor, currentLine);
+  }
 }
 
 void ModuleReader::readOperatorOrPunctuation() {
   stopIfImportPathIsOpenQuestion();
-  addToken(readOperator(cursor));
-  currentLine.noteToken();
+  tokens.push_back(currentLine.record(readOperator(cursor)));
 }
 
 void ModuleReader::readHash() {
@@ -113,14 +94,11 @@ void ModuleReader::readHash() {
     currentLine.noteUnknownDirectiveName();
     return;
   }
-  addToken(Token{*kind, std::string(hashAndName), start, cursor.position()});
-  currentLine.noteDirectiveName();
+  tokens.push_back(currentLine.recordDirectiveName(Token{*kind, std::string(hashAndName), start, cursor.position()}));
 }
 
 void ModuleReader::readBackslash() {
-  if(currentLine.directiveStart() != DirectiveStart::None && atBackslashBeforeLineBreak(cursor)) {
-    stopIfContinuationIsOpenQuestion();
-    continueDirective();
+  if(continueDirectiveAtBackslash(cursor, currentLine)) {
     return;
   }
   errors.reportBackslash(cursor.position().line);
@@ -132,16 +110,6 @@ void ModuleReader::readCharacterOfNoToken() {
   errors.reportNotPartOfAnyToken(cursor.position().line, cursor.current());
   currentLine.noteError();
   cursor.advance();
-}
-
-void ModuleReader::continueDirective() {
-  cursor.advance();
-  cursor.advance();
-  currentLine.continueDirective(cursor.position().line);
-}
-
-void ModuleReader::addToken(const Token& token) {
-  tokens.push_back(currentLine.withLine(token));
 }
 
 // A `<` behind `import` or `from` inside a path that has been checked needs no check of its own: its path ends at the
@@ -157,14 +125,6 @@ void ModuleReader::stopIfImportPathIsOpenQuestion() {
   stopIfImportPathIsNotClosed(path, start.line);
   stopIfImportPathIsNotOnlyTokens(*path, start.line);
   endOfCheckedImportPath = start.offset + 1 + path->size();
-}
-
-// If several cases hold for one `\`, the first one counts (work plan, stage M1, *Offene Fragen*).
-void ModuleReader::stopIfContinuationIsOpenQuestion() const {
-  stopIfContinuedDirectiveNameIsBehindError(currentLine);
-  stopIfContinuedDirectiveNameIsBehindLiteralEnd(currentLine);
-  stopIfContinuedLineBeginsWithUnknownDirectiveName(currentLine);
-  stopIfContinuedDirectiveEndsLiteralOfEarlierLine(currentLine);
 }
 
 } // namespace ipp::lexer

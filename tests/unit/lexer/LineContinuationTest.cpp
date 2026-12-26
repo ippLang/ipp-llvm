@@ -1,5 +1,6 @@
 // Tests of the lexer for a `\` outside comments and literals: directly before the line break of a directive line it
-// continues the directive on the next line (docs/fragen.md, L6); everywhere else it is an error (spec 2).
+// continues the directive on the next line (docs/fragen.md, L6); everywhere else it is an error (spec 2). Which lines
+// belong to a directive is tested in DirectivePartsTest.cpp.
 
 #include "LexedText.h"
 #include "LiteralChecks.h"
@@ -235,6 +236,12 @@ TEST(LexerLineContinuation, backslashBehindAnUnknownNameThatIsNotAtTheStartOfThe
   EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{1});
   EXPECT_EQ(lexed.diagnostics.size(), 2U);
   EXPECT_FALSE(lexed.tokens[1].line.continuesDirective);
+}
+
+// The line behind the `\` of an unclosed character literal is a continued line (docs/fragen.md, S19).
+TEST(LexerLineContinuation, backslashOfAnUnclosedCharacterLiteralIsRecorded) {
+  IPP_REQUIRE_STAGE(M2);
+  EXPECT_TRUE(lexText("#define X 'a \\\nz").tokens[2].line.continuesDirective);
 }
 
 TEST(LexerLineContinuation, backslashBehindALiteralOfSeveralLinesOutsideADirectiveIsError) {

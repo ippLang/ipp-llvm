@@ -1,22 +1,6 @@
 #include "CurrentLine.h"
 
-#include <string_view>
-
 namespace ipp::lexer {
-namespace {
-
-constexpr std::string_view LINE_BREAK_CHARACTERS = "\n\r";
-
-bool isOnOneLine(const Token& literal) {
-  return literal.start.line == literal.end.line;
-}
-
-// Without a line break in `text`, npos + 1 is 0, so this is the whole text.
-std::string_view lastLineOf(std::string_view text) {
-  return text.substr(text.find_last_of(LINE_BREAK_CHARACTERS) + 1);
-}
-
-} // namespace
 
 void CurrentLine::enter(int line) {
   if(line != state.line) {
@@ -25,83 +9,54 @@ void CurrentLine::enter(int line) {
 }
 
 void CurrentLine::continueDirective(int line) {
-  state = State{.line = line, .continuesDirective = true, .directiveStart = state.directiveStart};
+  state = State{.line = line, .directivePart = state.directivePart, .continuesDirective = true};
 }
 
-Token CurrentLine::withLine(const Token& token) const {
-  const bool hasErrorBefore = state.hasError || state.endsMalformedLiteral;
-  return Token{token.kind, token.text, token.start, token.end,
-               TokenLine{state.continuesDirective, state.hasTab, hasErrorBefore, state.endsMalformedLiteral}};
+Token CurrentLine::record(const Token& token) {
+  const DirectivePart part = token.kind == TokenKind::EndOfFile ? DirectivePart::None : state.directivePart;
+  const TokenLine line{part, state.continuesDirective, state.hasError};
+  enterLineOfTokenEnd(token);
+  state.isOccupied = true;
+  return Token{token.kind, token.text, token.start, token.end, line};
 }
 
-void CurrentLine::noteTab() {
-  state.hasTab = true;
+Token CurrentLine::recordDirectiveName(const Token& name) {
+  if(!canBeginDirective()) {
+    return record(name);
+  }
+  state.directivePart = DirectivePart::Content;
+  state.isOccupied = true;
+  return Token{name.kind, name.text, name.start, name.end, TokenLine{DirectivePart::Name}};
 }
 
 void CurrentLine::noteError() {
+  state.isOccupied = true;
   state.hasError = true;
 }
 
 void CurrentLine::noteUnknownDirectiveName() {
-  if(state.directiveStart == DirectiveStart::None && !state.hasToken) {
-    state.directiveStart = DirectiveStart::UnknownName;
+  if(canBeginDirective()) {
+    state.directivePart = DirectivePart::UnknownDirective;
   }
-  state.hasError = true;
-}
-
-void CurrentLine::noteToken() {
-  state.hasToken = true;
-}
-
-void CurrentLine::noteDirectiveName() {
-  if(state.directiveStart == DirectiveStart::None && !state.hasToken) {
-    state.directiveStart = startOfDirectiveNameHere();
-  }
-  state.hasToken = true;
-}
-
-void CurrentLine::noteLiteral(const Token& literal) {
-  enterLineOfLiteralEnd(literal);
-  if(isOnOneLine(literal)) {
-    state.hasToken = true;
-  }
+  noteError();
 }
 
 void CurrentLine::noteMalformedLiteral(const Token& literal) {
-  enterLineOfLiteralEnd(literal);
-  if(isOnOneLine(literal)) {
-    state.hasError = true;
-  }
-  else {
-    state.endsMalformedLiteral = true;
-  }
+  enterLineOfTokenEnd(literal);
+  noteError();
 }
 
-int CurrentLine::number() const {
-  return state.line;
+bool CurrentLine::canBeginDirective() const {
+  return !belongsToDirective() && !state.isOccupied;
 }
 
-DirectiveStart CurrentLine::directiveStart() const {
-  return state.directiveStart;
+bool CurrentLine::belongsToDirective() const {
+  return state.directivePart != DirectivePart::None;
 }
 
-bool CurrentLine::endsLiteralOfEarlierLine() const {
-  return state.endsLiteral;
-}
-
-DirectiveStart CurrentLine::startOfDirectiveNameHere() const {
-  if(state.hasError) {
-    return DirectiveStart::BehindError;
-  }
-  return state.endsLiteral ? DirectiveStart::BehindLiteralEnd : DirectiveStart::FirstOnItsLine;
-}
-
-void CurrentLine::enterLineOfLiteralEnd(const Token& literal) {
-  if(!isOnOneLine(literal)) {
-    state = State{.line = literal.end.line, .endsLiteral = true, .directiveStart = state.directiveStart};
-  }
-  if(lastLineOf(literal.text).find('\t') != std::string_view::npos) {
-    state.hasTab = true;
+void CurrentLine::enterLineOfTokenEnd(const Token& token) {
+  if(token.end.line != state.line) {
+    state = State{.line = token.end.line, .directivePart = state.directivePart};
   }
 }
 

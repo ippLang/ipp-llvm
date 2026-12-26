@@ -69,6 +69,7 @@ add_executable(ipp-unit-tests
   unit/lexer/CharacterLiteralsTest.cpp
   unit/lexer/CommentsTest.cpp
   unit/lexer/DirectiveNamesTest.cpp
+  unit/lexer/DirectivePartsTest.cpp
   unit/lexer/EscapeSequencesTest.cpp
   unit/lexer/FloatingPointLiteralsTest.cpp
   unit/lexer/IdentifiersTest.cpp

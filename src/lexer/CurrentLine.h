@@ -4,34 +4,21 @@
 
 namespace ipp::lexer {
 
-/// How the directive begins that the current line belongs to, if there is one, and whether the spec in the state
-/// `fe3eea1` is clear that it is a directive. A line that continues a directive belongs to this directive. If a literal
-/// of several lines begins in a directive, or behind a `#` that counts as `UnknownName`, the line on which it ends
-/// belongs to the same one. What else stands on such a line does not change this.
+/// Knows what the lexer has read on the current line and decides which directive the line belongs to. This is the only
+/// place that decides it: a token records the result (`TokenLine`), and the preprocessor reads it there.
 ///
-/// - `None`: the line belongs to no directive.
-/// - `FirstOnItsLine`: only whitespace and comments stand before the directive name on its line, so it is a directive
-///   (spec 16.1).
-/// - `BehindError`: no token and no `#` with another name stands before it, but another error that begins on this line
-///   (question S11).
-/// - `BehindLiteralEnd`: no token stands before it except the end of a literal from an earlier line, and no error
-///   begins on this line before it (question S12).
-/// - `UnknownName`: it is no directive name but a `#` with another name, and no token stands before it on its line
-///   except the end of a literal from an earlier line (question S18). A directive name behind it does not change this.
-///
-/// **Sources:** spec 16.1 (a directive is the first token on its line), spec 2.1 (comments before a directive name),
-/// spec 2.10 (directive names); work plan, stage M1, *Offene Fragen*, S11, S12 and S18.
-enum class DirectiveStart { None, FirstOnItsLine, BehindError, BehindLiteralEnd, UnknownName };
-
-/// Knows what the lexer has read on the current line: whether the line belongs to a directive, and what a token that
-/// comes next on it records about the line.
+/// A line begins a directive with its first `#` if only whitespace and comments stand before it on this line and the
+/// line does not belong to a directive already. So nothing else may stand there: no token (spec 16.1), nothing that was
+/// reported as an error (docs/fragen.md, S11), no end of a literal from an earlier line (S12). It is a directive with a
+/// wrong name if the `#` begins no directive name (S18).
 ///
 /// A directive ends at the end of its line, also at a line break in a block comment (spec 2.1 and 16.1). It goes on
-/// behind a `\` directly before the line break (`continueDirective`) and, until question S9 is in the spec, behind a
-/// literal of several lines (`noteLiteral`, `noteMalformedLiteral`).
+/// behind a `\` directly before the line break (`continueDirective`; L6, S18 and S19) and on the line on which a
+/// literal of several lines ends that began in the directive, well-formed or malformed (`record`,
+/// `noteMalformedLiteral`; S9). On a line that belongs to a directive, a further `#` begins nothing new.
 ///
-/// **Sources:** spec 2.1, 2.10 and 16.1; docs/fragen.md, L6; work plan, stage M1, item 3 and *Offene Fragen*, S8, S9,
-/// S11, S12 and S18.
+/// **Sources:** spec 2.1 (whitespace and comments before a directive name), 2.10 and 16.1; docs/fragen.md, L6, S8, S9,
+/// S11, S12, S18 and S19.
 class CurrentLine final {
 public:
   /// Begins `line` as a line that belongs to no directive, unless it is already the current line.
@@ -40,56 +27,44 @@ public:
   /// Begins `line`, the line behind a `\` that continues the directive of the current line.
   void continueDirective(int line);
 
-  /// `token` with what stands before it on the current line.
-  [[nodiscard]] Token withLine(const Token& token) const;
+  /// `token`, which was read next on this line, with what it records about the line. It is no directive name. The line
+  /// on which it ends becomes the current line.
+  [[nodiscard]] Token record(const Token& token);
 
-  /// A tab outside a comment and a literal was read.
-  void noteTab();
+  /// The same for the directive name `name`, which begins a directive if `canBeginDirective` holds.
+  [[nodiscard]] Token recordDirectiveName(const Token& name);
 
   /// Something that begins and ends on this line was reported as an error and gives no token.
   void noteError();
 
-  /// A `#` that begins no directive name was reported as an error.
+  /// A `#` that begins no directive name was reported as an error; it begins a directive with a wrong name if
+  /// `canBeginDirective` holds.
   void noteUnknownDirectiveName();
 
-  /// A token that is neither a directive name nor a literal between quotes was read.
-  void noteToken();
-
-  /// A directive name was read.
-  void noteDirectiveName();
-
-  /// A well-formed literal between quotes was read; the line on which it ends becomes the current line.
-  void noteLiteral(const Token& literal);
-
-  /// Like `noteLiteral`, but the literal is malformed; `literal` is the token that it would be.
+  /// A malformed literal between quotes was reported; `literal` is the token that it would be. The line on which it
+  /// ends becomes the current line.
   void noteMalformedLiteral(const Token& literal);
 
-  /// The number of this line in the module, from 1.
-  [[nodiscard]] int number() const;
+  /// Tells whether a `#` that comes next begins a directive.
+  [[nodiscard]] bool canBeginDirective() const;
 
-  /// How the directive begins that this line belongs to.
-  [[nodiscard]] DirectiveStart directiveStart() const;
-
-  /// Tells whether a literal between quotes that began on an earlier line ends on this line.
-  [[nodiscard]] bool endsLiteralOfEarlierLine() const;
+  /// Tells whether what comes next on this line belongs to a directive that has begun.
+  [[nodiscard]] bool belongsToDirective() const;
 
 private:
-  /// Everything known about one line; the defaults hold for a line on which nothing has been read.
+  /// Everything known about one line; the defaults hold for a line on which nothing has been read. `directivePart` is
+  /// the part of a token that comes next, `isOccupied` tells that something else than whitespace and comments stands
+  /// on the line.
   struct State {
     int line = 1;
+    DirectivePart directivePart = DirectivePart::None;
     bool continuesDirective = false;
-    bool hasTab = false;
+    bool isOccupied = false;
     bool hasError = false;
-    bool hasToken = false;
-    bool endsLiteral = false;
-    bool endsMalformedLiteral = false;
-    DirectiveStart directiveStart = DirectiveStart::None;
   };
 
-  // How a directive begins whose name comes next on this line, if no token stands before it.
-  [[nodiscard]] DirectiveStart startOfDirectiveNameHere() const;
-
-  void enterLineOfLiteralEnd(const Token& literal);
+  // Moves to the line on which `token` ends, if it is another one; the directive goes on there.
+  void enterLineOfTokenEnd(const Token& token);
 
   State state;
 };

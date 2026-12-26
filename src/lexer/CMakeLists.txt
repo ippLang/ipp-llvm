@@ -3,8 +3,8 @@ add_library(ipp-lexer STATIC
   BrokenPrecondition.cpp
   CodePointName.cpp
   Comments.cpp
-  ContinuationStops.cpp
   CurrentLine.cpp
+  DirectiveContinuation.cpp
   DirectiveNameReader.cpp
   EscapeSequences.cpp
   IdentifierReader.cpp
@@ -19,7 +19,6 @@ add_library(ipp-lexer STATIC
   OperatorReader.cpp
   QuotedLiteralReader.cpp
   QuotedLiteralRules.cpp
-  QuotedLiteralStops.cpp
   SourceCursor.cpp
   TokenStart.cpp
   TokenTable.cpp
