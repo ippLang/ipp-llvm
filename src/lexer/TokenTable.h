@@ -12,8 +12,7 @@ namespace ipp::lexer {
 ///
 /// **Sources:** spec 2.3 (keywords), spec 2.9 (operators and punctuation), spec 2.10 (directive names); work plan,
 /// stage M1, item 5 (they stand in tables, so that question S1 and PR #14 of the Java version change little more than
-/// entries; the token `#<` of PR #14 also needs a change in `readHashAndName`, which reads only letters and `-` behind
-/// the `#`).
+/// entries).
 struct TokenTableEntry {
   const std::string_view text;
   const TokenKind kind;

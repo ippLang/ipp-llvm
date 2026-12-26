@@ -12,7 +12,9 @@
 namespace ipp::lexer {
 namespace {
 
-constexpr const char* CURSOR_BUG_MESSAGE = "\\[Lexer\\] : the cursor reached invalid UTF-8 or the end of the text";
+// `LLVM ERROR: ` for the reason given in BrokenPreconditionTest.cpp.
+constexpr const char* CURSOR_BUG_MESSAGE =
+    "LLVM ERROR: \\[Lexer\\] : the cursor reached invalid UTF-8 or the end of the text";
 
 TEST(LexerSourceCursorDeathTest, readingAtTheEndOfTheTextIsACompilerBug) {
   IPP_REQUIRE_STAGE(M1);

@@ -11,7 +11,8 @@ namespace ipp::test {
 namespace {
 
 // Only a bug of the test harness can give such a phase; it must not end in undefined behaviour (docs/entwurf.md,
-// section 9).
+// section 9). Only llvm::report_fatal_error prints `LLVM ERROR: `; llvm_unreachable, which is undefined behaviour in
+// Release, prints the bare text in Debug and ends the process as well.
 TEST(StagePipelineDeathTest, phaseOutsideAllPhasesIsAFatalError) {
   const auto unknownPhase = static_cast<Phase>(ALL_PHASES.size());
   const SourceFile file{"valid/x.ipp", "// stage: M1\n"};
@@ -19,7 +20,8 @@ TEST(StagePipelineDeathTest, phaseOutsideAllPhasesIsAFatalError) {
   const KnownDeviations knownDeviations{};
   const auto stageChecks = fixedStageChecks(builtStage(), builtStage(), builtStage(), builtStage());
   const PhaseTestRequest request{unknownPhase, file, currentStageFileContent, knownDeviations, stageChecks};
-  EXPECT_DEATH(static_cast<void>(runStagesUpTo(request, TestFolder{})), "the tested phase is not one of ALL_PHASES");
+  EXPECT_DEATH(static_cast<void>(runStagesUpTo(request, TestFolder{})),
+               "LLVM ERROR: the tested phase is not one of ALL_PHASES");
 }
 
 } // namespace

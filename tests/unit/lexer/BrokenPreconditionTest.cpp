@@ -2,6 +2,9 @@
 // compiler, which ends it with llvm::report_fatal_error and the prefix of the lexer (src/lexer/BrokenPrecondition.h).
 // The lexer never gets there, because classifyTokenStart decides before which function reads. The same for the
 // SourceCursor is tested in SourceCursorTest.cpp.
+//
+// Every test expects `LLVM ERROR: `, which only llvm::report_fatal_error prints: llvm_unreachable, which is undefined
+// behaviour in Release, prints the bare text in Debug and ends the process as well.
 
 #include "RequireStage.h"
 
@@ -20,21 +23,22 @@ namespace {
 // stop (LexerStopTest.cpp).
 TEST(LexerBrokenPreconditionDeathTest, brokenPreconditionIsACrash) {
   IPP_REQUIRE_STAGE(M1);
-  EXPECT_EXIT(stopAtBrokenPrecondition("some detail"), testing::KilledBySignal(SIGABRT), "\\[Lexer\\] : some detail");
+  EXPECT_EXIT(stopAtBrokenPrecondition("some detail"), testing::KilledBySignal(SIGABRT),
+              "LLVM ERROR: \\[Lexer\\] : some detail");
 }
 
 TEST(LexerBrokenPreconditionDeathTest, readingAnOperatorWhereNoneBeginsIsACompilerBug) {
   IPP_REQUIRE_STAGE(M1);
   SourceCursor cursor("a");
   EXPECT_DEATH(static_cast<void>(readOperator(cursor)),
-               "\\[Lexer\\] : an operator or punctuation token is read where none begins");
+               "LLVM ERROR: \\[Lexer\\] : an operator or punctuation token is read where none begins");
 }
 
 TEST(LexerBrokenPreconditionDeathTest, readingALiteralBetweenQuotesWhereNoneBeginsIsACompilerBug) {
   IPP_REQUIRE_STAGE(M1);
   SourceCursor cursor("a");
   EXPECT_DEATH(static_cast<void>(readQuotedLiteral(cursor)),
-               "\\[Lexer\\] : a literal between quotes is read where none begins");
+               "LLVM ERROR: \\[Lexer\\] : a literal between quotes is read where none begins");
 }
 
 } // namespace
