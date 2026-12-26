@@ -37,9 +37,9 @@ public:
   /// Something that begins and ends on this line was reported as an error and gives no token.
   void noteError();
 
-  /// A `#` that begins no directive name was reported as an error; it begins a directive with a wrong name if
-  /// `canBeginDirective` holds.
-  void noteUnknownDirectiveName();
+  /// The `#` that comes next begins no directive name and was reported as an error, and `canBeginDirective` holds: it
+  /// begins a directive with a wrong name.
+  void beginUnknownDirective();
 
   /// A malformed literal between quotes was reported; `literal` is the token that it would be. The line on which it
   /// ends becomes the current line.
@@ -48,8 +48,9 @@ public:
   /// Tells whether a `#` that comes next begins a directive.
   [[nodiscard]] bool canBeginDirective() const;
 
-  /// Tells whether what comes next on this line belongs to a directive that has begun.
-  [[nodiscard]] bool belongsToDirective() const;
+  /// The part of a token that comes next on this line, unless it is a directive name that begins a directive. `None`
+  /// means that the line belongs to no directive so far.
+  [[nodiscard]] DirectivePart directivePart() const;
 
 private:
   /// Everything known about one line; the defaults hold for a line on which nothing has been read. `directivePart` is

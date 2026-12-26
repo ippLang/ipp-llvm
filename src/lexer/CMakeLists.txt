@@ -8,7 +8,8 @@ add_library(ipp-lexer STATIC
   DirectiveNameReader.cpp
   EscapeSequences.cpp
   IdentifierReader.cpp
-  ImportPathStops.cpp
+  ImportPathContext.cpp
+  ImportPathReader.cpp
   KeywordTable.cpp
   Lexer.cpp
   LexerErrors.cpp

@@ -2,9 +2,7 @@
 
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <cstddef>
-#include <cstdlib>
 #include <string>
 
 namespace ipp::lexer {
@@ -172,19 +170,6 @@ std::optional<std::string_view> findBrokenNumberRule(std::string_view text) {
     return findBrokenPrefixedRule(text, *form);
   }
   return findBrokenDecimalRule(splitDecimal(text));
-}
-
-// strtod and strtof round as spec 2.5 says (to the nearest value, half to even), read the point `.` because the
-// compiler never changes the locale, and stop before the suffix `f`. Their time grows linearly with the literal.
-bool roundsToInfinity(std::string_view text) {
-  if(numberKindOf(text) != TokenKind::FloatingPointLiteral) {
-    return false;
-  }
-  std::string digits(text);
-  std::erase(digits, SEPARATOR);
-  const bool isSinglePrecision = digits.ends_with('f');
-  return isSinglePrecision ? std::isinf(std::strtof(digits.c_str(), nullptr))
-                           : std::isinf(std::strtod(digits.c_str(), nullptr));
 }
 
 } // namespace ipp::lexer

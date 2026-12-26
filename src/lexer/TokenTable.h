@@ -11,8 +11,8 @@ namespace ipp::lexer {
 /// One entry of a table of tokens with a fixed text: this text and its token kind.
 ///
 /// **Sources:** spec 2.3 (keywords), spec 2.9 (operators and punctuation), spec 2.10 (directive names); work plan,
-/// stage M1, item 5 (they stand in tables, so that question S1 and PR #14 of the Java version change little more than
-/// entries).
+/// stage M1, item 5 (they stand in tables, so that docs/fragen.md, S1, and PR #14 of the Java version change little
+/// more than entries).
 struct TokenTableEntry {
   const std::string_view text;
   const TokenKind kind;

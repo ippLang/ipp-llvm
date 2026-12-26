@@ -34,10 +34,8 @@ void CurrentLine::noteError() {
   state.hasError = true;
 }
 
-void CurrentLine::noteUnknownDirectiveName() {
-  if(canBeginDirective()) {
-    state.directivePart = DirectivePart::UnknownDirective;
-  }
+void CurrentLine::beginUnknownDirective() {
+  state.directivePart = DirectivePart::UnknownDirective;
   noteError();
 }
 
@@ -47,11 +45,11 @@ void CurrentLine::noteMalformedLiteral(const Token& literal) {
 }
 
 bool CurrentLine::canBeginDirective() const {
-  return !belongsToDirective() && !state.isOccupied;
+  return state.directivePart == DirectivePart::None && !state.isOccupied;
 }
 
-bool CurrentLine::belongsToDirective() const {
-  return state.directivePart != DirectivePart::None;
+DirectivePart CurrentLine::directivePart() const {
+  return state.directivePart;
 }
 
 void CurrentLine::enterLineOfTokenEnd(const Token& token) {

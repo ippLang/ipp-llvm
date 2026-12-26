@@ -9,7 +9,7 @@
 namespace ipp::lexer {
 
 // The only list of keywords of the lexer, in the order of the table of spec 2.3. `when` is the last entry: it is not a
-// keyword of spec 2.3 in the state fe3eea1, but gets a token kind of its own until question S1 is in the spec.
+// keyword of spec 2.3 in the state fe3eea1, but has a token kind of its own (docs/fragen.md, S1).
 inline constexpr auto KEYWORDS = std::to_array<TokenTableEntry>({
     {"fn", TokenKind::Fn},
     {"const", TokenKind::Const},
@@ -78,8 +78,8 @@ inline constexpr auto KEYWORDS = std::to_array<TokenTableEntry>({
     {"when", TokenKind::When},
 });
 
-/// The token kind of `word` if `KEYWORDS` holds it (a keyword of spec 2.3 or the word `when`, question S1); empty for
-/// every other word. Keywords are case-sensitive (spec 2.3).
+/// The token kind of `word` if `KEYWORDS` holds it (a keyword of spec 2.3 or the word `when`); empty for every other
+/// word. Keywords are case-sensitive (spec 2.3).
 [[nodiscard]] std::optional<TokenKind> keywordKindOf(std::string_view word);
 
 } // namespace ipp::lexer

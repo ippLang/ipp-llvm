@@ -27,7 +27,7 @@ void continueOnTheNextLine(SourceCursor& cursor, CurrentLine& currentLine) {
 bool continueDirectiveAtBackslash(SourceCursor& cursor, CurrentLine& currentLine) {
   SourceCursor behindBackslash = cursor;
   behindBackslash.advance();
-  if(!currentLine.belongsToDirective() || !behindBackslash.atLineBreak()) {
+  if(currentLine.directivePart() == DirectivePart::None || !behindBackslash.atLineBreak()) {
     return false;
   }
   cursor.advance();
@@ -38,12 +38,12 @@ bool continueDirectiveAtBackslash(SourceCursor& cursor, CurrentLine& currentLine
 void continueDirectiveBehindUnclosedText(std::string_view unclosedText, SourceCursor& cursor,
                                          CurrentLine& currentLine) {
   const std::size_t backslashCount = backslashCountAtTheEndOf(unclosedText);
-  if(!currentLine.belongsToDirective() || !cursor.atLineBreak() || backslashCount == 0) {
+  if(currentLine.directivePart() == DirectivePart::None || !cursor.atLineBreak() || backslashCount == 0) {
     return;
   }
   if(backslashCount % ESCAPED_BACKSLASH_LENGTH == 0) {
     stopAtOpenQuestion("S44", "line " + llvm::Twine(cursor.position().line) +
-                                  " belongs to a directive and ends with \\\\ in an unclosed literal");
+                                  " belongs to a directive and ends with \\\\ in an unclosed literal or path");
   }
   continueOnTheNextLine(cursor, currentLine);
 }

@@ -1,5 +1,5 @@
 // Tests of the lexer for keywords (spec 2.3): each keyword of the table is one token of its own kind, keywords are
-// case-sensitive, and `when` has a token kind of its own until question S1 is in the spec.
+// case-sensitive, and `when` has a token kind of its own (docs/fragen.md, S1).
 
 #include "LexedText.h"
 #include "RequireStage.h"
@@ -95,7 +95,7 @@ TEST(LexerKeywords, whenHasATokenKindOfItsOwn) {
 }
 
 // Spec 2.2 and 2.3: a word that is only the beginning of a keyword (of fn, class, DLL_PATH) is an identifier; so is the
-// beginning of `when`, whatever the answer to question S1 is.
+// beginning of `when`.
 TEST(LexerKeywords, beginningOfAKeywordIsAnIdentifier) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("f clas DLL whe");

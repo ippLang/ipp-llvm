@@ -18,9 +18,4 @@ inline constexpr std::string_view HEXADECIMAL_PREFIX = "0x";
 /// that `1e999` rounds to infinity is found by the parser (work plan, stage M1, *Was der Lexer nicht meldet*).
 [[nodiscard]] std::optional<std::string_view> findBrokenNumberRule(std::string_view text);
 
-/// Tells whether the value of the well-formed number literal `text` rounds to infinity (spec 2.5), as in `1e999` and
-/// `1e39f`. The lexer does not report this error (work plan, stage M1, *Was der Lexer nicht meldet*); it only has to
-/// know it in the path of an import (question S7).
-[[nodiscard]] bool roundsToInfinity(std::string_view text);
-
 } // namespace ipp::lexer

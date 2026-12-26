@@ -55,6 +55,10 @@ void LexerErrors::reportMalformedQuotedLiteral(QuotedForm form, const std::vecto
   }
 }
 
+void LexerErrors::reportUnclosedImportPath(int line) const {
+  report(line, "the path of an import is not closed by > before the end of its line");
+}
+
 void LexerErrors::report(int line, std::string_view text) const {
   reporter.reportError(diagnostics::MessageOrigin::Lexer, fileName, line, text);
 }

@@ -4,8 +4,8 @@ namespace ipp::lexer {
 
 /// The kind of a token.
 ///
-/// `When` is not a keyword of spec 2.3 in the state `fe3eea1`; until question S1 is in the spec, the word `when` gets
-/// this kind of its own, and the parser decides whether it may stand where an identifier stands.
+/// `When` is not a keyword of spec 2.3 in the state `fe3eea1`; the word `when` has this kind of its own, and the parser
+/// decides whether it may stand where an identifier stands (docs/fragen.md, S1).
 ///
 /// Operators and punctuation have the names of their characters, not of a use, because one token can have several uses
 /// (spec 2.9: `&`).
@@ -13,7 +13,8 @@ namespace ipp::lexer {
 /// **Sources:** spec 2 (kinds of tokens), spec 2.2 (identifiers), spec 2.3 (the keywords, in the order of its table),
 /// spec 2.4 (integer literals), spec 2.5 (floating-point literals), spec 2.6 (character literals), spec 2.7 (string
 /// literals), spec 2.9 (operators and punctuation, in the order of its table), spec 2.10 (directive names, in the order
-/// of its table); work plan, stage M1, *Offene Fragen*, S1; docs/entwurf.md, section 9 (token kinds as `enum class`).
+/// of its table), spec 12.3 (the path of an import); docs/fragen.md, S1 and S7; docs/entwurf.md, section 9 (token kinds
+/// as `enum class`).
 enum class TokenKind {
   Identifier,
   // Number literals. A floating-point literal has the same kind with and without the suffix `f`: whoever computes its
@@ -28,6 +29,8 @@ enum class TokenKind {
   Utf8StringLiteral,
   TextBlock,
   Utf8TextBlock,
+  // The path of an import with its `<` and `>`, as in `import <std.ipp>`; everything between them is text.
+  ImportPath,
   // Keywords of spec 2.3: declarations.
   Fn,
   Const,
@@ -102,7 +105,7 @@ enum class TokenKind {
   Chr,
   Bool,
   Str,
-  // The word `when` (question S1).
+  // The word `when` (docs/fragen.md, S1).
   When,
   // Operators and punctuation of spec 2.9: arithmetic.
   Plus,

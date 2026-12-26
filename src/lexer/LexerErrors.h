@@ -17,8 +17,8 @@ namespace ipp::lexer {
 ///
 /// **Sources:** docs/entwurf.md, section 9 (errors in the i++ program are collected, not thrown; prefix `[Lexer]`);
 /// spec 1 (valid UTF-8), spec 2 (a character that is no part of a token, `\`), spec 2.1 (block comments), spec 2.4 to
-/// 2.8 (literals), spec 2.10 (directive names); test README, sections *Markers* (an error belongs to a line) and *Where
-/// an error is reported*.
+/// 2.8 (literals), spec 2.10 (directive names), spec 12.3 (the path of an import); test README, sections *Markers* (an
+/// error belongs to a line) and *Where an error is reported*.
 class LexerErrors final {
 public:
   /// Reports to `reporter`, which must outlive this object; `fileName` names the file in every diagnostic.
@@ -44,6 +44,9 @@ public:
 
   /// A literal of the form `form` has the errors `errors` (`findQuotedLiteralErrors`), each on its line.
   void reportMalformedQuotedLiteral(QuotedForm form, const std::vector<QuotedLiteralError>& errors) const;
+
+  /// The path of an import whose `<` stands on `line` has no `>` on this line (docs/fragen.md, S17).
+  void reportUnclosedImportPath(int line) const;
 
 private:
   void report(int line, std::string_view text) const;
