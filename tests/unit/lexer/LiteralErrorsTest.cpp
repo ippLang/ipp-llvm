@@ -83,7 +83,7 @@ TEST(LexerLiteralErrors, messageForTextBehindTheOpeningQuotesOfSeveralLinesNames
             "[Lexer] : malformed text block: " + std::string(TEXT_BEHIND_OPENING_QUOTES));
 }
 
-// Order of the controller for S5: the error stands for everything wrong on the line of the opening quotes.
+// That error stands for everything wrong on the line of the opening quotes.
 TEST(LexerLiteralErrors, backslashBehindTheOpeningQuotesIsNoFurtherError) {
   IPP_REQUIRE_STAGE(M2);
   for(const std::string behind : {"\\q", "\\q \\q", "\\", "x \\", "\\q\"\"\" \"\"\""}) {

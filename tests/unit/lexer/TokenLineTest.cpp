@@ -77,6 +77,13 @@ TEST(LexerTokenLine, lineContinuedByAnUnclosedLiteralBeginsWithoutError) {
   EXPECT_FALSE(lexText("#define X 'a \\\nz").tokens[2].line.hasErrorBefore);
 }
 
+TEST(LexerTokenLine, endOfFileBehindAnUnclosedLiteralOrPathRecordsTheError) {
+  IPP_REQUIRE_STAGE(M2);
+  for(const std::string_view text : {"'a", "\"a", "\"\"\"\na", "import <a"}) {
+    EXPECT_TRUE(lexText(text).tokens.back().line.hasErrorBefore) << text;
+  }
+}
+
 TEST(LexerTokenLine, endOfFileOnALineOfItsOwnHasNoErrorBeforeIt) {
   IPP_REQUIRE_STAGE(M1);
   EXPECT_FALSE(lexText("`\n").tokens.back().line.hasErrorBefore);
