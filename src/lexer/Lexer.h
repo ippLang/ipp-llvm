@@ -22,7 +22,7 @@ namespace ipp::lexer {
 /// part of any token), spec 2.1 (whitespace and comments), spec 2.2 (identifiers), spec 2.3 (keywords), spec 2.4
 /// (integer literals), spec 2.5 (floating-point literals), spec 2.6 (character literals), spec 2.7 (string literals),
 /// spec 2.8 (escape sequences), spec 2.9 (operators and punctuation), spec 2.10 (directive names), spec 12.3 (the path
-/// of an import); docs/fragen.md, L6 (a `\` at the end of a directive line), S2 to S7 and S9 to S19 (answers that the
+/// of an import); docs/fragen.md, L6 (a `\` at the end of a directive line), S2 to S19 (answers that the
 /// spec does not contain yet); test README, section *Where an error is reported* (an
 /// unterminated block comment on the line of its `/*`, an unterminated string, text block or character literal on the
 /// line of the opening quote); docs/entwurf.md, section 6.2 (the lexer works on UTF-8 text and delivers tokens with
