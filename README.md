@@ -66,7 +66,8 @@ that exist only there; `ctest` on the host then reports failures instead of skip
 
 ## Current state
 
-Stage M1 (lexer), in progress. These libraries exist:
+Stage M1 (lexer). The lexer is complete except for the cases of the questions S2 to S19 (`docs/fragen.md`), whose answers
+are built in stage M2. These libraries exist:
 
 - `ipp::diagnostics` (`src/diagnostics/`): collects errors and warnings (`DiagnosticReporter`) and defines the type of a
   position in the source text (`SourcePosition`).
@@ -78,7 +79,7 @@ Stage M1 (lexer), in progress. These libraries exist:
   that does not continue a directive. A malformed literal, for example `10_0` or `"a\q"`, also gives one error and no
   token.
 
-  In some cases that the spec leaves open, the lexer ends the process with `llvm::report_fatal_error` and the text
+  In some cases that the spec leaves open, the lexer still ends the process with `llvm::report_fatal_error` and the text
   `open question S<n>`, where `<n>` stands for a number. Examples are a file that is not valid UTF-8 (S3), a character
   that is unassigned in Unicode 15.0 (S6), the import path `<geometry/3D.ipp>` (S7) and the literal `1f_a` (S10). The
   work plan, part 3, stage M1, *Offene Fragen*, lists the exact cases.

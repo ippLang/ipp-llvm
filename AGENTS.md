@@ -49,8 +49,8 @@ Submodul.
 - Es gibt **keine Spec-Abweichung**, auch keine gekennzeichnete (Entwurf 2, Anti-Ziele; Entwurf 3.1).
 - **Der Bauende entscheidet keine Sprachfrage.** Legt die Spec einen Fall nicht eindeutig fest, gilt Entwurf 4:
   Die Frage kommt ins Fragen-Dokument, eine Zeile in Arbeitsplan Teil 2.1, und nichts, was davon abhängt, wird
-  gebaut, bis die Antwort in der Spec steht und das Submodul diesen Stand hat. Ausnahmen: die Regeln aus L2 und die
-  Regel aus L6 (`\` am Ende einer Direktivenzeile) nach Entwurf 3.1, Punkt 1.
+  gebaut, bis die Antwort in der Spec steht und das Submodul diesen Stand hat. Ausnahmen: die Regeln aus L2 und
+  L9 und die Regel aus L6 (`\` am Ende einer Direktivenzeile) nach Entwurf 3.1, Punkt 1.
 - Kein Test erwartet etwas für einen offenen Fall.
 - Frei wählen darf der Bauende nur, was Entwurf 8 aufzählt, und jede Einzelheit, die der Entwurf nicht festlegt,
   solange sich nichts von außen Sichtbares ändert.

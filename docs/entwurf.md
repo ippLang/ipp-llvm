@@ -1,6 +1,6 @@
 # LLVM-Compiler für i++ – Entwurf
 
-Stand: 25.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
+Stand: 26.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
 
 > **Art dieses Dokuments:** Arbeitsdokument im Sinn der Schreibregeln (Abschnitt 3.2). Es legt **kein
 > Sprachverhalten** fest. Was die Sprache i++ ist, legt allein die Spec fest (Abschnitt 1, *Dokumente*).
@@ -20,20 +20,23 @@ Stand: 25.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
 >
 > Nach einer Freigabe steht an der jeweiligen Stelle "erteilt am `<Datum>`" (`<Datum>` ist ein Platzhalter).
 > L1 bis L6 sind am 24.12.2026 beantwortet: L1, L2, L3 und L5 mit Option A, L4 mit Option A außer Punkt 4, L6 mit
-> Option B. L7 ist am 25.12.2026 mit Option A beantwortet.
+> Option B. L7 ist am 25.12.2026 mit Option A beantwortet, L9 am 26.12.2026 mit Option B
+> und L10 am selben Tag mit Option A.
 >
-> **Nach der Freigabe geändert** (24.12.2026, in den Aufgaben M0.2 und M0.3): Der Besitzer hat den Änderungen dieser
-> Liste zugestimmt (L4, Wortlaut im Fragen-Dokument), außer der Sprache der Kommentare. Dazu hat er entschieden, dass
+> **Nach der Freigabe geändert** (24. bis 26.12.2026, in den Aufgaben M0.2, M0.3 und M1.5): Den Änderungen ohne
+> Kennzeichen hat der Besitzer zugestimmt (L4, Wortlaut im Fragen-Dokument), außer der Sprache der Kommentare. Dazu hat er entschieden, dass
 > Kommentare in C++-Dateien immer englisch sind. Was L4 ihm nicht oder nicht vollständig genannt hat, steht in L5,
 > ebenso die Punkte, die unten mit *L5* gekennzeichnet sind; auch ihnen hat er zugestimmt. Die Punkte, die unten mit
 > *L7* gekennzeichnet sind, hat der Bauende festgelegt; der Besitzer hat ihnen danach zugestimmt (Frage L7).
-> Die Punkte mit *L6* folgen aus seiner Antwort auf L6.
+> Die Punkte mit *L6* folgen aus seiner Antwort auf L6, die mit *L9* aus seiner Antwort auf L9;
+> dem Punkt mit *L10* hat er vorher zugestimmt (Frage L10).
 > Für jede weitere Änderung gilt die Pflicht zur vorherigen Zustimmung (oben) ohne Ausnahme.
-> - Abschnitt 2, *Anti-Ziele*, und Abschnitt 4.1, Regeln 2 und 5: Ausnahme für die Regel aus L6.
-> - Abschnitt 3, *Abhängigkeiten*: Verweis auf die Pfade in `AGENTS.md` 2.3.
+> - Abschnitt 2, *Anti-Ziele*, und Abschnitt 4.1, Regeln 2 und 5: Ausnahme für die Regel aus L6 und für die Regeln aus L9.
+> - Abschnitt 3, *Abhängigkeiten*: Verweis auf die Pfade in `AGENTS.md` 2.3; Python 3 für alle Skripte unter `scripts/`
+>   als eigener Punkt (L10).
 > - Abschnitt 3.1, Punkt 1: Etappe mit offener Sprachfrage (L5), nur Fragen, die die Etappe betreffen (L7); Ausnahme
->   für die Regel aus L6.
-> - Abschnitt 4: Nummern `S<n>` (L5), Verweis auf die Ausnahmen (L6).
+>   für die Regel aus L6 und für die Regeln aus L9.
+> - Abschnitt 4: Nummern `S<n>` (L5), Verweis auf die Ausnahmen (L6, L9).
 > - Abschnitt 4.1: sechs Regeln, die schon in Commit `2a57768` stehen, aber nach der Freigabe entstanden (L5).
 > - Abschnitt 7: Unterschied 7 (Prüfung der Markierungen); Unterschied 9 (neu); in *Was "grün" heißt* der Wortlaut
 >   von Grund (b). Mit L5: Unterschied 3 (Name der Phase), Unterschied 8 (doppelte Deklaration), Beispiel der
@@ -125,7 +128,7 @@ Daraus folgt:
 **Anti-Ziele** – das wäre ein Fehlschlag, auch wenn es funktioniert:
 - **jede Spec-Abweichung**, auch eine markierte oder begründete. Ein Verhalten, das nur in einem Kommentar, in diesem
   Dokument, im Java-Entwurf oder in der Java-Version steht und nicht in der Spec, gilt als Spec-Abweichung.
-  Ausnahme: die Regeln aus L2 und die Regel aus L6 (Abschnitt 3.1, Punkt 1), bis sie in der Spec stehen.
+  Ausnahme: die Regeln aus L2 und L9 und die Regel aus L6 (Abschnitt 3.1, Punkt 1), bis sie in der Spec stehen.
 - Entscheidungen über das Verhalten von Programmen, die der Bauende allein trifft (Abschnitt 4).
 - fremde Bibliotheken und Werkzeuge außer denen aus Abschnitt 3, *Abhängigkeiten*.
 - eine C-Laufzeit unter Windows; unter Linux eine andere Bibliothek als die libc (B2, Abschnitt 6.9).
@@ -142,8 +145,9 @@ Daraus folgt:
     (`LLVM_ENABLE_PROJECTS=lld`, Ziel-Backend `X86`);
   - GoogleTest in der Fassung, die `llvm-project` mitbringt (`third-party/unittest`), installiert mit der LLVM
     (`LLVM_INSTALL_GTEST=ON`);
-  - zum Testen: Wine (Windows-Programme ausführen), `clang-tidy` und `clang-format` aus CLion (Abschnitt 9 und 9.1;
-    Pfade in `AGENTS.md` 2.3) und Python 3 für Prüfskripte unter `scripts/`;
+  - zum Testen: Wine (Windows-Programme ausführen) sowie `clang-tidy` und `clang-format` aus CLion (Abschnitt 9 und 9.1;
+    Pfade in `AGENTS.md` 2.3);
+  - Python 3 für die Skripte unter `scripts/`;
   - unter Linux zur Laufzeit der übersetzten Programme: die libc des Systems (Abschnitt 6.9).
 
   Eine weitere Abhängigkeit braucht vorher die Zustimmung des Besitzers.
@@ -172,11 +176,14 @@ Daraus folgt:
 
 1. **Die Spec zuerst.** Was gebaut wird, steht vorher in der Spec. Gibt es dort eine Lücke (ein Verhalten ist nicht
    festgelegt, oder zwei Stellen widersprechen sich), wird nicht weitergebaut, was davon abhängt. Die Lücke wird
-   nach Abschnitt 4 behandelt. Ausnahmen: Die Regeln aus L2 und die Regel aus L6 (`\` am Ende einer Direktivenzeile)
-   gelten schon, bevor sie in der Spec stehen. Sonst gilt: Erst wenn die Antwort in der Spec steht und das Submodul
+   nach Abschnitt 4 behandelt. Ausnahmen: Die Regeln aus L2, die Regel aus L6 (`\` am Ende einer Direktivenzeile)
+   und die Regeln aus L9 (die Antworten des Besitzers auf S1 bis S42, auch für Parser und Treiber, und auf F35 Teil b und
+   F216 der Java-Version; F35 Teil b auch für `#ifndef`; dazu zwei Regeln aus PR #14 der Java-Version) gelten schon,
+   bevor sie in der Spec stehen. Sonst gilt: Erst wenn die Antwort in der Spec steht und das Submodul
    diesen Stand hat, wird der abhängige Teil gebaut. Eine Etappe darf mit offenen Sprachfragen abgeschlossen werden,
    wenn jede, die diese Etappe betrifft, in Arbeitsplan Teil 2.1 steht und dem Besitzer vorgelegt ist. Der abhängige
-   Teil wird nachgeholt, sobald die Antwort in der Spec steht und das Submodul diesen Stand hat.
+   Teil wird nachgeholt, sobald die Antwort in der Spec steht und das Submodul diesen Stand hat (bei den Ausnahmen oben:
+   sobald der Besitzer geantwortet hat).
 2. **Jede Regel hat Tests.** Die `.ipp`-Testdateien im Submodul sind die Tests der Sprachregeln. Der LLVM-Compiler
    muss jede von ihnen in den Phasen und Etappen bestehen, die Abschnitt 7 festlegt. Fehlt zu einer Regel ein Test,
    schreibt der Bauende keinen eigenen `.ipp`-Test, sondern trägt die Regel in Arbeitsplan Teil 2.5 ein; sie geht
@@ -245,12 +252,12 @@ wenn etwas sich ändert oder entschieden wird." Daraus folgen diese Regeln (Fest
    *Spec-Stand*). Was die Java-Version ändert oder entscheidet (Spec, Tests, Antworten auf Fragen), wirkt hier erst,
    wenn der Controller das Submodul mit einer eigenen Aufgabe auf einen neuen Stand setzt; nie mitten in einer
    Aufgabe. Diese Aufgabe beginnt nur am Anfang einer Etappe oder auf Wunsch des Besitzers. Ausnahme: Die Regel aus L6
-   gilt schon vorher.
+   und die Regeln aus L9 gelten schon vorher.
 3. **Entscheidungen dieses Repositorys bleiben hier.** Eine Antwort auf eine LLVM-spezifische Frage (`L<n>`) ändert
    kein Sprachverhalten und nichts im Repository der Java-Version.
 4. **Sprachfragen gehen über den Besitzer.** Eine Sprachfrage, die hier auffällt, legt der Bauende dem Besitzer vor
    (Abschnitt 4); in die gemeinsame Spec kommt sie nur über die Java-Version und auf deren Weg.
-5. **Regeln aus L2 und L6 weichen der Spec.** Kommt eine dieser Regeln mit anderem Wortlaut in die Spec, gilt ab dem
+5. **Regeln aus L2, L6 und L9 weichen der Spec.** Kommt eine dieser Regeln mit anderem Wortlaut in die Spec, gilt ab dem
    neuen Stand des Submoduls die Spec. Der Controller trägt jeden solchen Unterschied bei der Übernahme als Aufgabe ein.
 6. **Getrennte Ordner.** Dieses Repository arbeitet nur in seinen eigenen Worktrees (`ipp-llvm-m<n>`) und nie im
    Checkout der Java-Version (`/home/richard/IdeaProjects/CompilerInfrastructure`).
