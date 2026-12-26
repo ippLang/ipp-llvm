@@ -1,6 +1,5 @@
-// Tests of the lexer for spec 1: a valid UTF-8 file, the byte order mark and the three forms of a line break. Invalid
-// UTF-8 is open question S3 (work plan, stage M1, *Offene Fragen*), so no test here expects anything for it; the UTF-8
-// decoder itself is tested in Utf8DecoderTest.cpp.
+// Tests of the lexer for spec 1: a valid UTF-8 file, the byte order mark and the three forms of a line break. A file
+// that is not valid UTF-8 is tested in InvalidUtf8Test.cpp, the UTF-8 decoder itself in Utf8DecoderTest.cpp.
 
 #include "LexedText.h"
 #include "RequireStage.h"

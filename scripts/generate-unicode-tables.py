@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Generates src/lexer/UnicodeTables.h, the code point ranges of letters and of unassigned characters.
+"""Generates src/lexer/UnicodeTables.h, the code point ranges of letters.
 
 Usage (from the root folder of the repository):
 
     python3 scripts/generate-unicode-tables.py <DerivedGeneralCategory.txt> src/lexer/UnicodeTables.h
 
-The only allowed source is DerivedGeneralCategory.txt of the Unicode Character Database 15.0.0 (work plan, stage M1,
-*Offene Fragen*, S6): a letter is a character of the general categories Lu, Ll, Lt, Lm and Lo (spec 2.2), and a
-character of the category Cn is unassigned in Unicode 15.0. The script refuses every other file (version line and
-SHA-256 are checked). It reads nothing else and writes only the output file. Adjacent ranges are merged.
+The only allowed source is DerivedGeneralCategory.txt of the Unicode Character Database 15.0.0 (docs/fragen.md, S6): a
+letter is a character of the general categories Lu, Ll, Lt, Lm and Lo (spec 2.2). The script refuses every other file
+(version line and SHA-256 are checked). It reads nothing else and writes only the output file. Adjacent ranges are
+merged.
 """
 
 import hashlib
@@ -19,7 +19,6 @@ from pathlib import Path
 EXPECTED_VERSION_LINE = "# DerivedGeneralCategory-15.0.0.txt"
 EXPECTED_SHA256 = "fe29a45c0882500e591140aaa5c4f5067e6a5d746806148af34400c48b9c06f9"
 LETTER_CATEGORIES = {"Lu", "Ll", "Lt", "Lm", "Lo"}
-UNASSIGNED_CATEGORY = "Cn"
 RANGES_PER_LINE = 5
 # "<first>[..<last>] ; <category> # <comment>"
 DATA_LINE = re.compile(r"^([0-9A-F]{4,6})(?:\.\.([0-9A-F]{4,6}))?\s*;\s*([A-Za-z]{2})\s*(?:#.*)?$")
@@ -63,7 +62,7 @@ def table(name, count_name, ranges, comment):
             + table_lines(ranges) + ["}};", ""])
 
 
-def header(source_path, sha256, letters, unassigned):
+def header(source_path, sha256, letters):
     """The complete text of the generated header."""
     return "\n".join([
         "#pragma once",
@@ -72,7 +71,7 @@ def header(source_path, sha256, letters, unassigned):
         f"// 15.0.0, SHA-256 {sha256}.",
         "// Generator command (from the root folder of the repository):",
         f"//   python3 scripts/generate-unicode-tables.py {source_path} src/lexer/UnicodeTables.h",
-        f"// Ranges after merging adjacent ranges: {len(letters)} letter ranges, {len(unassigned)} unassigned ranges.",
+        f"// Ranges after merging adjacent ranges: {len(letters)} letter ranges.",
         "",
         "#include \"CodePointRange.h\"",
         "",
@@ -82,9 +81,8 @@ def header(source_path, sha256, letters, unassigned):
         "namespace ipp::lexer {",
         "",
         *table("LETTER_RANGES", "LETTER_RANGE_COUNT", letters,
-               "Code points of the general categories Lu, Ll, Lt, Lm and Lo in Unicode 15.0.0 (spec 2.2; S6)."),
-        *table("UNASSIGNED_RANGES", "UNASSIGNED_RANGE_COUNT", unassigned,
-               "Code points of the general category Cn (unassigned) in Unicode 15.0.0 (S6)."),
+               "Code points of the general categories Lu, Ll, Lt, Lm and Lo in Unicode 15.0.0 (spec 2.2; "
+               "docs/fragen.md, S6)."),
         "} // namespace ipp::lexer",
         "",
     ])
@@ -102,9 +100,8 @@ def main():
         print(f"{source_path} is not DerivedGeneralCategory.txt 15.0.0 (SHA-256 {sha256})", file=sys.stderr)
         return EXIT_USAGE
     letters = read_ranges(text, LETTER_CATEGORIES)
-    unassigned = read_ranges(text, {UNASSIGNED_CATEGORY})
-    output_path.write_text(header(source_path, sha256, letters, unassigned), encoding="utf-8")
-    print(f"wrote {output_path}: {len(letters)} letter ranges, {len(unassigned)} unassigned ranges")
+    output_path.write_text(header(source_path, sha256, letters), encoding="utf-8")
+    print(f"wrote {output_path}: {len(letters)} letter ranges")
     return 0
 
 

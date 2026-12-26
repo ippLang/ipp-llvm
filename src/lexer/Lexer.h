@@ -4,6 +4,7 @@
 
 #include "diagnostics/DiagnosticReporter.h"
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -29,8 +30,10 @@ public:
   /// A lexer for the file `fileName` with the bytes `fileContent`; `fileContent` and `reporter` must outlive it.
   Lexer(std::string fileName, std::string_view fileContent, diagnostics::DiagnosticReporter& reporter);
 
-  /// All tokens of the module in their order; the last one has the kind `EndOfFile`.
-  [[nodiscard]] std::vector<Token> readTokens() const;
+  /// All tokens of the module in their order; the last one has the kind `EndOfFile`. Empty (`std::nullopt`) exactly if
+  /// the file is not valid UTF-8: that is one error, and no later stage may check the file (docs/fragen.md, S3, and the
+  /// consequence under S24).
+  [[nodiscard]] std::optional<std::vector<Token>> readTokens() const;
 
 private:
   const std::string fileName;

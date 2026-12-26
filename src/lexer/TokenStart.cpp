@@ -3,7 +3,6 @@
 #include "Comments.h"
 #include "IdentifierReader.h"
 #include "OperatorReader.h"
-#include "UnicodeCategories.h"
 
 #include <string_view>
 
@@ -24,7 +23,8 @@ bool atFullStopAndDigit(const SourceCursor& cursor) {
   return upcoming.size() == FULL_STOP_AND_DIGIT_LENGTH && upcoming.front() == '.' && isAsciiDigit(upcoming.back());
 }
 
-// Every character that is not a letter, `_`, unassigned or the start of a comment, an operator or punctuation.
+// Every character that is not a letter, `_` or the start of a comment, an operator or punctuation. A character that
+// Unicode 15.0 does not assign is part of no token, like every other one without a case here (docs/fragen.md, S6).
 TokenStart classifyCharacter(char32_t character) {
   switch(character) {
     case U' ':
@@ -58,9 +58,6 @@ TokenStart classifyTokenStart(const SourceCursor& cursor) {
   }
   if(isIdentifierStart(character)) {
     return TokenStart::IdentifierOrKeyword;
-  }
-  if(isUnassigned(character)) {
-    return TokenStart::Unassigned;
   }
   if(atCommentStart(cursor)) {
     return TokenStart::Comment;

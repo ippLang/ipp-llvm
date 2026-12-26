@@ -25,8 +25,8 @@ namespace ipp::lexer {
 void stopIfImportPathIsNotClosed(const std::optional<std::string_view>& path, int line);
 
 /// S7: the path contains whitespace, the start of a comment or of a literal between quotes, or an error of spec 2 (also
-/// the open cases S6 and S10, and a literal like `1e999`, which only the parser reports). Every other path consists of
-/// tokens with nothing between them; the lexer delivers these tokens.
+/// a literal like `1e999`, which only the parser reports). Every other path consists of tokens with nothing between
+/// them; the lexer delivers these tokens.
 void stopIfImportPathIsNotOnlyTokens(std::string_view path, int line);
 
 } // namespace ipp::lexer

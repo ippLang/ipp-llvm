@@ -24,6 +24,10 @@ std::string_view quotedFormName(QuotedForm form) {
 LexerErrors::LexerErrors(std::string fileName, diagnostics::DiagnosticReporter& reporter)
     : fileName(std::move(fileName)), reporter(reporter) {}
 
+void LexerErrors::reportInvalidUtf8(int line) const {
+  report(line, "the file is not valid UTF-8; nothing else in it is checked");
+}
+
 void LexerErrors::reportNotPartOfAnyToken(int line, char32_t codePoint) const {
   report(line, "the character " + codePointName(codePoint) + " is not whitespace and not part of any token");
 }

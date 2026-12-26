@@ -9,7 +9,7 @@ LexedText lexText(std::string_view fileContent) {
   diagnostics::DiagnosticReporter reporter;
   const lexer::Lexer lexer(std::string(LEXED_FILE_NAME), fileContent, reporter);
   // The elements of a braced initializer are evaluated in order, so the diagnostics are copied after the reading.
-  return LexedText{lexer.readTokens(), reporter.diagnostics()};
+  return LexedText{lexer.readTokens().value(), reporter.diagnostics()};
 }
 
 std::vector<lexer::TokenKind> kindsOf(const std::vector<lexer::Token>& tokens) {

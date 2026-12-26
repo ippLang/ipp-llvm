@@ -146,7 +146,11 @@ std::optional<std::string_view> findBrokenDecimalRule(const DecimalParts& parts)
   if(parts.hasExponent && parts.exponent.empty()) {
     return NO_DIGIT_IN_EXPONENT;
   }
-  if(!parts.behindLiteral.empty() && !parts.behindLiteral.starts_with(SEPARATOR)) {
+  // A digit part never ends before a `_`, so this `_` stands directly behind the suffix `f` (docs/fragen.md, S10).
+  if(parts.behindLiteral.starts_with(SEPARATOR)) {
+    return SEPARATOR_NOT_BETWEEN_DIGITS;
+  }
+  if(!parts.behindLiteral.empty()) {
     return CHARACTER_BEHIND_LITERAL;
   }
   return std::nullopt;
@@ -168,13 +172,6 @@ std::optional<std::string_view> findBrokenNumberRule(std::string_view text) {
     return findBrokenPrefixedRule(text, *form);
   }
   return findBrokenDecimalRule(splitDecimal(text));
-}
-
-bool hasSeparatorBehindSuffix(std::string_view text) {
-  // If `splitDecimal` takes no suffix `f`, `behindLiteral` begins where a digit part (maybe an empty one) ends, and a
-  // digit part never ends before a `_`. So a `_` at the start of `behindLiteral` stands directly behind the suffix `f`.
-  // In a literal with a prefix, `behindLiteral` begins with the letter of the prefix.
-  return splitDecimal(text).behindLiteral.starts_with(SEPARATOR);
 }
 
 // strtod and strtof round as spec 2.5 says (to the nearest value, half to even), read the point `.` because the

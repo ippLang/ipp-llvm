@@ -22,7 +22,8 @@ struct LexedText {
 /// The file name that `lexText` gives the lexer.
 inline constexpr std::string_view LEXED_FILE_NAME = "test.ipp";
 
-/// Lets the lexer read `fileContent` (the bytes of a file named `LEXED_FILE_NAME`).
+/// Lets the lexer read `fileContent` (the bytes of a file named `LEXED_FILE_NAME`), which must be valid UTF-8: only
+/// then the lexer delivers tokens (docs/fragen.md, S3).
 [[nodiscard]] LexedText lexText(std::string_view fileContent);
 
 /// The kinds of `tokens` in their order, without the last token `EndOfFile`.

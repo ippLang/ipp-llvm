@@ -14,13 +14,16 @@ namespace ipp::lexer {
 /// function per kind of error.
 ///
 /// **Sources:** docs/entwurf.md, section 9 (errors in the i++ program are collected, not thrown; prefix `[Lexer]`);
-/// spec 2 (a character that is no part of a token, `\`), spec 2.1 (block comments), spec 2.4 to 2.8 (literals), spec
-/// 2.10 (directive names); test README, sections *Markers* (an error belongs to a line) and *Where an error is
-/// reported*.
+/// spec 1 (valid UTF-8), spec 2 (a character that is no part of a token, `\`), spec 2.1 (block comments), spec 2.4 to
+/// 2.8 (literals), spec 2.10 (directive names); test README, sections *Markers* (an error belongs to a line) and *Where
+/// an error is reported*.
 class LexerErrors final {
 public:
   /// Reports to `reporter`, which must outlive this object; `fileName` names the file in every diagnostic.
   LexerErrors(std::string fileName, diagnostics::DiagnosticReporter& reporter);
+
+  /// The file is not valid UTF-8; its first invalid byte is on `line` (docs/fragen.md, S3).
+  void reportInvalidUtf8(int line) const;
 
   /// The character `codePoint` on `line` is neither whitespace nor part of a token.
   void reportNotPartOfAnyToken(int line, char32_t codePoint) const;

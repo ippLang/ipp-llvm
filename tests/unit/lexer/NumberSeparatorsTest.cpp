@@ -1,6 +1,6 @@
 // Tests of the lexer for the separator `_` in number literals (spec 2.4): directly between two digits in every literal,
 // and only at a group boundary in each of the three digit parts of a decimal literal. A `_` directly behind the suffix
-// `f` is open question S10 (work plan, stage M1, *Offene Fragen*), so no test here expects anything for it.
+// `f` makes the literal malformed (docs/fragen.md, S10).
 
 #include "NumberLiteralChecks.h"
 #include "RequireStage.h"
@@ -253,6 +253,14 @@ TEST(LexerNumberSeparators, separatorDirectlyBehindTheExponentLetterOrItsSignIsE
 TEST(LexerNumberSeparators, separatorDirectlyBeforeTheSuffixIsError) {
   IPP_REQUIRE_STAGE(M1);
   for(const char* const literal : {"1_000_f", "1_f", "0.000_f", "1e100_f"}) {
+    EXPECT_TRUE(isOneErrorOf(literal, SEPARATOR_NOT_BETWEEN_DIGITS));
+  }
+}
+
+// Docs/fragen.md, S10; `1f_a` is its example.
+TEST(LexerNumberSeparators, separatorDirectlyBehindTheSuffixIsError) {
+  IPP_REQUIRE_STAGE(M2);
+  for(const char* const literal : {"1f_a", "1f_", "1f__", "1.5f_1", ".5f_x.y", "3.f_", "1e5f_", "1_000f_000"}) {
     EXPECT_TRUE(isOneErrorOf(literal, SEPARATOR_NOT_BETWEEN_DIGITS));
   }
 }

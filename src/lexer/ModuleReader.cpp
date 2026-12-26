@@ -1,12 +1,10 @@
 #include "ModuleReader.h"
 
-#include "CodePointName.h"
 #include "Comments.h"
 #include "ContinuationStops.h"
 #include "DirectiveNameReader.h"
 #include "IdentifierReader.h"
 #include "ImportPathStops.h"
-#include "LexerStop.h"
 #include "NumberReader.h"
 #include "NumberRules.h"
 #include "OperatorReader.h"
@@ -19,18 +17,6 @@
 
 namespace ipp::lexer {
 namespace {
-
-[[noreturn]] void stopAtUnassigned(const SourceCursor& cursor) {
-  stopAtOpenQuestion("S6", "the character " + codePointName(cursor.current()) + " on line " +
-                               llvm::Twine(cursor.position().line) + " is unassigned in Unicode 15.0.0");
-}
-
-void stopIfSeparatorIsBehindSuffix(const Token& number) {
-  if(hasSeparatorBehindSuffix(number.text)) {
-    stopAtOpenQuestion("S10", "the _ in " + llvm::Twine(number.text) + " on line " + llvm::Twine(number.start.line) +
-                                  " stands directly behind the suffix f of a number literal");
-  }
-}
 
 bool atBackslashBeforeLineBreak(const SourceCursor& cursor) {
   SourceCursor behindBackslash = cursor;
@@ -64,7 +50,6 @@ void ModuleReader::readNext() {
     case TokenStart::OperatorOrPunctuation: readOperatorOrPunctuation(); return;
     case TokenStart::Hash: readHash(); return;
     case TokenStart::Backslash: readBackslash(); return;
-    case TokenStart::Unassigned: stopAtUnassigned(cursor);
     case TokenStart::NotPartOfAnyToken: readCharacterOfNoToken(); return;
   }
 }
@@ -97,7 +82,6 @@ void ModuleReader::readNumberLiteral() {
     currentLine.noteError();
     return;
   }
-  stopIfSeparatorIsBehindSuffix(number);
   addToken(number);
   currentLine.noteToken();
 }

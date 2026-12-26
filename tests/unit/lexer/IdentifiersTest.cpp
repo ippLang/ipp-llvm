@@ -1,7 +1,6 @@
-// Tests of the lexer for identifiers (spec 2.2): letters of the categories Lu, Ll, Lt, Lm and Lo of Unicode 15.0, `_`
-// and the ASCII digits; no normalization. A character outside comments and literals that is unassigned in Unicode
-// 15.0 is open question S6 (work plan, stage M1, *Offene Fragen*), so no test here expects anything for it; the
-// Unicode tables themselves are tested in UnicodeCategoriesTest.cpp.
+// Tests of the lexer for identifiers (spec 2.2): letters of the categories Lu, Ll, Lt, Lm and Lo of Unicode 15.0
+// (docs/fragen.md, S6), `_` and the ASCII digits; no normalization. The Unicode table itself is tested in
+// UnicodeCategoriesTest.cpp.
 
 #include "LexedText.h"
 #include "RequireStage.h"
@@ -111,6 +110,25 @@ TEST(LexerIdentifiers, euroSignEndsAnIdentifier) {
   IPP_REQUIRE_STAGE(M1);
   const auto lexed = lexText("price\u20AC");
   EXPECT_EQ(textsOf(lexed.tokens), std::vector<std::string>{"price"});
+}
+
+// The example of docs/fragen.md, S6: U+2EBF0 is a letter only since Unicode 15.1, so it is part of no token.
+TEST(LexerIdentifiers, letterAddedBehindUnicode15IsError) {
+  IPP_REQUIRE_STAGE(M2);
+  const auto lexed = lexText("\ni32 \U0002EBF0 = 1;");
+  EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"i32", "=", "1", ";"}));
+  EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{2});
+  EXPECT_EQ(lexed.diagnostics.size(), 1U);
+}
+
+// U+0378 is reserved, U+2EBF0 was added in Unicode 15.1, U+10FFFF is a noncharacter (docs/fragen.md, S6).
+TEST(LexerIdentifiers, characterUnassignedInUnicode15EndsAnIdentifier) {
+  IPP_REQUIRE_STAGE(M2);
+  for(const char* const character : {"\u0378", "\U0002EBF0", "\U0010FFFF"}) {
+    const auto lexed = lexText("x" + std::string(character) + "y");
+    EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"x", "y"})) << character;
+    EXPECT_EQ(lexed.diagnostics.size(), 1U) << character;
+  }
 }
 
 // Spec 2.1: every character of a comment is ignored, whatever its Unicode category.

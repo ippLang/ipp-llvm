@@ -17,7 +17,7 @@ constexpr std::string_view PATH_START = "<";
 constexpr std::string_view PATH_END = ">";
 
 bool isWellFormedNumber(const Token& number) {
-  return !findBrokenNumberRule(number.text) && !hasSeparatorBehindSuffix(number.text) && !roundsToInfinity(number.text);
+  return !findBrokenNumberRule(number.text) && !roundsToInfinity(number.text);
 }
 
 // Reads what begins at the cursor and tells whether it is a token that may stand in a path. Where it is not, the
@@ -32,7 +32,6 @@ bool skipTokenOfPath(SourceCursor& cursor) {
     case TokenStart::Comment:
     case TokenStart::CharacterOrString:
     case TokenStart::Backslash:
-    case TokenStart::Unassigned:
     case TokenStart::NotPartOfAnyToken: return false;
   }
   llvm_unreachable("every TokenStart may or may not stand in a path");

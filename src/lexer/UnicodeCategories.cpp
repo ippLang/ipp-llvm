@@ -24,8 +24,4 @@ bool isLetter(char32_t codePoint) {
   return containsCodePoint(LETTER_RANGES, codePoint);
 }
 
-bool isUnassigned(char32_t codePoint) {
-  return containsCodePoint(UNASSIGNED_RANGES, codePoint);
-}
-
 } // namespace ipp::lexer

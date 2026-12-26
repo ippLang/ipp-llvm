@@ -74,6 +74,7 @@ add_executable(ipp-unit-tests
   unit/lexer/IdentifiersTest.cpp
   unit/lexer/ImportPathTest.cpp
   unit/lexer/IntegerLiteralsTest.cpp
+  unit/lexer/InvalidUtf8Test.cpp
   unit/lexer/KeywordsTest.cpp
   unit/lexer/LexedText.cpp
   unit/lexer/LexerStopTest.cpp
