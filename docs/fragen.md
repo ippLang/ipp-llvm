@@ -10,8 +10,9 @@
 >   Fragen-Dokument der Java-Version übertragen, steht hier zusätzlich die dortige Nummer.
 >
 > Jede offene Frage hat neutrale Optionen, eine Empfehlung und bis zur Entscheidung **keine Antwort**. Eine Antwort
-> steht unter ihrer Frage mit Datum und im Wortlaut des Besitzers. Was der Bauende daraus folgert, steht im Entwurf
-> und ist dort als Folgerung oder Festlegung des Bauenden gekennzeichnet.
+> steht unter ihrer Frage mit Datum und im Wortlaut des Besitzers. Was der Bauende daraus folgert, steht im
+> Entwurf, in `AGENTS.md`, im Arbeitsplan oder direkt unter der Antwort und ist dort als Folgerung oder Festlegung des
+> Bauenden gekennzeichnet.
 
 ---
 
@@ -371,15 +372,71 @@ Etappe M1 nicht auf.
 
 **Antwort (25.12.2026):** A für alle sechs Punkte (Wortlaut: "L7 A").
 
+### L8 – Dürfen Unteragenten außerhalb des Repositorys Kopien anlegen und eigene Python-Skripte ausführen?
+
+**Anlass:** In Aufgabe M1.1 haben Implementer und Prüfer in einer Kopie des Quelltexts absichtlich Fehler eingebaut, um
+zu sehen, ob die Tests sie bemerken. Die dafür nötigen Befehle `mkdir`, `cp`, `tar`, `diff` und `python3` mit selbst
+geschriebenen Skripten standen nicht in der Liste in `AGENTS.md` 2.3. Der Controller hatte sie in einzelnen Aufträgen
+erlaubt, obwohl die Regel das nicht vorsah.
+
+**Optionen:**
+- **A:** Die Liste erlaubt diese Befehle, aber nur für Ordner außerhalb des Repositorys.
+- **B:** Die Liste bleibt, wie sie ist. Solche Tests gibt es ab M1.2 nicht mehr.
+
+**Empfehlung:** A. In M1.1 haben solche Tests fast alle Testlücken gefunden.
+
+**Antwort (25.12.2026):** A (Wortlaut: "A, ergänze die Regel und mach dann weiter.").
+
+### L9 – Beginnt M2, bevor PR #14 der Java-Version gemergt ist, und was gilt dann schon?
+
+**Anlass:** PR #14 der Java-Version schreibt Spec 16 neu und ist am 26.12.2026 noch offen. L6 hat dieselbe Frage nur für M1
+beantwortet. Nach Entwurf 3.1, Punkt 1 wird eine Antwort erst gebaut, wenn sie in der Spec steht. Dort fehlen noch:
+1. die Antworten des Besitzers auf Sprachfragen dieses Dokuments (`S<n>`) und zwei frühere Antworten aus dem
+   Fragen-Dokument der Java-Version: F35 Teil b vom 30.10.2026 (`#ifdef Target` und `#ifdef Arch` sind Fehler; PR #14
+   ergänzt dasselbe für `#ifndef`) und F216 vom 09.12.2026 (ein zweites `#default` in einem `#switch-start` ist ein Fehler);
+2. zwei Regeln aus PR #14, die vorhandene Tests verlangen: `#else`, `#endif`, `#case`, `#default` und `#switch-end` ohne
+   passenden offenen Block sind Fehler, ebenso eine Direktive, die nicht am Anfang ihrer Zeile steht (Spec 16.1).
+
+**Optionen:**
+- **A:** M2 wartet auf den Merge von PR #14. Die Antworten auf die Sprachfragen dieses Dokuments fehlen danach trotzdem
+  noch in der Spec.
+- **B:** M2 beginnt mit dem Stand `fe3eea1`. Was unter 1 und 2 steht, gilt für den LLVM-Compiler schon vorab, auch im
+  Lexer, dessen Abbrüche damit wegfallen. `#target`, `#arch`, `#<` und `>#` kommen nach dem Merge mit einer eigenen Aufgabe.
+- **C:** M2 beginnt mit dem Stand `fe3eea1`, aber nichts gilt vorab. Mindestens drei vorhandene Tests scheitern dann
+  (`conditionals.ipp`, `switch.ipp` und `macros.ipp` unter `invalid/preprocessor/`).
+
+**Empfehlung:** B. PR #14 regelt keinen der offenen Fälle ganz, und Warten allein bringt die Antworten nicht in die Spec.
+
+**Antwort (26.12.2026):** B (Wortlaut: "L9 B").
+
+*Folgerung des Bauenden:* Vorab gelten die Antworten auf S1 bis S42, auch in Parser und Treiber (z.B. S1 und S24) und auch
+die künftigen auf S29 bis S32 und S34 bis S42. Für spätere Sprachfragen gilt wieder Entwurf 3.1, Punkt 1.
+
+### L10 – Darf der Entwurf Python 3 für alle Skripte unter `scripts/` nennen?
+
+**Anlass:** Entwurf 3, *Abhängigkeiten*, nannte Python 3 bis zu dieser Antwort nur "für Prüfskripte unter `scripts/`".
+`scripts/generate-unicode-tables.py` ist kein Prüfskript: Es erzeugt `src/lexer/UnicodeTables.h`. Zum Übersetzen von
+`ippc` braucht man kein Python.
+
+**Optionen:**
+- **A:** Ja. Der Entwurf nennt Python 3 als eigenen Punkt: "Python 3 für die Skripte unter `scripts/`".
+- **B:** Nein. Der Entwurf bleibt, und der Bauende ersetzt das Skript durch eines ohne Python.
+
+**Empfehlung:** A. Es kommt keine neue Abhängigkeit dazu.
+
+**Antwort (26.12.2026):** A (Wortlaut: "L10 ja").
+
 ---
 
 ## Sprachfragen für die gemeinsame Spec
 
-S1 bis S9 betreffen den Lexer. Der Besitzer hat sie am 25.12.2026 beantwortet. Die Fälle, die Arbeitsplan Teil 3, Etappe
-M1, *Offene Fragen*, nennt, werden trotzdem erst gebaut, wenn die Antwort in der Spec steht und das Submodul diesen Stand
-hat (Entwurf 3.1, Punkt 1).
-`(Zeile <n>)` in den Beispielen ist eine Anmerkung und gehört nicht zum Code. F210 und F211 stehen erst in PR #14 der
-Java-Version.
+S1 bis S19 betreffen den Lexer. Der Besitzer hat S1 bis S18 am 25.12.2026 und S19 am 26.12.2026 beantwortet. In M1 bricht der
+Lexer in den Fällen ab, die Arbeitsplan Teil 3, Etappe M1, *Offene Fragen*, nennt. Nach der Antwort auf L9 gelten die
+Antworten vorab; Aufgabe M2.1 ersetzt diese Abbrüche.
+`(Zeile <n>)` in den Beispielen ist eine Anmerkung; sie und die Leerzeichen davor gehören nicht zum Code. Die Optionen
+nennen alle Fehler des Lexers, ab S20 auch alle des Präprozessors. Einen Fehler einer anderen Stufe, z.B. des Parsers, weil
+hinter einem falschen Literal das `;` fehlt, nennen sie nur, wenn sich die Optionen darin unterscheiden. F210 und F211
+stehen erst in PR #14 der Java-Version.
 
 ### S1 – Darf eine Variable `when` heißen?
 
@@ -563,3 +620,1072 @@ gab es dort nicht.
 Die Antworten auf beide Teile gelten für jede Direktive, z.B. auch für `#error`.
 
 **Antwort (25.12.2026):** A für beide Teile (Wortlaut: "S9 A").
+
+### S10 – Was gilt für ein `_` direkt hinter dem Suffix `f`?
+
+Spec 2.4: "In a decimal literal, `_` stands only directly between two digits of the same digit part". Ebenfalls in Spec
+2.4 steht, dass ein Literal vor dem ersten Zeichen endet, das nicht dazugehören kann: "If this character is a letter
+(2.2), a digit or `.`, that is an error." `_` fehlt in dieser Aufzählung, und ein Name darf mit `_` beginnen (Spec 2.2).
+In der Java-Version gibt es dazu keine Frage.
+
+```
+#define _a + 2f
+f32 x = 1f_a;        (Zeile 2)
+```
+
+- **A:** Fehler auf Zeile 2. `1f_a` ist ein falsch geschriebenes Zahl-Literal, wie `100_` und `1fx`.
+- **B:** Kein Fehler. Der Lexer liest das Literal `1f` und den Namen `_a`; nach dem Ersetzen steht dort `1f + 2f`.
+
+**Empfehlung:** A. Für `_` hinter einer Ziffer gilt schon dasselbe (`100_` ist in Spec 2.4 ein Fehler).
+
+**Antwort (25.12.2026):** A (Wortlaut zu S10 und S11: "wie empfohlen").
+
+*Hinweis:* In der Fassung, die dem Besitzer vorlag, stand im Makro `+ 2` statt `+ 2f`. Dann ist Zeile 2 auch unter B ein
+Fehler, weil `1f + 2` zwei verschiedene Typen hat (Spec 4.1).
+
+### S11 – Zählt ein falsch geschriebenes Zahl-Literal als erstes Token seiner Zeile?
+
+Spec 16.1: "A directive is the first token on its line". Was gilt, wenn vor dem Direktivennamen etwas steht, das der Lexer
+als Fehler meldet, sagt die Spec nicht. In der Java-Version gibt es dazu keine Frage. Die Regel für `\` am Zeilenende
+steht bei L6.
+
+```
+100_ #define X 5 \   (Zeile 1)
++ 1 \                (Zeile 2)
++ 2                  (Zeile 3)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler, weil `100_` falsch geschrieben ist (Spec 2.4).
+
+- **A:** Fehler auf Zeile 1 und Zeile 2. `100_` zählt als Token. `#define` ist dann nicht das erste Token, Zeile 1 ist
+  keine Direktive, und das `\` in Zeile 2 setzt keine Direktive fort.
+- **B:** Fehler nur auf Zeile 1. `100_` zählt nicht. Die Direktive gilt und geht bis Zeile 3.
+
+Dieselbe Antwort gilt, wenn statt `100_` ein Zeichen vor `#define` steht, das zu keinem Token gehört, z.B. `€`. Spec 2
+nennt `€` "not part of any token"; unter A muss die Spec deshalb ausdrücklich sagen, dass es in Spec 16.1 trotzdem als
+erstes Token seiner Zeile zählt.
+**Empfehlung:** A. Auch in `100 #define X 5`, mit einem richtigen Literal, ist `#define` nicht das erste Token.
+
+**Antwort (25.12.2026):** A (Wortlaut zu S10 und S11: "wie empfohlen").
+
+*Folgerung des Bauenden:* Dasselbe gilt für alles andere, was auf derselben Zeile vor einem Direktivennamen beginnt und endet
+und was der Lexer als Fehler meldet: ein falsch geschriebenes Zeichen-Literal, einen falsch geschriebenen String oder
+Textblock und ein `\`. Beginnt die Zeile dagegen mit einem `#`, das keinen Direktivennamen beginnt (z.B.
+`#foo #define X 5`), gilt S18. Für ein Literal, das auf einer
+früheren Zeile beginnt, gilt S12.
+
+### S12 – Ist eine Direktive erlaubt, wenn auf ihrer Zeile vorher ein Literal über mehrere Zeilen endet?
+
+Spec 16.1: "A directive is the first token on its line". Für einen Block-Kommentar, der auf einer früheren Zeile beginnt,
+sagt Spec 2.1, dass der Direktivenname dahinter das erste Token seiner Zeile ist. Für ein Literal über mehrere Zeilen
+(Textblock oder String mit Zeilenfortsetzung) sagt die Spec nichts. Gemeint ist ein Literal, das nicht selbst in einer
+Direktive begonnen hat. Hat es in einer Direktive begonnen, gilt S9. In der Java-Version gibt es dazu keine Frage.
+
+```
+str t = """           (Zeile 1)
+    Hallo
+    """ #define X 5   (Zeile 3)
+;                     (Zeile 4)
+```
+
+- **A:** Fehler auf Zeile 3. Der Textblock steht auch auf dieser Zeile, also ist `#define` dort nicht das erste Token.
+- **B:** Kein Fehler. Der Textblock zählt nur zu Zeile 1, wo er beginnt. `#define X 5` ist eine Direktive, und das `;` in
+  Zeile 4 beendet die Deklaration von `t`.
+
+Dieselbe Antwort gilt, wenn das Literal falsch geschrieben ist, z.B. mit `\q` in Zeile 2. Der Fehler für `\q` kommt dann
+unter beiden Optionen dazu.
+**Empfehlung:** A. Vor `#define` stehen auf Zeile 3 die Zeichen `"""`, und Spec 16.1 erlaubt dort nur Leerzeichen und
+Kommentare.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S12 A").
+
+### S13 – Wie viele Fehler gibt ein nicht geschlossenes Literal, das auf einer späteren Zeile noch einen Fehler enthält?
+
+Test-README, *Where an error is reported* (gilt nach L2): "an unterminated string, text block or character literal: on the
+line of the opening quote". Spec 2.8: "A `\` in a literal must be followed by one of the forms in the table; otherwise it is
+an error." Ob beide Fehler gemeldet werden, wenn beides zutrifft, sagt keine der beiden Stellen. S2 betrifft nur
+geschlossene Literale. In der Java-Version gibt es dazu im Stand `fe3eea1` keine Frage.
+
+```
+str s = "eins \      (Zeile 1)
+    zwei \q          (Zeile 2)
+i32 k = 1;           (Zeile 3)
+```
+
+Das schließende `"` fehlt, und `\q` gibt es nicht.
+
+- **A:** Ein Fehler, Zeile 1.
+- **B:** Zwei Fehler, Zeile 1 und Zeile 2.
+
+Dieselbe Antwort gilt für einen Textblock ohne schließendes `"""`.
+**Empfehlung:** A. Ein nicht geschlossener Textblock geht bis zum Ende der Datei. Unter B würde dann auch richtiger Code
+dahinter Fehler ergeben, z.B. ein `\` am Ende einer Direktivenzeile.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S13 A").
+
+### S14 – Ist `'''` ein leeres Zeichen-Literal und der Anfang eines zweiten oder ein einziges falsches Literal?
+
+Spec 2.6 nennt `''` ein leeres Zeichen-Literal und einen Fehler. Dieselbe Stelle zeigt `chr j = ''';` mit dem Kommentar
+"error: ' must be written as \'". Ob das dritte `'` ein neues Literal beginnt, sagt sie nicht. In der Java-Version gibt es
+dazu im Stand `fe3eea1` keine Frage.
+
+```
+chr j = ''' /*       (Zeile 1)
+i32 k = 100_;        (Zeile 2)
+*/                   (Zeile 3)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler.
+
+- **A:** `''` ist ein leeres Literal. Das dritte `'` beginnt ein zweites, das bis zum Ende von Zeile 1 nicht geschlossen
+  wird; das `/*` gehört dazu. Zeile 2 ist also Code, und `100_` ist dort ein Fehler. Das `*/` in Zeile 3
+  beendet dann keinen Kommentar, sondern ist die Tokens `*` und `/`; einen weiteren Fehler meldet der Parser dort nach der
+  Regel aus L2 nicht.
+- **B:** `'''` ist ein einziges falsch geschriebenes Literal. Danach beginnt `/*` einen Kommentar bis Zeile 3. Zeile 2 steht
+  im Kommentar und ergibt keinen Fehler.
+
+Bei `chr j = ''';` steht der Fehler des Lexers unter beiden Optionen auf derselben Zeile.
+**Empfehlung:** A. Das nächste `'`, das nicht zu einer Escape-Sequenz gehört, schließt ein Zeichen-Literal immer; `'''`
+braucht keine Sonderregel.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S14 A").
+
+*Hinweis:* In der Fassung, die dem Besitzer vorlag, stand bei A auch auf Zeile 3 ein Fehler. Der Unterschied zwischen den
+Optionen (Zeile 2) war derselbe.
+
+### S15 – Wo endet ein Zeichen-Literal mit einem `\` direkt vor dem Zeilenende?
+
+Spec 2.6: "A character literal must not contain a line break; otherwise it is an error." Spec 2.8: "A line continuation in a
+character literal or in a text block is an error." Ein Textblock geht hinter einer solchen Zeilenfortsetzung weiter. Ob das
+auch für ein Zeichen-Literal gilt, sagt die Spec nicht.
+
+```
+chr a = 'x\          (Zeile 1)
+chr b = 'y';         (Zeile 2)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler.
+
+- **A:** Fehler nur auf Zeile 1. Das Literal endet am Zeilenende und ist nicht geschlossen; Zeile 2 ist richtig.
+- **B:** Fehler auf Zeile 1 und Zeile 2. Das Literal geht in Zeile 2 weiter und endet erst am `'` vor `y`. Das `'` hinter `y`
+  beginnt dann ein neues Literal, das nicht geschlossen ist.
+
+**Empfehlung:** A. Ein Zeichen-Literal endet dann immer spätestens am Zeilenende, und Zeile 2 ist nicht falsch.
+
+**Antwort (25.12.2026):** A (Wortlaut: "S15 A").
+
+### S16 – Wie viele Fehler gibt ein geschlossenes Literal mit Fehlern auf mehreren Zeilen?
+
+Nach der Antwort auf S2 steht der Fehler dort, wo `\q` steht. Ob der Compiler bei mehreren solchen Stellen in einem Literal
+jede meldet, sagt die Spec nicht. S13 betrifft nur nicht geschlossene Literale. In der Java-Version gibt es dazu im Stand
+`fe3eea1` keine Frage.
+
+```
+str t = """          (Zeile 1)
+    eins \q          (Zeile 2)
+    zwei \q          (Zeile 3)
+    """;             (Zeile 4)
+```
+
+- **A:** Zwei Fehler, Zeile 2 und Zeile 3.
+- **B:** Ein Fehler, Zeile 2. Der Compiler meldet nur die erste falsche Stelle eines Literals.
+
+**Empfehlung:** A. Man sieht alle falschen Stellen auf einmal. Weil das Literal geschlossen ist, steht sein Ende fest, und
+der Code dahinter ergibt dadurch keine falschen Fehler.
+
+**Antwort (25.12.2026):** A (Wortlaut zu S16 und S17: "16 und 17 wie empfohlen").
+
+### S17 – Was gilt, wenn in `import <…` auf derselben Zeile kein `>` steht?
+
+Nach der Antwort auf S7 ist alles zwischen `<` und `>` Text, wie in `"…"`. Wo der Pfad endet, wenn das `>` auf der Zeile
+fehlt, sagt weder die Spec noch diese Antwort. In der Java-Version gehört das zu F206 Teil 2.
+
+```
+import <std.ipp;          (Zeile 1)
+i32 a = 100_;             (Zeile 2)
+i32 b = 5 > 4 ? 1 : 2;    (Zeile 3)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler.
+
+- **A:** Fehler auf Zeile 1 und Zeile 2. Der Pfad endet spätestens am Zeilenende, wie ein String. Zeile 2 ist normaler Code,
+  und `100_` ist dort ein Fehler. Zeile 3 ist richtig.
+- **B:** Fehler auf Zeile 1 und Zeile 3. Der Pfad geht bis zum nächsten `>`, also bis in Zeile 3. Der Fehler in Zeile 2 wird
+  nicht gemeldet, und hinter dem `>` steht in Zeile 3 nur noch `4 ? 1 : 2;`, das ist keine Deklaration.
+
+**Empfehlung:** A. Ein vergessenes `>` stört dann nur seine eigene Zeile.
+
+**Antwort (25.12.2026):** A (Wortlaut zu S16 und S17: "16 und 17 wie empfohlen").
+
+### S18 – Setzt ein `\` eine Zeile fort, die mit einem unbekannten Direktivennamen wie `#foo` beginnt?
+
+Spec 2.10 nennt `foo` einen Namen ("The name of the directive is the sequence of letters (2.2) and `-` directly after the
+`#`"), sagt aber auch: "Each directive (section 16) begins with a **directive name**", und `#foo` ist keiner. Ob die Zeile
+trotzdem eine Direktivenzeile ist, die ein `\` nach der Regel aus L6 fortsetzt, sagt die Spec nicht. In der Java-Version gibt
+es dazu im Stand `fe3eea1` keine Frage.
+
+```
+#defin X 5 \         (Zeile 1)
++ 1 \                (Zeile 2)
++ 2                  (Zeile 3)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler, weil es `#defin` nicht gibt (gemeint war `#define`).
+
+- **A:** Fehler nur auf Zeile 1. Die Zeile gilt als Direktive mit falschem Namen; sie geht bis Zeile 3.
+- **B:** Fehler auf Zeile 1 und Zeile 2. Zeile 1 ist keine Direktive. Das `\` in Zeile 2 setzt also keine fort und ist ein
+  Fehler.
+
+Dieselbe Antwort gilt für ein `#` ohne Namen direkt dahinter, z.B. `# define X 5 \`.
+**Empfehlung:** A. Ein Tippfehler im Namen ergibt dann einen Fehler und nicht auf jeder Fortsetzungszeile einen weiteren.
+
+**Antwort (25.12.2026):** A (Wortlaut: "A", direkt nach der Vorlage von S18).
+
+*Folgerungen des Bauenden:*
+- Steht hinter `#foo` auf derselben Zeile ein Direktivenname (`#foo #define X 5 \`) oder ein weiteres `#`, das keinen
+  Direktivennamen beginnt (`#foo #bar X \`), ändert das nichts: Die Zeile ist eine Direktive mit falschem Namen.
+- Steht vor dem ersten solchen `#` auf seiner Zeile etwas anderes, das der Lexer als Fehler meldet (`100_ #foo X \`), oder das Ende eines Literals,
+  das auf einer früheren Zeile beginnt, dann beginnt die Zeile nicht mit dem `#`. Sie ist wie bei S11 und S12 keine
+  Direktive. Das gilt nicht für eine Zeile, die schon vor diesem `#` zu einer Direktive gehört, weil die Direktive weiter vorn
+  auf derselben Zeile begonnen hat (`#define X 100_ #foo Y \`) oder auf einer früheren Zeile (durch
+  ein `\` am Zeilenende, L6, oder ein Literal über mehrere Zeilen, S9): Dort ist das `#` nur ein Fehler, und die Direktive
+  geht weiter.
+
+### S19 – Setzt ein `\` die Direktive fort, wenn es am Ende eines nicht geschlossenen Zeichen-Literals steht?
+
+Nach der Antwort auf S15 endet ein Zeichen-Literal spätestens am Zeilenende, auch mit einem `\` direkt davor. Nach der Regel
+aus L6 setzt ein `\` als letztes Zeichen einer Direktivenzeile die Direktive fort. Ob ein `\`, das noch zum nicht
+geschlossenen Literal gehört, das auch tut, sagt weder die Spec noch eine der beiden Antworten. In der Java-Version gibt es
+dazu im Stand `fe3eea1` keine Frage.
+
+```
+#define X 'a \       (Zeile 1)
++ 1 \                (Zeile 2)
++ 2                  (Zeile 3)
+```
+
+Zeile 1 enthält unter jeder Option einen Fehler, weil das Literal nicht geschlossen ist.
+
+- **A:** Fehler nur auf Zeile 1. Das `\` setzt die Direktive fort; sie geht bis Zeile 3.
+- **B:** Fehler auf Zeile 1 und Zeile 2. Das `\` gehört nur zum Literal, die Direktive endet mit Zeile 1. Das `\` in Zeile 2
+  setzt also keine fort und ist ein Fehler.
+
+**Empfehlung:** A. Ein vergessenes `'` ergibt dann einen Fehler und nicht auf jeder Fortsetzungszeile einen weiteren, wie bei
+S18.
+
+**Antwort (26.12.2026):** A (Wortlaut: "S19 A").
+
+*Folgerung des Bauenden:* Dasselbe gilt für `'''` (`#define X ''' \`), weil das dritte `'` nach S14 ein Zeichen-Literal beginnt,
+und für einen Import-Pfad ohne `>` (`#define X import <a \`), der nach S17 ebenfalls am Zeilenende endet.
+
+S20 bis S42 betreffen den Präprozessor (Spec 16), S24, S34, S37 und S41 dazu den Parser. Im Stand `fe3eea1` gibt es dazu in
+der Java-Version keine Frage, außer es steht dabei. Der Besitzer hat S20 bis S28 und S33 am 26.12.2026 beantwortet; sie
+lagen ihm im Chat in gekürzter Fassung vor, mit denselben Optionen. S29 bis S32 und S34 bis S42 sind offen. Die Angaben zu
+C++ sind aus dem Standardentwurf und dem Quelltext von Clang gelesen und nicht ausprobiert, außer es steht dabei.
+
+### S20 – Prüft der Compiler hinter einem `#error` weiter?
+
+Spec 16.4: "`#error "message"` in a branch that is used stops the compilation with that message." PR #14 sagt "stops
+compilation with an error with that message". Ob hinter dem `#error` noch Fehler gemeldet werden, ist damit nicht klar.
+In der Java-Version gibt es dazu keine Frage.
+
+```
+#error "a"           (Zeile 1)
+#ifdef               (Zeile 2)
+#endif               (Zeile 3)
+```
+
+`#ifdef` ohne Namen ist ein Fehler (S21).
+
+- **A:** Fehler auf Zeile 1 und Zeile 2. `#error` ist ein Fehler wie jeder andere; das Programm wird nicht übersetzt.
+- **B:** Fehler nur auf Zeile 1. Der Compiler hört beim ersten `#error` auf.
+
+**Empfehlung:** A. Der Test `invalid/preprocessor/conditionals.ipp` verlangt es: `#error` in Zeile 19, weitere Fehler in
+Zeile 27 und 31. Unter B müsste er geändert werden.
+**C++:** Der Standard sagt nur, dass `#error` das Programm ungültig macht ([cpp.error]). Clang behandelt es wie jeden
+Fehler und liest weiter (im Quelltext gelesen, nicht ausgeführt).
+
+**Antwort (26.12.2026):** A (Wortlaut: "S20 A").
+
+### S21 – Muss eine Direktive genau ihre Form haben?
+
+Spec 16 zeigt die Formen nur in Beispielen. Was gilt, wenn etwas fehlt oder zu viel ist, sagt sie nicht. In der
+Java-Version gibt es dazu keine Frage.
+
+```
+#ifdef                         (Zeile 1)
+#endif                         (Zeile 2)
+#ifndef A B                    (Zeile 3)
+#endif A                       (Zeile 4)
+#switch-start Target           (Zeile 5)
+#case(win) const i32 K = 1;    (Zeile 6)
+#switch-end                    (Zeile 7)
+```
+
+- **A:** Fehler auf Zeile 1, 3, 4 und 6. Jede Direktive hat genau eine Form; alles Fehlende und alles Zusätzliche außer
+  Kommentaren ist ein Fehler.
+- **B:** Fehler auf Zeile 1, 3 und 6. Wie A, aber hinter `#else`, `#endif`, `#default` und `#switch-end` darf weiterer
+  Text stehen und wird überlesen.
+- **C:** Fehler nur auf Zeile 1. Nur Fehlendes ist ein Fehler, Zusätzliches wird überlesen.
+
+**Empfehlung:** A. Eine Regel ohne Ausnahme, und Code hinter `#case(win)` geht nicht still verloren. Statt `#endif A`
+schreibt man `#endif // A`. Unter C müsste `conditionals.ipp:31` geändert werden.
+**C++:** wie A: "a preprocessing token cannot follow a #else or #endif directive" ([cpp.cond]). Clang gibt dafür nur
+eine Warnung.
+
+**Antwort (26.12.2026):** A (Wortlaut: "S21 A").
+
+*Folgerung des Bauenden:* Das sind die Formen (`NAME` und `VALUE` sind Platzhalter für einen Namen):
+- `#define NAME`, wenn hinter `NAME` nicht direkt ein `(` steht (S27); dahinter beliebig viele Tokens, auch keins;
+- `#define NAME(`, dann null oder mehr Parameternamen mit je einem `,` zwischen zweien, dann `)`, dahinter beliebig viele
+  Tokens, auch keins;
+- `#undef NAME`, `#ifdef NAME`, `#ifndef NAME`, `#switch-start NAME`;
+- `#case(VALUE)`;
+- `#else`, `#endif`, `#default`, `#switch-end`;
+- `#error`, dahinter genau ein String oder Textblock (ob auch einer mit `u8` davor, legt die Spec nicht fest).
+
+Ein Direktivenname zählt bei "beliebig viele Tokens" nicht mit: Mitten in der Zeile ist er ein Fehler (L9, Punkt 2), und am
+Anfang einer fortgesetzten Zeile gilt S38.
+
+### S22 – Was gilt für den Block hinter einem fehlerhaften `#ifdef` oder `#switch-start`?
+
+Dass Zeile 1 im Beispiel ein Fehler ist, entscheidet S21. Offen ist, was mit den Zeilen dahinter geschieht. In der
+Java-Version gibt es dazu keine Frage.
+
+```
+#ifdef               (Zeile 1)
+#error "a"           (Zeile 2)
+#else                (Zeile 3)
+#error "b"           (Zeile 4)
+#endif               (Zeile 5)
+```
+
+- **A:** Fehler nur auf Zeile 1. Der Block gehört zum fehlerhaften `#ifdef`, und alle seine Zweige fallen weg.
+- **B:** Fehler auf Zeile 1 und Zeile 4. Der Block gehört dazu, und es gilt der `#else`-Zweig, als wäre der Name nicht
+  definiert.
+- **C:** Fehler auf Zeile 1 bis 5. Das fehlerhafte `#ifdef` öffnet keinen Block; `#else` und `#endif` stehen dann
+  allein.
+
+**Empfehlung:** A. Ein Schreibfehler ergibt genau einen Fehler. C widerspricht den Tests (`conditionals.ipp:28`, `:32`,
+`switch.ipp:6`, `:7`).
+**C++:** Der Standard regelt es nicht. Clang verwirft ohne Namen den ganzen Block, wie A (im Quelltext gelesen); bei
+`#ifndef A B` gibt es nur eine Warnung und wertet `A` aus.
+
+**Antwort (26.12.2026):** A (Wortlaut: "S22 A").
+
+*Folgerung des Bauenden:* Dasselbe gilt für jede andere fehlerhafte Direktive am Anfang ihrer Zeile (Spec 16.1), die einen
+Block öffnet, z.B. `#switch-start Colour`, `#ifdef Target` und `#ifndef A B`. Offen ist es in einem Makro-Aufruf (S30
+Teil 4) und in einer fortgesetzten Zeile (S38). Zu einem `#ifdef` mitten in der Zeile und zu den übrigen Direktiven siehe
+S40.
+
+### S23 – Darf ein Makro-Argument leer sein?
+
+Spec 16.4: "A macro with parameters needs exactly as many arguments as it has parameters." Ob "nichts" ein Argument ist,
+sagt sie nicht. In der Java-Version gibt es dazu keine Frage.
+
+**Teil 1 – Aufruf.**
+
+```
+#define CALL(f, a) f(a)      (Zeile 1)
+#define ID(x) x              (Zeile 2)
+fn start() {                 (Zeile 3)
+  CALL(stop, );              (Zeile 4)
+  stop(ID());                (Zeile 5)
+}
+```
+
+`stop` ist eine Funktion ohne Parameter.
+
+- **A:** Fehler auf Zeile 4 und 5. Jedes Argument braucht mindestens ein Token.
+- **B:** Fehler nur auf Zeile 5. `ID()` hat kein Argument; hinter einem Komma darf ein Argument leer sein.
+- **C:** Kein Fehler. Beide Aufrufe ergeben `stop();`.
+
+**Empfehlung:** A. Ein vergessenes Argument fällt sofort auf. Der Test `invalid/preprocessor/macros.ipp:10` (`SQUARE()`)
+schließt C aus.
+**C++:** wie C ([cpp.replace.general]: "including those arguments consisting of no preprocessing tokens").
+
+**Teil 2 – Definition.** Darf die Parameterliste leer sein?
+
+```
+#define ONE() 1              (Zeile 1)
+const i32 A = ONE();         (Zeile 2)
+```
+
+- **A:** Ja. Kein Fehler; `ONE` hat null Parameter und wird mit null Argumenten aufgerufen.
+- **B:** Nein. Fehler auf Zeile 1.
+
+**Empfehlung:** A. Die Regel "genau so viele Argumente wie Parameter" passt ohne Ausnahme. **C++:** wie A.
+
+**Antwort (26.12.2026):** A für beide Teile (Wortlaut: "S23 A"; der Bauende hat danach geschrieben, dass er das als A
+für beide Teile versteht, und der Besitzer hat nicht widersprochen).
+
+*Folgerung des Bauenden:* Gezählt wird, was im Aufruf steht, wie bei S28 Teil 2. Mit `#define EMPTY` ist `ID(EMPTY)` also
+kein Fehler, auch nicht im Ersatztext eines Makros. Offen ist nur, was gilt, wenn ein Argument dort erst durch das Einsetzen
+eines Parameters leer wird (S42).
+
+### S24 – Prüfen die späteren Stufen weiter, wenn eine frühere einen Fehler findet?
+
+Der Compiler prüft in der Reihenfolge Lexer, Präprozessor, Parser, Analyzer. Kein Dokument sagt, ob der Präprozessor
+nach einem Fehler des Lexers noch läuft. In der Java-Version gibt es dazu keine Frage.
+
+```
+const i32 a = 100_;      (Zeile 1)   Fehler des Lexers
+#ifdef                   (Zeile 2)   Fehler des Präprozessors
+#endif                   (Zeile 3)
+const i32 ok = 1;        (Zeile 4)
+const i32 b = ;          (Zeile 5)   Fehler des Parsers
+```
+
+- **A:** Fehler auf Zeile 1, 2 und 5. Lexer, Präprozessor und Parser laufen immer.
+- **B:** Fehler auf Zeile 1 und 2. Der Präprozessor läuft immer, der Parser nur, wenn es bis dahin keinen Fehler gab.
+- **C:** Fehler nur auf Zeile 1. Nach der ersten Stufe mit einem Fehler ist Schluss.
+
+Der Analyzer ist hier nicht gemeint; ob er nach einem Fehler des Parsers läuft, ist eine eigene, spätere Frage.
+**Empfehlung:** A. Man sieht alle Fehler auf einmal, und die Optionen von S12 und S14 setzen es schon voraus. Nachteil:
+Ein Fehler des Lexers kann Folgefehler ergeben. In `#define X 100_` bleibt `X` ohne Ersatztext, und jede Benutzung von
+`X` kann einen weiteren Fehler ergeben.
+**C++:** GCC und Clang melden Fehler aller Stufen zusammen (Kenntnisstand, nicht ausgeführt).
+
+**Antwort (26.12.2026):** A (Wortlaut: "S24 A").
+
+*Hinweis:* In der Fassung, die dem Besitzer vorlag, fehlte die Zeile `const i32 ok = 1;`. Der Lexer liefert für `100_` kein
+Token; der Parser meldet deshalb schon in Zeile 1 einen Fehler und nach der Regel aus L2 keinen weiteren, bis er ein `;`
+oder `}` gelesen hat, das er nicht übersprungen hat. Ohne diese Zeile hätte er den Fehler in der letzten Zeile also nicht
+gemeldet. Was A bedeutet, ist in beiden Fassungen dasselbe: Alle drei Stufen laufen.
+
+*Folgerung des Bauenden:* Für eine Datei mit ungültigem UTF-8 gilt weiter S3: genau ein Fehler, und keine weitere Stufe
+prüft sie.
+
+### S25 – Wird ein Makro in seinem eigenen Argument ersetzt?
+
+Spec 16.4: "A macro is not replaced again inside its own replacement." Ein Argument steht nach dem Einsetzen in der
+Ersetzung.
+
+```
+#define SQUARE(x) ((x) * (x))         (Zeile 1)
+const i32 A = SQUARE(SQUARE(2));      (Zeile 2)
+```
+
+- **A:** Kein Fehler, `A` ist 16. Das Argument wird ersetzt, bevor es eingesetzt wird.
+- **B:** Fehler auf Zeile 2. Das innere `SQUARE` bleibt stehen, und eine Funktion `SQUARE` gibt es nicht.
+
+**Empfehlung:** A. So liest man den Aufruf, und der Satz der Spec verhindert weiterhin eine Ersetzung ohne Ende.
+**C++:** wie A ([cpp.subst]: Argumente sind "completely macro replaced before being substituted").
+
+**Antwort (26.12.2026):** A (Wortlaut: "S25 A").
+
+### S26 – Wann werden Makros im Ersatztext ersetzt?
+
+Spec 16.4: "A `#define` is valid from its line to the end of the file." Das `B` in Zeile 1 steht vor der Definition von
+`B`.
+
+```
+#define A B                (Zeile 1)
+#define B 1                (Zeile 2)
+const i32 X = A;           (Zeile 3)
+```
+
+- **A:** Kein Fehler, `X` ist 1. Ersetzt wird dort, wo `A` benutzt wird, mit den Makros, die dort gelten.
+- **B:** Fehler auf Zeile 3. Der Ersatztext wird in Zeile 1 festgelegt; `B` ist dort noch kein Makro und bleibt stehen.
+
+Dieselbe Antwort gilt, wenn `B` zwischen `#define A B` und der Benutzung mit `#undef` und `#define` einen anderen Wert
+bekommt: Unter A gilt der neue, unter B der alte.
+**Empfehlung:** A. Die Reihenfolge der `#define`-Zeilen ist dann gleichgültig. **C++:** wie A ([cpp.rescan]).
+
+**Antwort (26.12.2026):** A (Wortlaut: "S26 A").
+
+### S27 – Zählt ein Leerzeichen zwischen dem Makro-Namen und `(`?
+
+Spec 2.1 sagt, dass Leerraum außer dem Trennen von Tokens keine Bedeutung hat. Dann wäre `NEG (` dasselbe wie `NEG(`. PR
+#14 enthält ein Beispiel, das A entspricht, aber keine Regel.
+
+```
+#define NEG (-1)           (Zeile 1)
+const i32 A = NEG;         (Zeile 2)
+```
+
+- **A:** Kein Fehler, `A` ist -1. Eine Parameterliste beginnt nur, wenn `(` direkt hinter dem Namen steht.
+- **B:** Fehler auf Zeile 1. `(` beginnt immer eine Parameterliste, und `-1` ist kein Name.
+
+Bei der Benutzung (`SQUARE (2)`) ist Leerraum unter beiden Optionen erlaubt.
+**Empfehlung:** A. Ersatztext in Klammern ist üblich. **C++:** wie A ([cpp.pre]: "a ( character not immediately preceded
+by whitespace").
+
+**Antwort (26.12.2026):** A (Wortlaut: "S27 A").
+
+*Folgerung des Bauenden:* Ein Kommentar zwischen dem Namen und `(` zählt wie ein Leerzeichen (Spec 2.1).
+
+### S28 – Welche Kommas trennen die Argumente eines Makros?
+
+Spec 16.4: "A macro with parameters needs exactly as many arguments as it has parameters." Welches `,` in einem Aufruf
+zwei Argumente trennt, sagt die Spec nicht. In der Java-Version gibt es dazu keine Frage.
+
+**Teil 1 – Kommas innerhalb weiterer Klammern.**
+
+```
+#define FIRST(a, b) a                (Zeile 1)
+fn f() {                             (Zeile 2)
+  i32 p = FIRST(g(1, 2), 3);         (Zeile 3)
+  i32[] q = FIRST({1, 2}, 3);        (Zeile 4)
+  i32 r = FIRST(h<i32, i64>(1), 3);  (Zeile 5)
+}
+```
+
+- **A:** Fehler auf Zeile 5. Ein `,` trennt nicht, wenn es innerhalb des Aufrufs in einem weiteren Paar `( )`, `[ ]`
+  oder `{ }` steht.
+- **B:** Fehler auf Zeile 4 und 5. Ein `,` trennt nur dann nicht, wenn es innerhalb des Aufrufs in einem weiteren Paar
+  `( )` steht.
+- **C:** Fehler auf Zeile 3, 4 und 5. Jedes `,` trennt.
+
+Spitze Klammern zählen unter keiner Option, weil `<` auch "kleiner" heißen kann.
+**Empfehlung:** A. Ein Array-Literal darf dann direkt im Aufruf stehen. **C++:** wie B ([cpp.replace.general]: "between
+matching inner parentheses do not separate arguments").
+
+**Teil 2 – Kommas aus einem Makro.**
+
+```
+#define FIRST(a, b) a                (Zeile 1)
+#define PAIR 1, 2                    (Zeile 2)
+const i32 X = FIRST(PAIR);           (Zeile 3)
+```
+
+- **A:** Fehler auf Zeile 3. Gezählt wird, was im Aufruf steht: ein Argument.
+- **B:** Kein Fehler, `X` ist 1. Gezählt wird nach dem Ersetzen von `PAIR`.
+
+**Empfehlung:** A. Man sieht am Aufruf, wie viele Argumente er hat. **C++:** wie A.
+
+**Rückfragen (26.12.2026):** "S28 Die antwort zur frage ist wahrscheinlich missverständlich formuliert und somit unklar.
+Deutlicher definieren." und "Genau diese Formulierung ist mir unklar: "Kommas innerhalb von ( ), [ ] und { } teilen
+nicht." man kann es auch so lesen mit punkt anstatt komma. Also was genau ist gemeint". Der Bauende hat danach erklärt,
+dass das Zeichen `,` zwischen zwei Argumenten gemeint ist, und zu beiden Teilen gesagt, welche Option C/C++ entspricht
+(Teil 1 B, Teil 2 A).
+
+**Antwort (26.12.2026):** Teil 1 B, Teil 2 A (Wortlaut: "mache es wie in c/c++").
+
+*Folgerung des Bauenden:* Steht der Aufruf im Ersatztext eines Makros, zählen die `,`, die dort nach dem Einsetzen der
+Argumente stehen, wie in C/C++. Mit `FIRST` und `PAIR` aus Teil 2 und `#define PASS(x) FIRST(x)` wird `PASS(PAIR)` zu
+`FIRST(1, 2)` und dann zu `1`.
+
+*Hinweis:* Vor der Antwort stand im Chat, dass unter B eine zusätzliche runde Klammer hilft. Für Zeile 5 stimmt das. Für
+ein Array-Literal stimmt es nicht: Nach Spec 8 steht es nur direkt hinter `=` oder nach `new`, also nicht allein in `( )`. Ein
+Array-Literal mit mehreren Elementen lässt sich unter B über ein Makro übergeben: `#define LIST {1, 2}` und `FIRST(LIST,
+3)`.
+
+### S29 – Was gilt für ein Makro mit Parametern ohne `(` dahinter?
+
+Spec 16.4: "A macro with parameters needs exactly as many arguments as it has parameters." Ob das auch gilt, wenn hinter dem
+Namen kein `(` steht, sagt sie nicht.
+
+```
+#define SQUARE(x) ((x) * (x))     (Zeile 1)
+const i32 SQUARE = 5;             (Zeile 2)
+#define S SQUARE                  (Zeile 3)
+const i32 B = S(2);               (Zeile 4)
+```
+
+**Teil 1 – Zeile 2.**
+- **A:** Fehler. Hinter dem Namen eines Makros mit Parametern muss immer ein `(` stehen. Woher das `(` kommen darf, sagt
+  Teil 2.
+- **B:** Kein Fehler. Ohne `(` ist `SQUARE` ein gewöhnlicher Name.
+
+**Teil 2 – Zeile 4.** Der Ersatztext von `S` endet mit `SQUARE`, das `(` steht erst dahinter im Code.
+- **A:** Kein Fehler, `B` ist 4. Das `(` darf von dort kommen.
+- **B:** Fehler. Der Aufruf muss ganz im selben Text stehen.
+
+Die Antwort zu Teil 2 gilt auch, wenn nur das `)` erst hinter dem Makro steht und wenn der Name ein Argument ist: Mit
+`#define CALL(f, a) f(a)` ist `CALL(SQUARE, 2)` unter A 4 und unter B ein Fehler.
+**Empfehlung:** Teil 1 A, ein vergessenes `(` fällt dann sofort auf. Teil 2 A, ein Makro darf dann einen anderen Namen
+bekommen. **C++:** Teil 1 wie B, Teil 2 wie A.
+
+### S30 – Was gilt für eine Direktive mitten in einem Makro-Aufruf und für einen Aufruf ohne `)`?
+
+Spec 16.4: "A macro with parameters needs exactly as many arguments as it has parameters." Spec 16.1: "A directive is the
+first token on its line". Zu einer Direktive zwischen den Argumenten und zu einem fehlenden `)` sagt die Spec nichts.
+
+```
+#define ADD(a, b) ((a) + (b))     (Zeile 1)
+const i32 X = ADD(1,              (Zeile 2)
+#define K 2                       (Zeile 3)
+  2);                             (Zeile 4)
+const i32 Y = ADD(1               (Zeile 5)
+const i32 Z = 3;                  (Zeile 6, letzte Zeile)
+```
+
+Die Optionen nennen nur die Fehler des Präprozessors. Was der Parser an der Stelle eines fehlerhaften Aufrufs liest, fragt
+S41.
+
+**Teil 1 – Zeile 3.**
+- **A:** Fehler auf Zeile 3. Die Direktive wirkt nicht; der Aufruf geht in Zeile 4 weiter.
+- **B:** Kein Fehler. Die Direktive wirkt, und `X` ist 3.
+
+**Teil 2 – fehlendes `)`.**
+- **A:** Fehler auf Zeile 5, wo der Aufruf beginnt.
+- **B:** Fehler auf Zeile 6, wo das letzte Token der Datei steht.
+
+**Teil 3 – beides zusammen.** `LOGGING` ist definiert, `ADD` wie oben:
+
+```
+#ifdef LOGGING                    (Zeile 1)
+const i32 W = ADD(1;              (Zeile 2)
+#endif                            (Zeile 3, letzte Zeile)
+```
+
+- **A:** Fehler nur auf der Zeile, die Teil 2 festlegt: Zeile 2 bei Teil 2 A, Zeile 3 bei Teil 2 B. Fehlt das `)`, gelten
+  die Direktiven dahinter wie sonst.
+- **B:** Dazu Fehler auf Zeile 1 und Zeile 3. `#endif` steht mitten im Aufruf und ist wie bei Teil 1 A ein Fehler; das
+  `#ifdef` bleibt offen.
+
+**Teil 4 – ein ganzer Block im Aufruf.** `ADD` wie oben:
+
+```
+const i32 V = ADD(1,              (Zeile 1)
+#ifdef LOGGING                    (Zeile 2)
+  2                               (Zeile 3)
+#endif                            (Zeile 4)
+  );                              (Zeile 5)
+```
+
+- **A:** Fehler auf Zeile 2 und Zeile 4. Beide Direktiven wirken nicht; der Aufruf ist `ADD(1, 2)`.
+- **B:** Fehler auf Zeile 2 und dazu ein Fehler, weil das zweite Argument leer ist (seine Zeile legt S31 Teil 4 fest). Das
+  `#ifdef` öffnet einen Block, der wie bei S22 ganz wegfällt.
+
+Teil 3 und Teil 4 sind nur wichtig, wenn Teil 1 mit A beantwortet wird.
+**Empfehlung:** Teil 1 A, weil sonst unklar ist, ob das Makro vor oder nach der Direktive gilt. Teil 2 A, wie bei einem
+nie geschlossenen `#ifdef`. Teil 3 A, ein vergessenes `)` ergibt dann genau einen Fehler.
+Teil 4 A, für jede Direktive im Aufruf gilt dann dieselbe Regel.
+**C++:** Teil 1 wie A ([cpp.replace.general]: "the program is ill-formed"). Teil 2 bis 4: Fehler, die Zeilen legt der
+Standard nicht fest.
+
+### S31 – Auf welcher Zeile steht ein Fehler, wenn mehrere Zeilen beteiligt sind?
+
+Spec 16.4: "An error inside replaced tokens points to where the macro is used and where it is defined." PR #14 (20.1):
+"on the line where the macro is used and also names the line where the macro is defined".
+
+```
+#define ID(x) x              (Zeile 1)
+#define BAD ID(1, 2)         (Zeile 2)
+const i32 A = BAD;           (Zeile 3)
+const i32 B = ID(            (Zeile 4)
+  missing);                  (Zeile 5)
+#switch-start Target         (Zeile 6)
+#case( \                     (Zeile 7)
+  windoze)                   (Zeile 8)
+#switch-end                  (Zeile 9)
+```
+
+`missing` ist nicht deklariert.
+
+- **Teil 1 – Makro in einem Makro** (`ID` hat ein Argument zu viel): **A:** Zeile 3, wo der Code das äußere Makro
+  benutzt. **B:** Zeile 2, wo `ID` steht.
+- **Teil 2 – Fehler in einem Argument:** **A:** Zeile 4, wo das Makro steht. **B:** Zeile 5, wo `missing` steht.
+- **Teil 3 – fortgesetzte Direktive:** **A:** Zeile 7, wo die Direktive beginnt. **B:** Zeile 8, wo `windoze` steht.
+  Fehlt etwas, z.B. der Name hinter `#ifdef \`, gilt unter B die letzte Zeile der Direktive.
+  Unter jeder Option gilt: Ein doppelt definiertes Makro ist ein Fehler auf der Zeile des zweiten `#define`, ein nicht
+  geschlossener Block einer auf der Zeile der Direktive, die ihn öffnet (Test-README, L2). Für einen Direktivennamen in
+  einer fortgesetzten Zeile gilt S38.
+- **Teil 4 – falsche Zahl von Argumenten oder leeres Argument (S23) in einem Aufruf über mehrere Zeilen,** z.B. `ID(1,` in
+  einer Zeile und `2)` in der nächsten: **A:** die Zeile, auf der der Aufruf beginnt. **B:** die Zeile, auf der das
+  erste überzählige Argument beginnt; bei einem leeren Argument die Zeile des `,` oder `)` dahinter; fehlt ein Argument, die
+  Zeile des `)`.
+
+**Empfehlung:** Teil 1 A (die Meldung nennt Zeile 2 zusätzlich), Teil 2 B, Teil 3 B, Teil 4 A, weil die falsche Zahl den
+ganzen Aufruf betrifft. Zu Teil 2 und 3: Bei S2 hat der Besitzer ebenfalls die Zeile gewählt, auf der der Fehler steht.
+**C++:** Der Standard legt keine Zeilen fest.
+
+### S32 – Welche Namen dürfen Makros und ihre Parameter haben?
+
+Spec 16.4 nennt ein Makro "a name replaced by tokens". Spec 16.2 sagt über `Target` und `Arch`: "they cannot be defined or
+undefined". Ob ein Schlüsselwort ein solcher Name ist und was für Parameter gilt, sagt die Spec nicht.
+
+```
+#define if 1                 (Zeile 1)
+#define F(a, a) a            (Zeile 2)
+#define G(Target) Target     (Zeile 3)
+const i32 Target = 1;        (Zeile 4)
+```
+
+**Teil 1 – Schlüsselwörter (Zeile 1).** Dieselbe Antwort gilt für Parameter und für `#undef`, `#ifdef` und `#ifndef`.
+- **A:** Fehler auf Zeile 1. Makros und Parameter heißen wie Variablen, also nie wie ein Schlüsselwort.
+- **B:** Kein Fehler. Das Makro ersetzt das Schlüsselwort.
+
+**Teil 2 – derselbe Parametername zweimal (Zeile 2).**
+- **A:** Fehler auf Zeile 2.
+- **B:** Kein Fehler. Es gilt der letzte Parameter dieses Namens.
+
+**Teil 3 – `Target` und `Arch` (Zeile 3 und 4).**
+- **A:** Fehler auf Zeile 3. Ein Parameter darf nicht so heißen; außerhalb von Direktiven sind es gewöhnliche Namen.
+- **B:** Kein Fehler. Verboten sind beide Namen nur direkt hinter `#define`, `#undef`, `#ifdef` und `#ifndef` (Spec 16.2;
+  F35 Teil b und L9).
+- **C:** Fehler auf Zeile 3 und 4. Beide Namen sind überall reserviert.
+
+**Empfehlung:** A für alle drei Teile. Der Code bedeutet dann, was dort steht, und eine Klasse darf `Target` heißen.
+**C++:** Schlüsselwörter und doppelte Parameter sind verboten ([cpp.replace.general]); Clang warnt bei Schlüsselwörtern
+nur.
+
+### S33 – Was ergibt ein Makro ohne Ersatztext im Code?
+
+Spec 16.4 nennt `#define LOGGING` "a switch for #ifdef".
+
+```
+#define PUBLIC               (Zeile 1)
+PUBLIC const i32 A = 1;      (Zeile 2)
+```
+
+- **A:** Kein Fehler. `PUBLIC` wird durch nichts ersetzt.
+- **B:** Fehler auf Zeile 2. Ein solcher Name dient nur `#ifdef` und `#ifndef`.
+
+**Empfehlung:** A. Es ist dieselbe Regel wie für jedes Makro, nur mit null Tokens. **C++:** wie A.
+
+**Rückfrage (26.12.2026):** "S33 Wie ist das in c/c++?" Antwort des Bauenden: wie A, mit einem Beispiel (`#define
+EXPORT` ohne Ersatztext).
+
+**Antwort (26.12.2026):** A (Wortlaut: "mache es wie in c/c++"). *Folgerung des Bauenden:* Der Satz stand direkt hinter
+einer Erklärung zu S28; der Bauende bezieht ihn auch auf S33, weil der Besitzer dort nach C/C++ gefragt hatte. Der Bauende
+hat das danach zweimal im Chat geschrieben, und der Besitzer hat nicht widersprochen.
+
+### S34 – Welche Fehler werden in einem weggelassenen Zweig gemeldet?
+
+Spec 16.4: "Dropped branches only need to consist of valid tokens. Names and types are not checked there." `OFF` ist
+nicht definiert:
+
+```
+#ifdef OFF                   (Zeile 1)
+const f64 BIG = 1e999;       (Zeile 2)
+#ifdef                       (Zeile 3)
+#endif                       (Zeile 4)
+#define Target 1             (Zeile 5)
+#endif                       (Zeile 6)
+```
+
+**Teil 1 – Zeile 2.** Spec 2.5 nennt `1e999` einen Fehler, weil die Zahl zu groß ist; die Tests melden ihn erst im
+Parser. Dasselbe gilt für `u8"\uD83D"`.
+- **A:** Kein Fehler. Der Wert eines Literals wird nur in Code geprüft, der übrig bleibt.
+- **B:** Fehler auf Zeile 2.
+
+**Teil 2 – Zeile 3 und 5.**
+- **A:** Kein Fehler. In einem weggelassenen Zweig zählt nur, welche Blöcke geöffnet und geschlossen werden.
+- **B:** Fehler auf Zeile 3 und Zeile 5. Direktiven werden überall geprüft; nur wirken sie dort nicht. Das ist mehr, als der
+  zitierte Satz verlangt.
+
+Gemeint sind nur Direktiven innerhalb des Zweigs. `#else`, `#endif`, `#case`, `#default` und `#switch-end` des Blocks, zu
+dem der Zweig gehört, stehen nicht in ihm und werden immer geprüft. In einem Block, der nach S22 ganz wegfällt, gilt für
+`#else`, `#case` und `#default` dieselbe Antwort wie zu Teil 2, z.B. für `#case(windoze)` hinter `#switch-start Colour`.
+Das `#endif` oder `#switch-end`, das ihn schließt, wird immer geprüft: Nach der Antwort auf S21 ist `#endif A` hinter
+`#ifndef A B` ein Fehler. (Für `#switch-end` ist das eine Folgerung des Bauenden.)
+
+Ein unbekannter Direktivenname wie `#foo` ist unter jeder Option auch dort ein Fehler (Spec 2.10).
+**Empfehlung:** A für beide Teile. Was wegfällt, wird nicht geprüft. **C++:** wie A ([cpp.cond]: "directives are
+processed only through the directive name").
+
+### S35 – Ist `#undef` eines unbekannten Namens ein Fehler?
+
+Spec 16.4: "Defining a name that is already defined is an error; `#undef NAME` removes it first." Was gilt, wenn der Name
+nicht definiert ist, sagt sie nicht.
+
+```
+#undef X                     (Zeile 1)
+#define X 1                  (Zeile 2)
+```
+
+- **A:** Kein Fehler. `#undef` stellt nur sicher, dass `X` danach nicht definiert ist.
+- **B:** Fehler auf Zeile 1. Es gibt nichts zu entfernen.
+
+**Empfehlung:** A. Eine Datei kann damit vor einem `#define` sicher aufräumen. **C++:** wie A ([cpp.scope]: "It is
+ignored").
+
+### S36 – Werden Makros in `#switch-start` und `#case` ersetzt?
+
+Spec 16.3: "An unknown name or value and the same value twice are errors." Ob ein Makro dort vorher ersetzt wird, sagt sie
+nicht.
+
+```
+#define T Target             (Zeile 1)
+#switch-start T              (Zeile 2)
+#switch-end                  (Zeile 3)
+#define win 5                (Zeile 4)
+#switch-start Target         (Zeile 5)
+#case(win)                   (Zeile 6)
+#switch-end                  (Zeile 7)
+```
+
+- **A:** Fehler auf Zeile 2. In Direktivenzeilen wird nichts ersetzt; `T` ist nicht `Target`. Zeile 6 ist richtig.
+- **B:** Fehler auf Zeile 6. Es wird ersetzt: Zeile 2 ist richtig, und Zeile 6 heißt `#case(5)`.
+
+**Empfehlung:** A. Welcher Zweig gilt, sieht man dann an der Zeile selbst. **C++:** wie A, außer wo es anders dasteht,
+z.B. bei `#if` ([cpp.pre]).
+
+### S37 – Darf ein Import aus einem Makro kommen?
+
+Nach der Antwort auf S7 ist `<…>` hinter `import` und `from` Text. Der Lexer erkennt das, bevor Makros ersetzt werden.
+
+```
+#define P <a.ipp>            (Zeile 1)
+#define I import             (Zeile 2)
+import P;                    (Zeile 3)
+import "b.ipp";              (Zeile 4)
+I "c.ipp";                   (Zeile 5)
+```
+
+Alle drei Module gibt es.
+
+- **A:** Fehler auf Zeile 3. Ein Pfad mit `<…>` muss direkt hinter einem geschriebenen `import` oder `from` stehen; auch
+  `I <c.ipp>;` ist ein Fehler. Zeile 5 ist richtig.
+- **B:** Kein Fehler. Beides darf aus einem Makro kommen. Ein Pfad wie `<geometry/3D.ipp>` ginge in Zeile 1 trotzdem
+  nicht, weil der Lexer `3D` dort als falsche Zahl meldet.
+- **C:** Fehler auf Zeile 3 und 5. Ein Import steht immer ganz im Text.
+
+**Empfehlung:** A. Sie folgt aus S7 und braucht für Zeile 5 keine Ausnahme von der Makro-Ersetzung.
+**C++:** anders als alle drei: Der Dateiname darf aus einem Makro kommen, das Wort `import` nicht ([cpp.import],
+[cpp.pre]).
+
+### S38 – Was bedeutet ein Direktivenname in einer fortgesetzten Zeile?
+
+Nach F35 Teil a (Wortlaut bei L6) setzt die nächste Zeile hinter einem `\` am Zeilenende die Direktive fort. Zeile 2 im
+Beispiel gehört also zu `#define`. Offen ist, was `#undef` dort bedeutet.
+
+```
+#define A 1 \                (Zeile 1)
+#undef A                     (Zeile 2)
+```
+
+- **A:** Fehler auf Zeile 2. Die Zeile gehört zu `#define`, und eine Direktive darf nicht in einer anderen stehen. Das
+  `#undef` wirkt nicht. Ein `#ifdef` dort öffnet also keinen Block, und ein `#endif` dahinter steht allein. Ob
+  `#define A 1` trotzdem gilt, legt S40 Teil 5 fest.
+- **B:** Kein Fehler. `#undef A` gehört zum Ersatztext von `A`; `A` bleibt definiert.
+
+**Empfehlung:** A. Ein versehentliches `\` fällt dann sofort auf, und ein Direktivenname steht nie im Ersatztext.
+**C++:** wie B; die Zeilen werden verbunden.
+
+### S39 – Randformen von `#switch-start` (F220)
+
+F220 steht in PR #14 mit drei Teilen, ohne Antwort; empfohlen ist dort jeweils A. F220 Teil 3 hat nur die Optionen A und B
+und nennt keine Fehlerzeilen. Die Zeilen, das dritte Beispiel und Option C von Teil 3 sind hier ergänzt.
+
+**Teil 1 – Verschachtelung.**
+
+```
+#switch-start Target         (Zeile 1)
+#case(win)                   (Zeile 2)
+#switch-start Arch           (Zeile 3)
+#case(x86_64)                (Zeile 4)
+#switch-end                  (Zeile 5)
+#switch-end                  (Zeile 6)
+```
+
+- **A:** Erlaubt. `#case`, `#default` und `#switch-end` gehören zum innersten offenen `#switch-start`. **B:** Fehler auf
+  Zeile 3.
+
+**Teil 2 – Tokens vor dem ersten `#case` oder `#default`.**
+
+```
+#switch-start Target         (Zeile 1)
+const i32 A = 1;             (Zeile 2)
+const i32 B = 2;             (Zeile 3)
+#case(win)                   (Zeile 4)
+#switch-end                  (Zeile 5)
+```
+
+- **A:** Ein Fehler, auf Zeile 2. **B:** Kein Fehler; beide Zeilen fallen weg. **C:** Kein Fehler; beide Zeilen gelten
+  für jedes Ziel.
+
+**Teil 3 – `#ifdef` über `#case`, `#default` oder `#switch-end` hinweg.** `LOGGING` ist definiert.
+
+```
+#switch-start Target         (Zeile 1)
+#case(win)                   (Zeile 2)
+#ifdef LOGGING               (Zeile 3)
+#case(unix)                  (Zeile 4)
+#endif                       (Zeile 5)
+#switch-end                  (Zeile 6)
+```
+
+Der zweite Fall ist ein `#ifdef`, das vor `#switch-start` beginnt:
+
+```
+#ifdef LOGGING               (Zeile 1)
+#switch-start Target         (Zeile 2)
+#case(win)                   (Zeile 3)
+#endif                       (Zeile 4)
+#switch-end                  (Zeile 5)
+```
+
+Der dritte Fall ist ein `#ifdef`, das erst hinter `#switch-end` schließt:
+
+```
+#switch-start Target         (Zeile 1)
+#case(win)                   (Zeile 2)
+#ifdef LOGGING               (Zeile 3)
+#switch-end                  (Zeile 4)
+#endif                       (Zeile 5)
+```
+
+- **A:** Fehler auf Zeile 4, in allen drei Beispielen. Dort ist noch ein anderer Block offen. Die Direktive wirkt nicht; im
+  zweiten und dritten Beispiel bleibt deshalb der Block aus Zeile 1 offen, und auch Zeile 1 ist ein Fehler.
+- **B:** Erlaubt. Beide Schachtelungen sind unabhängig.
+- **C:** Im ersten und dritten Beispiel Fehler auf Zeile 3 (nicht geschlossen) und Zeile 5 (steht allein), im zweiten auf
+  Zeile 2 (nicht geschlossen) und Zeile 5 (steht allein). Eine Direktive, die zum äußeren Block gehört, beendet den inneren.
+
+Dieselbe Antwort gilt für `#ifndef`, für `#default` statt `#case` und für `#else` statt `#endif`.
+
+**Empfehlung:** A für alle drei Teile. Blöcke stehen dann immer sauber ineinander.
+**C++:** kein `#switch`; `#if`-Blöcke müssen sauber geschachtelt sein.
+
+### S40 – Was bewirkt eine fehlerhafte Direktive, wenn S22 nicht gilt?
+
+Die Antwort auf S22 betrifft nur ein fehlerhaftes `#ifdef`, `#ifndef` oder `#switch-start` am Anfang seiner Zeile. In der
+Java-Version gibt es dazu keine Frage. Nicht gefragt ist nach `#else`, `#case`, `#default`, `#endif` und `#switch-end` ohne
+passenden offenen Block: Sie sind nur ein Fehler, und der Code dahinter gilt weiter; das verlangen `conditionals.ipp` und
+`switch.ipp`.
+
+```
+#ifdef OFF           (Zeile 1)
+#else                (Zeile 2)
+#else                (Zeile 3)
+#error "a"           (Zeile 4)
+#endif               (Zeile 5)
+#define N 1          (Zeile 6)
+#define N 1 +        (Zeile 7)
+const i32 X = N;     (Zeile 8)
+```
+
+`OFF` ist nicht definiert. Zeile 3 (zweites `#else`) und Zeile 7 (`N` ist schon definiert) sind unter jeder Option
+Fehler.
+
+**Teil 1 – der Zweig hinter dem zweiten `#else`.** Dieselbe Antwort gilt für den Zweig hinter einem fehlerhaften `#case`
+und hinter einem zweiten `#default` in einem offenen `#switch-start`. Ist eine Direktive nur wegen der Schachtelung ein
+Fehler (S39 Teil 3), gilt nicht dieser Teil, sondern die Antwort auf S39.
+- **A:** Kein weiterer Fehler. Der Zweig fällt weg.
+- **B:** Auch Zeile 4 ist ein Fehler. Der Text dahinter gehört zum Zweig davor, als stünde die fehlerhafte Direktive nicht
+  da. Gibt es davor keinen Zweig, z.B. bei einem fehlerhaften ersten `#case`, gilt für den Text S39 Teil 2.
+
+**Teil 2 – die zweite Definition.**
+- **A:** Kein weiterer Fehler. Die erste Definition bleibt, `X` ist 1.
+- **B:** Auch Zeile 8 ist ein Fehler. Die zweite Definition gilt, und hinter `+` fehlt ein Operand.
+
+**Teil 3 – `#default` hinter einem fehlerhaften `#case`.**
+
+```
+#switch-start Target         (Zeile 1)
+#case(windoze)               (Zeile 2)
+#default                     (Zeile 3)
+#error "unsupported target"  (Zeile 4)
+#switch-end                  (Zeile 5)
+```
+
+- **A:** Fehler nur auf Zeile 2. Ist ein `#case` fehlerhaft und passt kein anderes, fällt auch `#default` weg.
+- **B:** Fehler auf Zeile 2 und 4. Kein `#case` passt, also gilt `#default`.
+
+**Teil 4 – `#else`, `#default`, `#endif` und `#switch-end` mit Text dahinter (S21).** `OFF` ist nicht definiert:
+
+```
+#ifdef OFF           (Zeile 1)
+#else A              (Zeile 2)
+#error "a"           (Zeile 3)
+#endif A             (Zeile 4)
+```
+
+- **A:** Fehler auf Zeile 2 und 4. `#endif A` schließt den Block trotzdem; der Zweig hinter `#else A` fällt weg.
+- **B:** Fehler auf Zeile 2, 3 und 4. Beide Direktiven wirken, als stünde das `A` nicht da.
+- **C:** Fehler auf Zeile 1, 2 und 4. Keine von beiden wirkt; der Block bleibt offen. Zusammen mit S34 Teil 2 A widerspricht
+  das der Antwort auf S21: In deren Beispiel wäre Zeile 6 dann kein Fehler.
+
+**Teil 5 – `#undef` und `#define` mit falscher Form.** Dieselbe Antwort gilt für beide mitten in der Zeile. Sie gilt auch
+für ein `#define` oder `#undef`, in dem ein weiterer Direktivenname steht, mitten in der Zeile (`#define X 1 #undef A`) oder,
+wenn S38 mit A beantwortet wird, in einer fortgesetzten Zeile.
+
+```
+#define A 1          (Zeile 1)
+#undef A B           (Zeile 2)
+#define A 2          (Zeile 3)
+#define F(x 1        (Zeile 4)
+#ifdef F             (Zeile 5)
+#error "b"           (Zeile 6)
+#endif               (Zeile 7)
+```
+
+- **A:** Fehler auf Zeile 2, 3 und 4. Eine solche Direktive wirkt nicht.
+- **B:** Fehler auf Zeile 2, 4 und 6. Sie wirkt, soweit ihr Name lesbar ist.
+
+**Teil 6 – Direktiven für Blöcke mitten in der Zeile.** `A` ist definiert. Im ersten Beispiel ist Zeile 1 unter jeder
+Option ein Fehler, im zweiten Zeile 2:
+
+```
+const i32 C = 1; #ifdef A      (Zeile 1)
+#endif                         (Zeile 2)
+```
+
+```
+#ifdef A                       (Zeile 1)
+const i32 D = 1; #endif        (Zeile 2)
+```
+
+- **A:** Kein weiterer Fehler. Das `#ifdef` öffnet einen Block, der wie bei S22 ganz wegfällt, und das `#endif` schließt
+  den Block.
+- **B:** In beiden Beispielen Fehler auf Zeile 1 und 2. Das `#ifdef` öffnet keinen Block, und das `#endif` schließt keinen.
+
+Dieselbe Antwort gilt für `#ifndef` und `#switch-start` (wie `#ifdef`) und für `#switch-end` (wie `#endif`). Für `#else`,
+`#case` und `#default` heißt A: Der Zweig dahinter fällt weg. B heißt: Sie wirken nicht.
+
+**Empfehlung:** A für alle Teile. In Teil 1 bis 4 und 6 ergibt dann jeder Schreibfehler genau einen Fehler, wie bei S22. In
+Teil 5 ist A die einfachere Regel; sie kann einen Folgefehler ergeben.
+
+### S41 – Was liest der Parser an der Stelle eines fehlerhaften Makro-Aufrufs?
+
+Nach der Antwort auf S24 läuft der Parser auch nach einem Fehler des Präprozessors. Was er dort liest, wo ein Aufruf mit
+falscher Zahl von Argumenten, einem leeren Argument (S23) oder ohne `)` (S30) steht, sagt weder die Spec noch eine Antwort.
+Dasselbe gilt für den Namen eines Makros mit Parametern ohne `(` dahinter, wenn S29 Teil 1 mit A beantwortet wird. In der
+Java-Version gibt es dazu keine Frage.
+
+**Teil 1 – die Stelle des Aufrufs.**
+
+```
+#define ADD(a, b) ((a) + (b))     (Zeile 1)
+const i32 X =                     (Zeile 2)
+  ADD(1)                          (Zeile 3)
+;                                 (Zeile 4)
+```
+
+Zeile 3 ist unter jeder Option ein Fehler, weil `ADD` zwei Argumente braucht.
+
+- **A:** Kein weiterer Fehler. Wegen dieses Aufrufs meldet der Parser nichts.
+- **B:** Auch Zeile 4 ist ein Fehler. Der Aufruf fällt weg, und vor dem `;` fehlt ein Ausdruck.
+
+**Teil 2 – wie weit ein Aufruf ohne `)` reicht.** `ADD` wie oben:
+
+```
+const i32 Y = ADD(1               (Zeile 1)
+const i32 Z = 3;                  (Zeile 2)
+const i32 V = 4;                  (Zeile 3)
+const i32 W = ;                   (Zeile 4)
+```
+
+Der Fehler für das fehlende `)` steht auf der Zeile, die S30 Teil 2 festlegt. Die Optionen nennen nur weitere Fehler und
+setzen Teil 1 A voraus.
+- **A:** Keiner. Der Rest der Datei gehört zum Aufruf, und der Parser liest ihn nicht.
+- **B:** Fehler auf Zeile 4. Der Aufruf endet vor dem nächsten `;`, hier dem in Zeile 2, und der Parser liest dort weiter.
+
+**Empfehlung:** Teil 1 A. Ein Schreibfehler ergibt dann genau einen Fehler, wie bei S22. Teil 2 B. Man sieht dann auch die
+Fehler dahinter, wie bei S24. **C++:** Der Standard regelt beides nicht.
+
+### S42 – Darf ein Argument im Ersatztext eines Makros durch das Einsetzen leer werden?
+
+Nach S23 ist ein leeres Argument ein Fehler. Gezählt wird, was im Aufruf steht (S28 Teil 2). Steht der Aufruf im Ersatztext
+eines Makros, kann ein Argument erst durch das Einsetzen leer werden. Dazu sagen die Spec und die Antworten nichts. In der
+Java-Version gibt es dazu keine Frage.
+
+```
+#define EMPTY                (Zeile 1)
+#define ID(x) x              (Zeile 2)
+#define PASS(x) ID(x)        (Zeile 3)
+fn start() {                 (Zeile 4)
+  stop(PASS(EMPTY));         (Zeile 5)
+}                            (Zeile 6)
+```
+
+`stop` ist eine Funktion ohne Parameter. `PASS(EMPTY)` hat ein Argument. Nach dem Einsetzen steht im Ersatztext `ID()`.
+
+- **A:** Ein Fehler, wie bei einem geschriebenen `ID()`. Er steht auf der Zeile, die S31 Teil 1 festlegt: Zeile 5, wenn dort
+  A gewählt wird, und Zeile 3, wenn dort B gewählt wird.
+- **B:** Kein Fehler. Aus Zeile 5 wird `stop();`.
+
+**Empfehlung:** A. Für `ID()` gilt dann überall dieselbe Regel. **C++:** wie B, weil dort jedes Argument leer sein darf.

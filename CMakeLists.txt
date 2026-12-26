@@ -43,6 +43,10 @@ llvm_map_components_to_libnames(IPP_LLVM_LIBRARIES
   x86codegen x86asmparser x86desc x86info)
 target_link_libraries(ippc PRIVATE ${IPP_LLVM_LIBRARIES})
 
+# ---- Compiler libraries (docs/entwurf.md, section 6.1) -----------------------
+add_subdirectory(src/diagnostics)
+add_subdirectory(src/lexer)
+
 # ---- Tests (CTest) ----------------------------------------------------------
 enable_testing()
 include(cmake/SkippedTest.cmake)

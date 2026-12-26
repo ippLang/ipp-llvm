@@ -10,6 +10,7 @@ add_library(ipp-test-harness STATIC
   harness/ExitCode.cpp
   harness/HeaderComment.cpp
   harness/KnownDeviations.cpp
+  harness/LexerStageCheck.cpp
   harness/MarkerComparison.cpp
   harness/Markers.cpp
   harness/NotBuiltStageCheck.cpp
@@ -27,8 +28,8 @@ add_library(ipp-test-harness STATIC
   harness/Whitespace.cpp)
 target_include_directories(ipp-test-harness PUBLIC harness)
 ipp_use_llvm_headers(ipp-test-harness)
-# llvm_unreachable after a complete switch (docs/entwurf.md, section 9.1, rule 2).
-target_link_libraries(ipp-test-harness PUBLIC LLVMSupport)
+# llvm_unreachable after a complete switch (docs/entwurf.md, section 9.1, rule 2) and llvm::report_fatal_error.
+target_link_libraries(ipp-test-harness PUBLIC LLVMSupport PRIVATE ipp::lexer)
 
 add_executable(ipp-phase-test harness/PhaseTestMain.cpp)
 target_link_libraries(ipp-phase-test PRIVATE ipp-test-harness)
@@ -47,22 +48,57 @@ add_executable(ipp-unit-tests
   unit/FixedStageCheck.cpp
   unit/HeaderCommentTest.cpp
   unit/KnownDeviationsTest.cpp
+  unit/LexerStageCheckTest.cpp
   unit/MarkersTest.cpp
   unit/PhaseStageRuleTest.cpp
   unit/PhaseTestCase.cpp
   unit/PhaseTestOrderTest.cpp
   unit/PhaseTestStagesTest.cpp
   unit/StageChecksTest.cpp
+  unit/StagePipelineTest.cpp
   unit/StageRequirementTest.cpp
   unit/StageTest.cpp
   unit/TestFolderTest.cpp
   unit/TextFileTest.cpp
   unit/TextLinesTest.cpp
   unit/Utf8Test.cpp
-  unit/WhitespaceTest.cpp)
+  unit/WhitespaceTest.cpp
+  unit/diagnostics/DiagnosticReporterTest.cpp
+  unit/diagnostics/MessageOriginTest.cpp
+  unit/lexer/BrokenPreconditionTest.cpp
+  unit/lexer/CharacterLiteralsTest.cpp
+  unit/lexer/CommentsTest.cpp
+  unit/lexer/DirectiveNamesTest.cpp
+  unit/lexer/EscapeSequencesTest.cpp
+  unit/lexer/FloatingPointLiteralsTest.cpp
+  unit/lexer/IdentifiersTest.cpp
+  unit/lexer/ImportPathTest.cpp
+  unit/lexer/IntegerLiteralsTest.cpp
+  unit/lexer/KeywordsTest.cpp
+  unit/lexer/LexedText.cpp
+  unit/lexer/LexerStopTest.cpp
+  unit/lexer/LineContinuationTest.cpp
+  unit/lexer/LiteralChecks.cpp
+  unit/lexer/LongestMatchTest.cpp
+  unit/lexer/NumberEndTest.cpp
+  unit/lexer/NumberLiteralChecks.cpp
+  unit/lexer/NumberSeparatorsTest.cpp
+  unit/lexer/OperatorsTest.cpp
+  unit/lexer/QuotedLiteralChecks.cpp
+  unit/lexer/QuotedLiteralEndTest.cpp
+  unit/lexer/SourceCursorTest.cpp
+  unit/lexer/SourceFileTest.cpp
+  unit/lexer/StringLiteralsTest.cpp
+  unit/lexer/TextBlocksTest.cpp
+  unit/lexer/TokenLineTest.cpp
+  unit/lexer/TokenPositionTest.cpp
+  unit/lexer/TokenStartTest.cpp
+  unit/lexer/UnicodeCategoriesTest.cpp
+  unit/lexer/Utf8DecoderTest.cpp
+  unit/lexer/WhitespaceTest.cpp)
 target_include_directories(ipp-unit-tests PRIVATE unit)
 ipp_use_llvm_headers(ipp-unit-tests)
-target_link_libraries(ipp-unit-tests PRIVATE ipp-test-harness llvm_gtest_main llvm_gtest)
+target_link_libraries(ipp-unit-tests PRIVATE ipp-test-harness ipp::lexer llvm_gtest_main llvm_gtest)
 target_compile_definitions(ipp-unit-tests PRIVATE
   IPP_CURRENT_STAGE_FILE="${IPP_CURRENT_STAGE_FILE}"
   IPP_TEST_SCRATCH_DIR="${CMAKE_CURRENT_BINARY_DIR}/unit-test-scratch")

@@ -37,6 +37,8 @@ Nothing is copied, and nothing in the submodule is changed here.
       ipp-llvm/        main checkout (branch ipp-reference after the clone command above, main in older checkouts);
                        no work happens here
       ipp-llvm-m<n>/   Git worktree of the work branch ipp-m<n> of stage M<n>, for example ipp-llvm-m0
+      unicode-15.0.0/  DerivedGeneralCategory.txt of the Unicode Character Database 15.0.0; needed only to generate
+                       src/lexer/UnicodeTables.h again (command in the head comment of that file), not to build
 
 `<n>` stands for the number of a stage, from 0 to 12 inclusive.
 
@@ -64,8 +66,26 @@ that exist only there; `ctest` on the host then reports failures instead of skip
 
 ## Current state
 
-Stage M0 (setup). `src/main.cpp` is only an environment smoke test: it creates the LLVM IR for a `main` that returns
-42 and writes an object file. It is not the i++ compiler yet.
+Stage M1 (lexer). The lexer is complete except for the cases of the questions S2 to S19 (`docs/fragen.md`), whose answers
+are built in stage M2. These libraries exist:
+
+- `ipp::diagnostics` (`src/diagnostics/`): collects errors and warnings (`DiagnosticReporter`) and defines the type of a
+  position in the source text (`SourcePosition`).
+- `ipp::lexer` (`src/lexer/`): reads UTF-8 text (a byte order mark at the start of the file is skipped) into the tokens of
+  spec 2. Besides its kind, text and position, a token records what the preprocessor must know about its line
+  (`TokenLine` in `src/lexer/Token.h`), for example whether the line continues a directive after a `\`.
+  Outside comments and literals, the lexer reports an error and reads on at a character that belongs to no token (for
+  example `€`), at a `#` that does not begin a directive name, together with the name behind it (`#foo`), and at a `\`
+  that does not continue a directive. A malformed literal, for example `10_0` or `"a\q"`, also gives one error and no
+  token.
+
+  In some cases that the spec leaves open, the lexer still ends the process with `llvm::report_fatal_error` and the text
+  `open question S<n>`, where `<n>` stands for a number. Examples are a file that is not valid UTF-8 (S3), a character
+  that is unassigned in Unicode 15.0 (S6), the import path `<geometry/3D.ipp>` (S7) and the literal `1f_a` (S10). The
+  work plan, part 3, stage M1, *Offene Fragen*, lists the exact cases.
+
+`src/main.cpp` (program `ippc`) does not use these libraries. It is only an environment smoke test: it creates the LLVM
+IR for a `main` that returns 42 and writes an object file. It is not the i++ compiler yet.
 
 The current stage is in `tests/current-stage.txt`. `ctest --preset debug` runs these CTest tests:
 
@@ -77,18 +97,23 @@ The current stage is in `tests/current-stage.txt`. `ctest --preset debug` runs t
   code 77, the reason on standard output).
 - Phase tests `<phase>:<path>`, e.g. `lexer:valid/arrays.ipp`: one per `.ipp` file under `valid/` and `invalid/` of
   the submodule's test folder and per phase (lexer, preprocessor, parser, analyzer), run by `ipp-phase-test`
-  (`tests/harness/`). No part of the compiler pipeline exists yet, and every test file belongs to stage M1 or later,
-  so every phase test is skipped with the reason `stage M<n> is later than current stage M0`.
-- `known-deviations`: checks the format of `tests/known-deviations.txt`, that every entry names a registered test
+  (`tests/harness/`). The lexer is registered in the harness (`createStageChecks`, `tests/harness/StageChecks.cpp`), and
+  the 195 tests of the phase lexer run. Every test of the phases preprocessor, parser and analyzer is skipped. If its file
+  belongs to a stage after M1, it has the reason `stage M<n> is later than current stage M1`. The files of stage M1 are
+  three files under `invalid/lexer/`; their tests have the reason
+  `phase lexer reports errors, see test lexer:invalid/lexer/<file>`.
+- `known-deviations`: checks the format of `tests/known-deviations.txt`, that every entry names an existing phase test
   and that no test has more than one entry.
-- The unit tests of the harness (`tests/unit/`, GoogleTest from the LLVM installation), one CTest test each.
+- The unit tests of the harness (directly in `tests/unit/`) and of the libraries (`tests/unit/diagnostics/`,
+  `tests/unit/lexer/`), with GoogleTest from the LLVM installation, one CTest test each.
 - `clean-code`: `scripts/check-clean-code.py` runs CLion's `clang-tidy` with `.clang-tidy` over every `.cpp` file
   under `src/` and `tests/` (and the `.h` files they include from there), and checks every `.cpp` and `.h` file there
   (both without the samples in `tests/clean-code/samples/`) for the file length, the texts of `NOLINTNEXTLINE(readability-function-size)`,
   that every approved longer function is listed in the work plan, part 2.3, that the text `NOLINT` appears
   nowhere else, and that every `.h` file is included, directly or indirectly, by at least one `.cpp` file (for a header
   under `src/`: a `.cpp` file outside `tests/`). It first tests itself on the samples in `tests/clean-code/samples/`.
-  If the build folder was configured outside CLion's sandbox (no `clang-tidy`), it is skipped.
+  If the build folder was configured outside CLion's sandbox and `ctest` runs there too, `clang-tidy` is not there and
+  the test is skipped.
 
 C++ files are formatted with `.clang-format`.
 
