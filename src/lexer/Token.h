@@ -9,10 +9,11 @@
 namespace ipp::lexer {
 
 /// Which part of a directive a token is. The lexer decides it (`CurrentLine`), because it needs the rule for a `\` at
-/// the end of a line; the preprocessor finds from the tokens alone where each directive begins and what belongs to it.
+/// the end of a line; the preprocessor finds from the tokens alone where each directive with a directive name begins
+/// and which tokens belong to it.
 ///
-/// - `None`: the token belongs to no directive. A directive name with `None` stands in the middle of a line. The token
-///   `EndOfFile` always has `None`.
+/// - `None`: the token belongs to no directive. A directive name with `None` stands behind something else on its line
+///   (a token, an error or the end of a literal from an earlier line). The token `EndOfFile` always has `None`.
 /// - `Name`: the token is the directive name that begins a directive.
 /// - `Content`: the token belongs to the directive of the last token with `Name` before it. This can also be a
 ///   directive name, which begins nothing new there.
@@ -27,17 +28,22 @@ enum class DirectivePart { None, Name, Content, UnknownDirective };
 ///
 /// `directivePart`: which part of a directive the token is.
 ///
-/// `continuesDirective`: this line continues the directive of the line before it, because a `\` stands directly before
-/// the line break there.
+/// `continuesDirective`: the line before belongs to a directive, and directly before its line break stands a `\` that
+/// continues the directive on this line: a `\` outside comments and literals (L6), or one at the end of a character
+/// literal or of the path of an import that is not closed (S19). It is false on the line on which a literal of several
+/// lines ends, also if the literal began in a directive and this line therefore belongs to the directive (S9); only
+/// `directivePart` tells that.
 ///
 /// `hasErrorBefore`: before the token on this line stands, or ends, something that the lexer has reported as an error
-/// and that gives no token: a malformed literal, a `#` that begins no directive name, a `\` or another character that
-/// is no part of a token. It does not tell which error it is.
+/// and that gives no token: a malformed literal, the path of an import without its `>`, a `#` that begins no directive
+/// name, a `\` or another character that is no part of a token. It does not tell which error it is. A block comment
+/// that is not closed is not recorded; it reaches the end of the file, so only `EndOfFile` could record it.
 ///
 /// The preprocessor needs `continuesDirective` and `hasErrorBefore` only to tell whether a directive name is the first
 /// thing on a continued line (docs/fragen.md, S38, an open question).
 ///
-/// **Sources:** docs/fragen.md, L6 and S19 (a `\` directly before the line break continues a directive) and S38.
+/// **Sources:** docs/fragen.md, L6 and S19 (a `\` directly before the line break continues a directive), S9 (a literal
+/// of several lines in a directive) and S38.
 struct TokenLine {
   const DirectivePart directivePart = DirectivePart::None;
   const bool continuesDirective = false;

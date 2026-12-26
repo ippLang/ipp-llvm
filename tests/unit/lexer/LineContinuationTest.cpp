@@ -194,7 +194,8 @@ TEST(LexerLineContinuation, backslashAtTheEndOfALineInACommentDoesNotContinueADi
   }
 }
 
-// Work plan, stage M1, item 3: a `\` inside a literal does not count as the continuation of a directive.
+// The line on which a string of several lines ends belongs to the directive (docs/fragen.md, S9), but the `\` inside
+// the string is not recorded as the continuation of the directive.
 TEST(LexerLineContinuation, continuationInsideAStringIsNotRecorded) {
   IPP_REQUIRE_STAGE(M1);
   for(const std::string_view text : {"#define X \"a \\\nb\" z", "#define X \\\n\"a \\\nb\" z"}) {

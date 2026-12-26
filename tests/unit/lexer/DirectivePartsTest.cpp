@@ -1,5 +1,5 @@
 // Tests of what a token records about directives (spec 16.1; docs/fragen.md, L6, S8, S9, S11, S12, S18 and S19): which
-// line begins a directive and how far the directive goes. In the comments, `/` stands for a line break.
+// line begins a directive and how far the directive goes.
 
 #include "LexedText.h"
 #include "LiteralChecks.h"
@@ -200,7 +200,7 @@ TEST(LexerDirectiveParts, backslashAtTheEndOfAnUnclosedCharacterLiteralContinues
   EXPECT_EQ(partsIn("#foo 'a \\\n+ 1\nz"), "UU--");
 }
 
-// The last `\` stands behind the escape sequence `\\`, so it is a single one.
+// The last `\` stands behind the escape sequence `\\` or directly behind the opening `'`, so it is a single one.
 TEST(LexerDirectiveParts, singleBackslashBehindAnEscapedOneContinuesTheDirective) {
   IPP_REQUIRE_STAGE(M2);
   for(const auto& lineBreak : LINE_BREAKS) {

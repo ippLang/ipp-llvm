@@ -163,7 +163,7 @@ TEST(LexerDirectiveNames, hashDirectlyBeforeADirectiveNameIsItsOwnError) {
   EXPECT_EQ(textsOf(lexed.tokens), Texts{"#define"});
 }
 
-// A directive name that begins no directive is a token as well (DirectivePartsTest.cpp); that this is an error is
+// A directive name that begins no directive is a token as well (DirectivePartsTest.cpp); whether it is an error is
 // checked by the preprocessor (spec 16.1).
 TEST(LexerDirectiveNames, nameBehindAnotherTokenIsATokenForTheLexer) {
   IPP_REQUIRE_STAGE(M1);

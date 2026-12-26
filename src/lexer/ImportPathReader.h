@@ -19,12 +19,13 @@ struct ImportPath {
 };
 
 /// Reads the path of an import that begins with the `<` at the cursor and moves behind it. It goes up to and including
-/// the next `>` on the same line; without one, up to the end of the line. Everything between is text: whitespace,
-/// comments, quotes, `#` and characters that are part of no token have no meaning there (docs/fragen.md, S7).
+/// the next `>` on the same line; without one, up to the end of the line (docs/fragen.md, S17). Everything between is
+/// text: whitespace, comments, quotes, `#` and characters that are part of no token have no meaning there (S7). For a
+/// `\` see `stopIfPathContainsBackslash`.
 [[nodiscard]] ImportPath readImportPath(SourceCursor& cursor);
 
-/// Stops the compiler if the closed path `path` contains a `\`: whether it is text or begins an escape sequence as in
-/// `"…"` is an open question (docs/fragen.md, S45).
+/// Stops the compiler if `path`, a path with its `>`, contains a `\`: whether it is text or begins an escape sequence
+/// as in `"…"` is an open question (docs/fragen.md, S45). A path without `>` is one error in both cases (S17).
 void stopIfPathContainsBackslash(const Token& path);
 
 } // namespace ipp::lexer

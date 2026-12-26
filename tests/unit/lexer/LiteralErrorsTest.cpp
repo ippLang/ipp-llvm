@@ -1,8 +1,6 @@
 // Tests of the lexer for the number and the lines of the errors of a malformed string literal (docs/fragen.md, S2, S5,
 // S13 and S16) and for the reading behind it. Which literals are malformed is tested in StringLiteralsTest.cpp,
 // TextBlocksTest.cpp and EscapeSequencesTest.cpp, character literals in CharacterLiteralsTest.cpp.
-//
-// In the comments, `/` stands for a line break.
 
 #include "LexedText.h"
 #include "QuotedLiteralChecks.h"

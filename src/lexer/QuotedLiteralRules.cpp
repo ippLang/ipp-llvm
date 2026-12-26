@@ -73,8 +73,9 @@ std::optional<std::string_view> findBrokenTextBlockRule(const QuotedLiteral& lit
   return std::nullopt;
 }
 
-// The rule whose error stands on the line of the opening quotes; empty if `literal` breaks none. A `\` that begins no
-// escape sequence is such an error only in a character literal, which has at most one error.
+// The rule that `literal` breaks as a whole, which is one error on the line of the opening quotes; empty if there is
+// none. A `\` that begins no escape sequence counts here only in a character literal, which has at most one error; in a
+// string literal each one is an error of its own.
 std::optional<std::string_view> findRuleBrokenAtTheOpeningQuotes(const QuotedLiteral& literal) {
   switch(literal.form) {
     case QuotedForm::Character: return findBrokenCharacterRule(literal);

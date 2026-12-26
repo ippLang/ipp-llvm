@@ -13,9 +13,10 @@ namespace ipp::lexer {
 
 /// Reads the tokens of one source file.
 ///
-/// Errors in the file are reported to the `DiagnosticReporter`, and reading goes on behind them. Where neither the spec
-/// in the state `fe3eea1` nor an answer of the owner decides a case, the lexer stops the compiler with
-/// `llvm::report_fatal_error` and the text `open question S<n>` (docs/fragen.md, S43, S44 and S45).
+/// Errors in the file are reported to the `DiagnosticReporter`, and reading goes on behind them; only in a file that is
+/// not valid UTF-8 nothing else is checked. Where neither the spec in the state `fe3eea1` nor an answer of the owner
+/// decides a case, the lexer stops the compiler with `llvm::report_fatal_error` and the text `open question S<n>`
+/// (docs/fragen.md, S43, S44 and S45).
 ///
 /// **Sources:** spec 1 (UTF-8, byte order mark, line breaks), spec 2 (tokens, longest match, characters that are not
 /// part of any token), spec 2.1 (whitespace and comments), spec 2.2 (identifiers), spec 2.3 (keywords), spec 2.4

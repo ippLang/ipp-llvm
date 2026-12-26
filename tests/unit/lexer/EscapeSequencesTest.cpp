@@ -167,7 +167,7 @@ TEST(LexerEscapeSequences, severalMalformedEscapeSequencesOfACharacterLiteralAre
   EXPECT_TRUE(isMalformedCharacter("'\\q \\x41 \\u12'", MALFORMED_ESCAPE));
 }
 
-// Docs/fragen.md, S16: each of them is an error of its own, also on one line.
+// See docs/fragen.md, S16: each of them is an error of its own, also on one line.
 TEST(LexerEscapeSequences, eachMalformedEscapeSequenceOfAStringIsAnErrorOfItsOwn) {
   IPP_REQUIRE_STAGE(M2);
   for(const auto& stringKind : REGULAR_STRING_KINDS) {

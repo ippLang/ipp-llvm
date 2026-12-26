@@ -14,8 +14,8 @@ namespace ipp::lexer {
 /// Reads the text of a module from its start to its end into tokens: looks at what begins at the cursor, lets the
 /// reader of this kind read it, and hands the result to the tokens or to the errors.
 ///
-/// After an error it reads on behind the character, comment, literal or path. In the open cases of the spec one of the
-/// functions that it calls ends the compiler (`stopAtOpenQuestion`).
+/// After an error it reads on behind what was reported: a character, a `#` with its name, a comment, a literal or a
+/// path. In the open cases of the spec one of the functions that it calls ends the compiler (`stopAtOpenQuestion`).
 ///
 /// **Sources:** spec 2 (tokens, longest match, errors); docs/entwurf.md, section 6.2 (a `switch` over the first
 /// character with a helper per token kind); docs/fragen.md, S4 (reading on behind an unclosed literal), S14 (`'''` is
@@ -33,7 +33,7 @@ public:
 private:
   void readNext();
 
-  // One function per case of `readNext`; the cursor stands where the case begins.
+  // One function per case of `readNext` except whitespace; the cursor stands where the case begins.
   void readComment();
   void readWord();
   void readNumberLiteral();
@@ -49,7 +49,7 @@ private:
   // `token` comes from `currentLine`, so it knows its line.
   void addToken(const Token& token);
 
-  // For an error that begins and ends on the current line and gives no token.
+  // For a number literal, a character or a `#` that was reported as an error, gives no token and begins no directive.
   void noteError();
 
   const LexerErrors& errors;

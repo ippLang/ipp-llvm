@@ -257,7 +257,7 @@ TEST(LexerNumberSeparators, separatorDirectlyBeforeTheSuffixIsError) {
   }
 }
 
-// Docs/fragen.md, S10; `1f_a` is its example.
+// See docs/fragen.md, S10; `1f_a` is its example.
 TEST(LexerNumberSeparators, separatorDirectlyBehindTheSuffixIsError) {
   IPP_REQUIRE_STAGE(M2);
   for(const char* const literal : {"1f_a", "1f_", "1f__", "1.5f_1", ".5f_x.y", "3.f_", "1e5f_", "1_000f_000"}) {

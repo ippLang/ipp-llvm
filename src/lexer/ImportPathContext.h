@@ -6,8 +6,8 @@ namespace ipp::lexer {
 
 /// What stands last in the code outside directives or in one directive, as far as it matters for a `<` that comes next.
 ///
-/// - `NoImport`: no token, or another one than `import` and `from`.
-/// - `Import`: the token `import` or `from`.
+/// - `NoImport`: no token, or as the last token another one than `import` and `from`.
+/// - `Import`: the token `import` or `from`, and nothing behind it.
 /// - `ErrorBehindImport`: `import` or `from`, and behind it something that was reported as an error and gives no token.
 /// - `UnclosedPathBehindImport`: `import` or `from`, and behind it a path without `>`; the `import` has had its path.
 ///
@@ -19,12 +19,18 @@ enum class BeforeLess { NoImport, Import, ErrorBehindImport, UnclosedPathBehindI
 /// In a directive, a `<` begins a path if the last token of this directive before it is `import` or `from`. Outside
 /// directives it begins one if the last token outside directives before it is `import` or `from` and no directive has
 /// begun between the two. The code outside never looks back into a directive: behind `#define I import`, a `<` on the
-/// next line is the operator. Whitespace, line breaks and comments between `import` and `<` change nothing.
+/// next line is the operator. Whitespace, comments and line breaks that do not end the directive change nothing between
+/// `import` and `<`. Behind a path without `>`, the `import` has had its path, and a `<` is the operator (S17).
 ///
-/// Whether a `<` begins a path if a directive or an error stands between it and the `import` is an open question
-/// (docs/fragen.md, S43); `lessBeginsPath` stops the compiler there. After a directive that began behind an `import`
-/// this holds until the next token outside directives, and once there was such a directive, also behind every later
-/// one: in `import`, `#ifdef A`, `"x.ipp"`, `#else`, `<b c.ipp>`, `#endif` the `import` belongs to both paths.
+/// What a directive or an error between `import` or `from` and a `<` changes is an open question (docs/fragen.md, S43).
+/// `lessBeginsPath` stops the compiler in these cases (work plan, stage M2, *Offene Fragen*):
+///
+/// - Part 1, only outside directives: a directive has begun behind the last token outside directives, and this one or
+///   an earlier one of the file began when the last token outside directives was `import` or `from`. The second
+///   condition is never taken back, because in `import`, `#ifdef A`, `"x.ipp"`, `#else`, `<b c.ipp>`, `#endif` the
+///   `import` may belong to both paths. If only the first one holds, the `<` is the operator.
+/// - Part 2, also in a directive: the `<` would begin a path, but an error that gives no token stands between the
+///   `import` or `from` and it.
 ///
 /// **Sources:** spec 12.3 (`import <path>`, `from <path>`); docs/fragen.md, S7, S17 and S43.
 class ImportPathContext final {
@@ -53,8 +59,8 @@ private:
   BeforeLess inCode = BeforeLess::NoImport;
   // Of the directive that began last.
   BeforeLess inDirective = BeforeLess::NoImport;
+  // The two conditions of S43, part 1.
   bool hasDirectiveBehindCode = false;
-  // Never taken back.
   bool hasDirectiveBehindImport = false;
 };
 

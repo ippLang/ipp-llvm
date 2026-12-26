@@ -24,9 +24,8 @@ struct QuotedLiteralError {
 /// - A character literal, which stands on one line, has at most one error; if it breaks several rules, one of them is
 ///   named.
 /// - In a closed regular string literal or text block, every `\` that begins no escape sequence is an error of its own
-///   on its line (S2 and S16).
-/// - Text behind the opening `"""` is one error on their line, also for a `\` there; a `\` on a later line of the
-///   closed text block is an error of its own (S5).
+///   on its line (S2 and S16), except on the line of an opening `"""`:
+/// - Text behind the opening `"""` is one error on this line, which stands for every `\` there as well (S5).
 ///
 /// Only the form is checked: a single surrogate in a `u8` string literal is found by the parser, which computes the
 /// value (work plan, stage M1, *Was der Lexer nicht meldet*).

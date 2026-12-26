@@ -1,6 +1,7 @@
 // Tests of the lexer for the path of an import between `<` and `>` (spec 12.3; docs/fragen.md, S7 and S17): which `<`
-// begins a path, how far the path goes and what a path without `>` gives. No test expects anything for the open
-// questions S43 (a directive or an error between `import` and `<`), S44 and S45 (a `\` in a path).
+// begins a path, how far the path goes and what a path without `>` gives. No test expects anything where the lexer
+// stops at an open question: S43 (a directive or an error between `import` and `<`), S44 (`\\` at the end of a path
+// without `>` in a directive) and S45 (a `\` in a path with its `>`).
 //
 // In the comments, `/` stands for a line break.
 
@@ -210,7 +211,7 @@ TEST(LexerImportPath, importBehindADirectiveHasAPath) {
   EXPECT_EQ(pathsIn("#ifdef A\nimport <a b>;\n#else\nimport <c d>;\n#endif"), (Texts{"<a b>", "<c d>"}));
 }
 
-// Once a token has followed the directive, the `import` before it does not matter any more.
+// The last token before the `<` stands behind the directive, so the `import` before the directive does not matter.
 TEST(LexerImportPath, tokenBehindTheDirectiveDecidesAboutTheNextLess) {
   IPP_REQUIRE_STAGE(M2);
   EXPECT_EQ(pathsIn("import\n#define X\n\"a\"; b < 'c' > d"), Texts{});
