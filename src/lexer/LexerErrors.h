@@ -1,12 +1,14 @@
 #pragma once
 
 #include "QuotedLiteral.h"
+#include "QuotedLiteralRules.h"
 #include "Token.h"
 
 #include "diagnostics/DiagnosticReporter.h"
 
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace ipp::lexer {
 
@@ -40,10 +42,8 @@ public:
   /// The number literal `number` breaks `brokenRule` (`findBrokenNumberRule`).
   void reportMalformedNumber(const Token& number, std::string_view brokenRule) const;
 
-  /// `literal` breaks `brokenRule` (`findBrokenQuotedRule`). The error stands on the line of the opening quotes: there
-  /// an unclosed literal is reported (test README), and for every other error on a later line the lexer has stopped
-  /// before (question S2).
-  void reportMalformedQuotedLiteral(const QuotedLiteral& literal, std::string_view brokenRule) const;
+  /// A literal of the form `form` has the errors `errors` (`findQuotedLiteralErrors`), each on its line.
+  void reportMalformedQuotedLiteral(QuotedForm form, const std::vector<QuotedLiteralError>& errors) const;
 
 private:
   void report(int line, std::string_view text) const;

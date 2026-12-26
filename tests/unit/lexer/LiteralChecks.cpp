@@ -56,4 +56,18 @@ testing::AssertionResult isOneErrorWithMessage(std::string_view literal, std::st
   return testing::AssertionSuccess();
 }
 
+testing::AssertionResult hasErrorsOnLines(std::string_view text, const std::vector<int>& lines) {
+  const auto lexed = lexText(text);
+  std::vector<int> reported;
+  for(const auto& diagnostic : lexed.diagnostics) {
+    if(diagnostic.severity == diagnostics::Severity::Error) {
+      reported.push_back(diagnostic.line);
+    }
+  }
+  if(reported != lines) {
+    return testing::AssertionFailure() << text << " has errors on the lines " << testing::PrintToString(reported);
+  }
+  return testing::AssertionSuccess();
+}
+
 } // namespace ipp::test

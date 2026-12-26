@@ -53,8 +53,7 @@ inline const std::vector<QuotedKind> TEXT_BLOCK_KINDS = {
 inline const std::vector<QuotedKind> ALL_QUOTED_KINDS = {
     CHARACTER_KIND, REGULAR_STRING_KINDS[0], REGULAR_STRING_KINDS[1], TEXT_BLOCK_KINDS[0], TEXT_BLOCK_KINDS[1],
 };
-/// The kinds that may contain no line break without a `\`; an error in their only line is reported on this line
-/// whatever the answer to question S2 is.
+/// The kinds that may contain no line break without a `\`.
 inline const std::vector<QuotedKind> ONE_LINE_KINDS = {
     CHARACTER_KIND,
     REGULAR_STRING_KINDS[0],
@@ -73,9 +72,8 @@ inline const std::vector<std::string> LINE_BREAKS = {"\n", "\r\n", "\r"};
 /// Tells whether `literal` is one error that names `brokenRule` for a text block.
 [[nodiscard]] testing::AssertionResult isMalformedTextBlock(std::string_view literal, std::string_view brokenRule);
 
-/// The rule that the first literal of `text` breaks; empty if it breaks none. Only line breaks may stand before the
-/// literal. This asks only whether the literal is malformed, not for the line of the error, which is open question S2
-/// for a line behind the first one of the literal.
+/// The rule that the first error of the first literal of `text` names; empty if this literal is well-formed. Only line
+/// breaks may stand before the literal. The lines of the errors are checked with `hasErrorsOnLines`.
 [[nodiscard]] std::optional<std::string_view> brokenRuleAtTheStartOf(std::string_view text);
 
 } // namespace ipp::test

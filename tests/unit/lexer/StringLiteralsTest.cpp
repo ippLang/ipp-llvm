@@ -1,7 +1,6 @@
 // Tests of the lexer for regular string literals with and without the prefix `u8` (spec 2.7): characters, closing quote
 // and line continuation. The escape sequences themselves are tested in EscapeSequencesTest.cpp, the reading behind a
-// literal in QuotedLiteralEndTest.cpp. An error behind a line continuation is open question S2 (work plan, stage M1,
-// *Offene Fragen*), so no test here expects a line for it.
+// literal in QuotedLiteralEndTest.cpp, the number and the lines of its errors in LiteralErrorsTest.cpp.
 
 #include "LexedText.h"
 #include "QuotedLiteralChecks.h"
@@ -150,7 +149,6 @@ TEST(LexerStringLiterals, missingClosingQuoteBehindAContinuationIsErrorOnTheLine
   }
 }
 
-// An error on the line of the opening quote is reported there under every option of question S2.
 TEST(LexerStringLiterals, errorBeforeAContinuationIsReportedOnItsLine) {
   IPP_REQUIRE_STAGE(M1);
   for(const auto& stringKind : REGULAR_STRING_KINDS) {

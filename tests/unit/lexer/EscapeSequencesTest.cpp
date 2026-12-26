@@ -1,7 +1,6 @@
 // Tests of the lexer for the escape sequences of spec 2.8, each in every kind of literal between quotes. The line
-// continuation is tested with the literals (StringLiteralsTest.cpp, CharacterLiteralsTest.cpp, TextBlocksTest.cpp). For
-// a malformed escape sequence in a text block only the broken rule is checked, because the line of the error is open
-// question S2 (work plan, stage M1, *Offene Fragen*).
+// continuation is tested with the literals (StringLiteralsTest.cpp, CharacterLiteralsTest.cpp, TextBlocksTest.cpp), the
+// number and the lines of the errors of a malformed literal in LiteralErrorsTest.cpp.
 
 #include "QuotedLiteralChecks.h"
 #include "RequireStage.h"
@@ -162,10 +161,17 @@ TEST(LexerEscapeSequences, oneMalformedAmongWellFormedEscapeSequencesIsError) {
   }
 }
 
-TEST(LexerEscapeSequences, severalMalformedEscapeSequencesOfALiteralAreOneError) {
-  IPP_REQUIRE_STAGE(M1);
+// A character literal stands on one line and has at most one error.
+TEST(LexerEscapeSequences, severalMalformedEscapeSequencesOfACharacterLiteralAreOneError) {
+  IPP_REQUIRE_STAGE(M2);
+  EXPECT_TRUE(isMalformedCharacter("'\\q \\x41 \\u12'", MALFORMED_ESCAPE));
+}
+
+// Docs/fragen.md, S16: each of them is an error of its own, also on one line.
+TEST(LexerEscapeSequences, eachMalformedEscapeSequenceOfAStringIsAnErrorOfItsOwn) {
+  IPP_REQUIRE_STAGE(M2);
   for(const auto& stringKind : REGULAR_STRING_KINDS) {
-    EXPECT_TRUE(isMalformedString(stringKind.literalWith("\\q \\x41 \\u12"), MALFORMED_ESCAPE));
+    EXPECT_TRUE(hasErrorsOnLines("\n" + stringKind.literalWith("\\q \\x41 \\n \\u12"), {2, 2, 2}));
   }
 }
 

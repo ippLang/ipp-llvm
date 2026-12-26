@@ -28,15 +28,6 @@ struct ContinuedLineCase {
   const bool lastTokenContinues;
 };
 
-testing::AssertionResult hasErrorsOnLines(std::string_view text, const std::set<int>& lines) {
-  const auto lexed = lexText(text);
-  if(errorLinesOf(lexed.diagnostics) != lines || lexed.diagnostics.size() != lines.size()) {
-    return testing::AssertionFailure() << text << " has " << lexed.diagnostics.size()
-                                       << " errors, not one on each expected line";
-  }
-  return testing::AssertionSuccess();
-}
-
 TEST(LexerLineContinuation, backslashBeforeEachLineBreakContinuesADirective) {
   IPP_REQUIRE_STAGE(M1);
   for(const auto& lineBreak : LINE_BREAKS) {

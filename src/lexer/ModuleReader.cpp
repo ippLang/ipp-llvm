@@ -10,6 +10,7 @@
 #include "OperatorReader.h"
 #include "QuotedLiteralReader.h"
 #include "QuotedLiteralRules.h"
+#include "QuotedLiteralStops.h"
 #include "TokenStart.h"
 
 #include <string>
@@ -63,9 +64,7 @@ void ModuleReader::readWhitespace() {
 
 void ModuleReader::readComment() {
   const int startLine = cursor.position().line;
-  const CommentEnd end = skipComment(cursor);
-  stopIfItLeavesTheLineOfTextBehindOpeningQuotes(startLine, cursor.position().line, openLines);
-  if(end == CommentEnd::Unclosed) {
+  if(skipComment(cursor) == CommentEnd::Unclosed) {
     errors.reportUnclosedBlockComment(startLine);
   }
 }
@@ -88,10 +87,10 @@ void ModuleReader::readNumberLiteral() {
 
 void ModuleReader::readLiteralBetweenQuotes() {
   const QuotedLiteral literal = readQuotedLiteral(cursor);
-  stopIfLiteralIsOpenQuestion(literal);
-  noteOpenLines(literal, cursor, openLines);
-  if(const auto brokenRule = findBrokenQuotedRule(literal)) {
-    errors.reportMalformedQuotedLiteral(literal, *brokenRule);
+  stopIfCharacterLiteralHasBackslashBeforeLineBreak(literal, cursor);
+  const std::vector<QuotedLiteralError> literalErrors = findQuotedLiteralErrors(literal);
+  if(!literalErrors.empty()) {
+    errors.reportMalformedQuotedLiteral(literal.form, literalErrors);
     currentLine.noteMalformedLiteral(literal.token);
     return;
   }
@@ -145,17 +144,6 @@ void ModuleReader::addToken(const Token& token) {
   tokens.push_back(currentLine.withLine(token));
 }
 
-// If several cases hold for one literal, the first one counts (work plan, stage M1, *Offene Fragen*).
-void ModuleReader::stopIfLiteralIsOpenQuestion(const QuotedLiteral& literal) const {
-  stopIfItLeavesTheLineOfTextBehindOpeningQuotes(literal.token.start.line, literal.token.end.line, openLines);
-  stopIfTextBehindOpeningQuotesIsNotClosedOnItsLine(literal);
-  stopIfUnclosedDirectlyBehindUnclosed(literal, openLines);
-  stopIfCharacterLiteralHasBackslashBeforeLineBreak(literal, cursor);
-  stopIfClosedLiteralHasErrorOnALaterLine(literal);
-  stopIfUnclosedLiteralHasErrorOnALaterLine(literal);
-  stopIfThreeSingleQuotesDecideOverLaterLines(literal, cursor, openLines, tokens);
-}
-
 // A `<` behind `import` or `from` inside a path that has been checked needs no check of its own: its path ends at the
 // same `>`, so it is the end of the checked path and consists of tokens only as well. Without this, the time for a long
 // `import<import<import<…>` would grow with the square of its length.
@@ -173,7 +161,6 @@ void ModuleReader::stopIfImportPathIsOpenQuestion() {
 
 // If several cases hold for one `\`, the first one counts (work plan, stage M1, *Offene Fragen*).
 void ModuleReader::stopIfContinuationIsOpenQuestion() const {
-  stopIfItLeavesTheLineOfTextBehindOpeningQuotes(currentLine.number(), currentLine.number() + 1, openLines);
   stopIfContinuedDirectiveNameIsBehindError(currentLine);
   stopIfContinuedDirectiveNameIsBehindLiteralEnd(currentLine);
   stopIfContinuedLineBeginsWithUnknownDirectiveName(currentLine);

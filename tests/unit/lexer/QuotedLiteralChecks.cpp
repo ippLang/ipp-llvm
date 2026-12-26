@@ -27,7 +27,9 @@ std::optional<std::string_view> brokenRuleAtTheStartOf(std::string_view text) {
   while(cursor.atLineBreak()) {
     cursor.advance();
   }
-  return lexer::findBrokenQuotedRule(lexer::readQuotedLiteral(cursor));
+  const std::vector<lexer::QuotedLiteralError> errors =
+      lexer::findQuotedLiteralErrors(lexer::readQuotedLiteral(cursor));
+  return errors.empty() ? std::nullopt : std::optional(errors.front().brokenRule);
 }
 
 } // namespace ipp::test

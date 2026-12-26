@@ -3,6 +3,7 @@
 #include <llvm/Support/ErrorHandling.h>
 
 #include <algorithm>
+#include <optional>
 
 namespace ipp::lexer {
 namespace {
@@ -31,6 +32,18 @@ bool hasMalformedEscape(const QuotedLiteral& literal) {
                      [](const QuotedPart& part) { return part.isMalformedEscape; });
 }
 
+// Tells whether something else than spaces and tabs stands between the opening `"""` and the end of that line (spec
+// 2.7); closing quotes on that line count as well.
+bool hasTextBehindOpeningQuotes(const QuotedLiteral& textBlock) {
+  const int openingLine = textBlock.token.start.line;
+  const bool closesOnTheOpeningLine = textBlock.end == QuotedEnd::Closed && textBlock.token.end.line == openingLine;
+  const bool hasOtherPartOnTheOpeningLine =
+      std::any_of(textBlock.parts.begin(), textBlock.parts.end(), [openingLine](const QuotedPart& part) {
+        return part.line == openingLine && SPACES_AND_LINE_BREAKS.find(part.codePoint) == std::u32string_view::npos;
+      });
+  return closesOnTheOpeningLine || hasOtherPartOnTheOpeningLine;
+}
+
 std::optional<std::string_view> findBrokenCharacterRule(const QuotedLiteral& literal) {
   if(literal.end == QuotedEnd::Unclosed) {
     return CHARACTER_NOT_CLOSED;
@@ -50,16 +63,6 @@ std::optional<std::string_view> findBrokenCharacterRule(const QuotedLiteral& lit
   return std::nullopt;
 }
 
-std::optional<std::string_view> findBrokenStringRule(const QuotedLiteral& literal) {
-  if(literal.end == QuotedEnd::Unclosed) {
-    return STRING_NOT_CLOSED;
-  }
-  if(hasMalformedEscape(literal)) {
-    return MALFORMED_ESCAPE;
-  }
-  return std::nullopt;
-}
-
 std::optional<std::string_view> findBrokenTextBlockRule(const QuotedLiteral& literal) {
   if(hasTextBehindOpeningQuotes(literal)) {
     return TEXT_BEHIND_OPENING_QUOTES;
@@ -67,38 +70,40 @@ std::optional<std::string_view> findBrokenTextBlockRule(const QuotedLiteral& lit
   if(literal.end == QuotedEnd::Unclosed) {
     return TEXT_BLOCK_NOT_CLOSED;
   }
-  if(hasMalformedEscape(literal)) {
-    return MALFORMED_ESCAPE;
-  }
   return std::nullopt;
 }
 
-} // namespace
-
-std::optional<std::string_view> findBrokenQuotedRule(const QuotedLiteral& literal) {
+// The rule whose error stands on the line of the opening quotes; empty if `literal` breaks none. A `\` that begins no
+// escape sequence is such an error only in a character literal, which has at most one error.
+std::optional<std::string_view> findRuleBrokenAtTheOpeningQuotes(const QuotedLiteral& literal) {
   switch(literal.form) {
     case QuotedForm::Character: return findBrokenCharacterRule(literal);
-    case QuotedForm::RegularString: return findBrokenStringRule(literal);
+    case QuotedForm::RegularString:
+      return literal.end == QuotedEnd::Unclosed ? std::optional(STRING_NOT_CLOSED) : std::nullopt;
     case QuotedForm::TextBlock: return findBrokenTextBlockRule(literal);
   }
   llvm_unreachable("every QuotedForm has its rules");
 }
 
-bool hasTextBehindOpeningQuotes(const QuotedLiteral& literal) {
-  const int openingLine = literal.token.start.line;
-  const bool closesOnTheOpeningLine = literal.end == QuotedEnd::Closed && literal.token.end.line == openingLine;
-  const bool hasOtherPartOnTheOpeningLine =
-      std::any_of(literal.parts.begin(), literal.parts.end(), [openingLine](const QuotedPart& part) {
-        return part.line == openingLine && SPACES_AND_LINE_BREAKS.find(part.codePoint) == std::u32string_view::npos;
-      });
-  return literal.form == QuotedForm::TextBlock && (closesOnTheOpeningLine || hasOtherPartOnTheOpeningLine);
-}
+} // namespace
 
-bool hasMalformedEscapeOnALaterLine(const QuotedLiteral& literal) {
+std::vector<QuotedLiteralError> findQuotedLiteralErrors(const QuotedLiteral& literal) {
   const int openingLine = literal.token.start.line;
-  return std::any_of(literal.parts.begin(), literal.parts.end(), [openingLine](const QuotedPart& part) {
-    return part.isMalformedEscape && part.line > openingLine;
-  });
+  std::vector<QuotedLiteralError> errors;
+  if(const auto brokenRule = findRuleBrokenAtTheOpeningQuotes(literal)) {
+    errors.push_back(QuotedLiteralError{openingLine, *brokenRule});
+  }
+  if(literal.end == QuotedEnd::Unclosed) {
+    return errors;
+  }
+  // An error at the opening quotes stands for everything wrong on their line (docs/fragen.md, S5).
+  const int lastReportedLine = errors.empty() ? 0 : openingLine;
+  for(const QuotedPart& part : literal.parts) {
+    if(part.isMalformedEscape && part.line > lastReportedLine) {
+      errors.push_back(QuotedLiteralError{part.line, MALFORMED_ESCAPE});
+    }
+  }
+  return errors;
 }
 
 } // namespace ipp::lexer

@@ -1,8 +1,6 @@
 // Tests of the lexer for text blocks with and without the prefix `u8` (spec 2.7): the line of the opening `"""`, the
-// content and the closing `"""`. A malformed escape sequence always stands behind the first line of a text block whose
-// opening line is right, so its error line is open question S2; text behind the opening `"""` without a closing `"""`
-// on the same line is open question S5 (work plan, stage M1, *Offene Fragen*). No test here expects anything for these
-// cases.
+// content and the closing `"""`. The number and the lines of the errors of a malformed text block are tested in
+// LiteralErrorsTest.cpp.
 
 #include "LexedText.h"
 #include "QuotedLiteralChecks.h"
@@ -153,7 +151,6 @@ TEST(LexerTextBlocks, closingQuotesOnTheOpeningLineAreError) {
   }
 }
 
-// The rule itself, without the question where the lexer reads on (S5).
 TEST(LexerTextBlocks, everyOtherAsciiCharacterBehindTheOpeningQuotesBreaksTheRule) {
   IPP_REQUIRE_STAGE(M1);
   for(const auto& openingQuotes : OPENING_QUOTES) {
@@ -199,7 +196,7 @@ TEST(LexerTextBlocks, messageOfAnUnclosedTextBlockNamesTheMissingQuotes) {
   EXPECT_EQ(lexed.diagnostics.front().message, "[Lexer] : malformed text block: " + std::string(TEXT_BLOCK_NOT_CLOSED));
 }
 
-// Spec 2.7 and 2.8: a text block must not contain a line continuation. Only the line of the error is open (S2).
+// Spec 2.7 and 2.8: a text block must not contain a line continuation.
 TEST(LexerTextBlocks, eachLineBreakBehindABackslashBreaksTheRule) {
   IPP_REQUIRE_STAGE(M1);
   for(const auto& blockKind : TEXT_BLOCK_KINDS) {
@@ -217,7 +214,7 @@ TEST(LexerTextBlocks, singleSurrogateIsNotReportedByTheLexer) {
   }
 }
 
-// The options of question S5 agree here: nothing behind the closing `"""` goes beyond the end of the line.
+// The closing `"""` on the opening line ends the malformed text block (docs/fragen.md, S5).
 TEST(LexerTextBlocks, literalsAndCommentsInsideTheLineBehindAMalformedTextBlockDoNotChangeTheNextLine) {
   IPP_REQUIRE_STAGE(M1);
   for(const auto& openingQuotes : OPENING_QUOTES) {

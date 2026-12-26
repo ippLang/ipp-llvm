@@ -80,6 +80,7 @@ add_executable(ipp-unit-tests
   unit/lexer/LexerStopTest.cpp
   unit/lexer/LineContinuationTest.cpp
   unit/lexer/LiteralChecks.cpp
+  unit/lexer/LiteralErrorsTest.cpp
   unit/lexer/LongestMatchTest.cpp
   unit/lexer/NumberEndTest.cpp
   unit/lexer/NumberLiteralChecks.cpp

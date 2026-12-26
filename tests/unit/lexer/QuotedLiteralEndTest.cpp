@@ -1,8 +1,6 @@
 // Tests of the lexer for what stands beside a character literal, regular string literal or text block (spec 2, *Longest
-// match*; spec 2.7, the prefix `u8`), for the reading behind a malformed one, and for the end of the file inside one.
-//
-// No test here expects anything for the open questions S2, S4, S5 and S13 to S15 (work plan, stage M1, *Offene
-// Fragen*): in every test all options give the same errors.
+// match*; spec 2.7, the prefix `u8`), for the reading behind a malformed one (docs/fragen.md, S4), and for the end of
+// the file inside one.
 
 #include "LexedText.h"
 #include "QuotedLiteralChecks.h"
@@ -140,7 +138,17 @@ TEST(LexerQuotedLiteralEnd, lexerReadsOnAtTheNextLineBehindAnUnclosedLiteral) {
   }
 }
 
-// On the next line, a closed literal with an error is no unclosed literal, so question S4 does not concern it.
+// The example of docs/fragen.md, S4: the `"` on line 2 begins another string, which is not closed either.
+TEST(LexerQuotedLiteralEnd, unclosedLiteralOnTheNextLineIsAnErrorOfItsOwn) {
+  IPP_REQUIRE_STAGE(M2);
+  EXPECT_TRUE(hasErrorsOnLines("str d = \"Hello\nWorld\";", {1, 2}));
+  for(const auto& literal : unclosedLiteralsOfOneLine()) {
+    const std::string text = literal + "\n" + literal + "\n" + literal + "\ny";
+    EXPECT_TRUE(hasErrorsOnLines(text, {1, 2, 3}));
+    EXPECT_EQ(textsOf(lexText(text).tokens), std::vector<std::string>{"y"}) << literal;
+  }
+}
+
 TEST(LexerQuotedLiteralEnd, closedMalformedLiteralOnTheNextLineIsReported) {
   IPP_REQUIRE_STAGE(M1);
   for(const auto& literal : unclosedLiteralsOfOneLine()) {
@@ -167,7 +175,6 @@ TEST(LexerQuotedLiteralEnd, unclosedLiteralBehindATextBlockThatBeginsOnTheNextLi
   EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"\"\"\"\nb\n\"\"\"", "x"}));
 }
 
-// No line before the last one ends in an unclosed literal, so question S4 does not concern the unclosed literal.
 TEST(LexerQuotedLiteralEnd, unclosedLiteralBehindALineWithClosedLiteralsIsReported) {
   IPP_REQUIRE_STAGE(M1);
   for(const char* const line : {"x", "\"a\"", "'a'", "u8\"a\"", "'a''b'", "\"\"'a'", "\"a\\\nb\"", "\"\"\"\na\"\"\""}) {
@@ -182,7 +189,6 @@ TEST(LexerQuotedLiteralEnd, unclosedLiteralBehindALineWithClosedLiteralsIsReport
   }
 }
 
-// Only three `'` in a row are an open case, and only the text blocks of question S5 forbid to go beyond their line.
 TEST(LexerQuotedLiteralEnd, commentOrLiteralBehindAClosedLiteralMayGoBeyondTheLine) {
   IPP_REQUIRE_STAGE(M1);
   for(const char* const line : {"''", "'a''b'", "'a'", "\"\"'a'", "'ab'", "\"\\q\"", "\"a\"", "\"\"\"\na\"\"\""}) {

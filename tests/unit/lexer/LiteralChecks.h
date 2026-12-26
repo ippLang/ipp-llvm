@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include <string_view>
+#include <vector>
 
 namespace ipp::test {
 
@@ -18,5 +19,9 @@ namespace ipp::test {
 
 /// Tells whether `isOneError` holds and the message is `message` behind the prefix of the lexer.
 [[nodiscard]] testing::AssertionResult isOneErrorWithMessage(std::string_view literal, std::string_view message);
+
+/// Tells whether the lexer reports exactly the errors on `lines` for the file `text`; a line with two errors stands
+/// twice in `lines`, which are in ascending order.
+[[nodiscard]] testing::AssertionResult hasErrorsOnLines(std::string_view text, const std::vector<int>& lines);
 
 } // namespace ipp::test

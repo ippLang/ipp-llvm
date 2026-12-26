@@ -16,7 +16,7 @@ enum class EscapeForm { WellFormed, Malformed };
 /// If one of the forms of the table of spec 2.8 stands there, the cursor moves behind it. A `\` directly followed by a
 /// line break (line continuation) is such a form only in a regular string literal. Otherwise the escape sequence is
 /// malformed, and the cursor moves only behind the `\`. The character behind such a `\` is never a quote or another
-/// `\`. It can be a line break: whether a character literal ends there is open question S15.
+/// `\`. It can be a line break: a character literal ends there (docs/fragen.md, S15), a text block goes on.
 [[nodiscard]] EscapeForm readEscapeSequence(SourceCursor& cursor, QuotedForm form);
 
 } // namespace ipp::lexer

@@ -48,10 +48,11 @@ void LexerErrors::reportMalformedNumber(const Token& number, std::string_view br
   report(number.start.line, "malformed number literal " + number.text + ": " + std::string(brokenRule));
 }
 
-// The message does not repeat the text of the literal, which may contain line breaks.
-void LexerErrors::reportMalformedQuotedLiteral(const QuotedLiteral& literal, std::string_view brokenRule) const {
-  report(literal.token.start.line,
-         "malformed " + std::string(quotedFormName(literal.form)) + ": " + std::string(brokenRule));
+// The messages do not repeat the text of the literal, which may contain line breaks.
+void LexerErrors::reportMalformedQuotedLiteral(QuotedForm form, const std::vector<QuotedLiteralError>& errors) const {
+  for(const QuotedLiteralError& error : errors) {
+    report(error.line, "malformed " + std::string(quotedFormName(form)) + ": " + std::string(error.brokenRule));
+  }
 }
 
 void LexerErrors::report(int line, std::string_view text) const {

@@ -2,8 +2,6 @@
 
 #include "CurrentLine.h"
 #include "LexerErrors.h"
-#include "QuotedLiteral.h"
-#include "QuotedLiteralStops.h"
 #include "SourceCursor.h"
 #include "Token.h"
 
@@ -20,8 +18,9 @@ namespace ipp::lexer {
 /// functions ends the compiler (`stopAtOpenQuestion`).
 ///
 /// **Sources:** spec 2 (tokens, longest match, errors); docs/entwurf.md, section 6.2 (a `switch` over the first
-/// character with a helper per token kind); docs/fragen.md, L6 (a `\` at the end of a directive line); work plan, stage
-/// M1 (a malformed literal gives one error and no token; what a token records; *Offene Fragen*).
+/// character with a helper per token kind); docs/fragen.md, L6 (a `\` at the end of a directive line), S4 (reading on
+/// behind an unclosed literal) and S14 (`'''` is an empty literal and the start of another one); work plan, stage M1 (a
+/// malformed literal gives no token; what a token records; *Offene Fragen*).
 class ModuleReader final {
 public:
   /// A reader for `moduleText`, which must be valid UTF-8 without the byte order mark of the file; the text and
@@ -49,14 +48,12 @@ private:
   void continueDirective();
 
   void addToken(const Token& token);
-  void stopIfLiteralIsOpenQuestion(const QuotedLiteral& literal) const;
   void stopIfImportPathIsOpenQuestion();
   void stopIfContinuationIsOpenQuestion() const;
 
   const LexerErrors& errors;
   SourceCursor cursor;
   CurrentLine currentLine;
-  OpenLines openLines;
   // Up to this offset the path of an import has been checked for the questions S7 and S17.
   std::size_t endOfCheckedImportPath = 0;
   std::vector<Token> tokens;

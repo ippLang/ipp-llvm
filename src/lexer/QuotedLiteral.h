@@ -25,7 +25,7 @@ enum class QuotedEnd { Closed, Unclosed };
 /// the line of this character in the module.
 ///
 /// **Sources:** spec 2.6 (one character or one escape sequence), spec 2.7, spec 2.8 (the forms that may follow a `\`);
-/// work plan, stage M1, *Offene Fragen*, S2 (the line of an error in a literal).
+/// docs/fragen.md, S2 (an error in a literal stands on the line of the `\`).
 struct QuotedPart {
   const char32_t codePoint;
   const int line;

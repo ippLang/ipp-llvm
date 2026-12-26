@@ -109,13 +109,37 @@ TEST(LexerCharacterLiterals, backslashAtTheEndOfTheFileIsError) {
   }
 }
 
-// Spec 2.6, example `chr j`; invalid/lexer/char_literals.ipp. The number of errors is not checked: whether `'''` is one
-// malformed literal or two is open question S14, but every error stands on this line.
-TEST(LexerCharacterLiterals, threeSingleQuotesAreErrorOnlyOnTheirLine) {
-  IPP_REQUIRE_STAGE(M1);
-  const auto lexed = lexText("x\n'''\ny");
-  EXPECT_EQ(errorLinesOf(lexed.diagnostics), std::set<int>{2});
-  EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"x", "y"}));
+// Spec 2.6, example `chr j`; invalid/lexer/char_literals.ipp; docs/fragen.md, S14: `''` is the empty literal, and the
+// third `'` begins another one, which is not closed.
+TEST(LexerCharacterLiterals, threeSingleQuotesAreAnEmptyAndAnUnclosedLiteral) {
+  IPP_REQUIRE_STAGE(M2);
+  const auto lexed = lexText("chr j = ''';\ny");
+  EXPECT_EQ(textsOf(lexed.tokens), (std::vector<std::string>{"chr", "j", "=", "y"}));
+  ASSERT_EQ(lexed.diagnostics.size(), 2U);
+  EXPECT_EQ(lexed.diagnostics[0].message, "[Lexer] : malformed character literal: " + std::string(NO_CHARACTER));
+  EXPECT_EQ(lexed.diagnostics[1].message,
+            "[Lexer] : malformed character literal: " + std::string(CHARACTER_NOT_CLOSED));
+}
+
+// The third `'` can begin a well-formed literal.
+TEST(LexerCharacterLiterals, literalDirectlyBehindAnEmptyLiteralIsRead) {
+  IPP_REQUIRE_STAGE(M2);
+  const auto lexed = lexText("'''a'");
+  EXPECT_EQ(textsOf(lexed.tokens), std::vector<std::string>{"'a'"});
+  EXPECT_EQ(lexed.diagnostics.size(), 1U);
+}
+
+// The example of S14: the `/*` belongs to the unclosed literal, so line 2 is code.
+TEST(LexerCharacterLiterals, commentStartBehindThreeSingleQuotesBelongsToTheUnclosedLiteral) {
+  IPP_REQUIRE_STAGE(M2);
+  const std::string text = "chr j = ''' /*\ni32 k = 100_;\n*/";
+  EXPECT_TRUE(hasErrorsOnLines(text, {1, 1, 2}));
+  EXPECT_EQ(textsOf(lexText(text).tokens), (std::vector<std::string>{"chr", "j", "=", "i32", "k", "=", ";", "*", "/"}));
+}
+
+TEST(LexerCharacterLiterals, textBlockQuotesBehindThreeSingleQuotesBelongToTheUnclosedLiteral) {
+  IPP_REQUIRE_STAGE(M2);
+  EXPECT_TRUE(hasErrorsOnLines("''' \"\"\"\n100_\n", {1, 1, 2}));
 }
 
 // Nothing here reaches another line: a `/* … */` that is closed on the line, a `\` inside the line, two `"`, further
