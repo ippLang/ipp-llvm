@@ -98,7 +98,8 @@ std::vector<QuotedLiteralError> findQuotedLiteralErrors(const QuotedLiteral& lit
   if(literal.end == QuotedEnd::Unclosed) {
     return errors;
   }
-  // An error at the opening quotes stands for everything wrong on their line (docs/fragen.md, S5).
+  // An error at the opening quotes stands for everything wrong on their line (docs/fragen.md, S5 for a text block, the
+  // consequence under S16 for a character literal).
   const int lastReportedLine = errors.empty() ? 0 : openingLine;
   for(const QuotedPart& part : literal.parts) {
     if(part.isMalformedEscape && part.line > lastReportedLine) {

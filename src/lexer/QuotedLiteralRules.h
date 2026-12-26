@@ -22,7 +22,7 @@ struct QuotedLiteralError {
 ///
 /// - An unclosed literal has exactly one error, on the line of its opening quotes, whatever else is wrong in it (S13).
 /// - A character literal, which stands on one line, has at most one error; if it breaks several rules, one of them is
-///   named.
+///   named (consequence under S16).
 /// - In a closed regular string literal or text block, every `\` that begins no escape sequence is an error of its own
 ///   on its line (S2 and S16), except on the line of an opening `"""`:
 /// - Text behind the opening `"""` is one error on this line, which stands for every `\` there as well (S5).

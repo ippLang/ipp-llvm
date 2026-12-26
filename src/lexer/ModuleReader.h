@@ -18,9 +18,10 @@ namespace ipp::lexer {
 /// path. In the open cases of the spec one of the functions that it calls ends the compiler (`stopAtOpenQuestion`).
 ///
 /// **Sources:** spec 2 (tokens, longest match, errors); docs/entwurf.md, section 6.2 (a `switch` over the first
-/// character with a helper per token kind); docs/fragen.md, S4 (reading on behind an unclosed literal), S14 (`'''` is
-/// an empty literal and the start of another one) and S17 (reading on behind a path without `>`); work plan, stage M1
-/// (a malformed literal gives no token).
+/// character with a helper per token kind); docs/fragen.md, S4, S5 and S15 (where it reads on behind a malformed
+/// literal), S14 (`'''` is an empty literal and the start of another one), S7 and S17 (the path of an import, and
+/// reading on behind one without `>`), S18 (a `#` without a directive name can begin a directive), L6 and S19 (a `\`
+/// that continues a directive); work plan, stage M1 (a malformed literal gives no token).
 class ModuleReader final {
 public:
   /// A reader for `moduleText`, which must be valid UTF-8 without the byte order mark of the file; the text and

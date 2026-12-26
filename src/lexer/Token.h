@@ -21,7 +21,7 @@ namespace ipp::lexer {
 ///   reported as an error and gives no token.
 ///
 /// **Sources:** spec 16.1 (a directive is the first token on its line and ends at the end of that line);
-/// docs/fragen.md, L6, S9, S11, S12, S18 and S19 (what begins a directive and how far it goes).
+/// docs/fragen.md, L6, S8, S9, S11, S12, S18 and S19 (what begins a directive and how far it goes).
 enum class DirectivePart { None, Name, Content, UnknownDirective };
 
 /// What the preprocessor must know about the line on which a token starts and cannot see from the other tokens.
@@ -29,10 +29,10 @@ enum class DirectivePart { None, Name, Content, UnknownDirective };
 /// `directivePart`: which part of a directive the token is.
 ///
 /// `continuesDirective`: the line before belongs to a directive, and directly before its line break stands a `\` that
-/// continues the directive on this line: a `\` outside comments and literals (L6), or one at the end of a character
-/// literal or of the path of an import that is not closed (S19). It is false on the line on which a literal of several
-/// lines ends, also if the literal began in a directive and this line therefore belongs to the directive (S9); only
-/// `directivePart` tells that.
+/// continues the directive on this line: a `\` outside comments and literals (L6; S18 for a directive with a wrong
+/// name), or one at the end of a character literal or of the path of an import that is not closed (S19). It is false on
+/// the line on which a literal of several lines ends, also if the literal began in a directive and this line therefore
+/// belongs to the directive (S9); only `directivePart` tells that.
 ///
 /// `hasErrorBefore`: before the token on this line stands, or ends, something that the lexer has reported as an error
 /// and that gives no token: a malformed literal, the path of an import without its `>`, a `#` that begins no directive
@@ -42,8 +42,8 @@ enum class DirectivePart { None, Name, Content, UnknownDirective };
 /// The preprocessor needs `continuesDirective` and `hasErrorBefore` only to tell whether a directive name is the first
 /// thing on a continued line (docs/fragen.md, S38, an open question).
 ///
-/// **Sources:** docs/fragen.md, L6 and S19 (a `\` directly before the line break continues a directive), S9 (a literal
-/// of several lines in a directive) and S38.
+/// **Sources:** docs/fragen.md, L6, S18 and S19 (a `\` directly before the line break continues a directive), S9 (a
+/// literal of several lines in a directive) and S38.
 struct TokenLine {
   const DirectivePart directivePart = DirectivePart::None;
   const bool continuesDirective = false;

@@ -161,7 +161,7 @@ TEST(LexerEscapeSequences, oneMalformedAmongWellFormedEscapeSequencesIsError) {
   }
 }
 
-// A character literal stands on one line and has at most one error.
+// A character literal stands on one line and has at most one error (docs/fragen.md, consequence under S16).
 TEST(LexerEscapeSequences, severalMalformedEscapeSequencesOfACharacterLiteralAreOneError) {
   IPP_REQUIRE_STAGE(M2);
   EXPECT_TRUE(isMalformedCharacter("'\\q \\x41 \\u12'", MALFORMED_ESCAPE));

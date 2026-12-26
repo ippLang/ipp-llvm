@@ -15,7 +15,8 @@ enum class QuotedForm { Character, RegularString, TextBlock };
 /// How a literal between quotes ends: with its closing quotes, or without them at the end of a line or of the file (a
 /// text block: only at the end of the file).
 ///
-/// **Sources:** spec 2.6 and 2.7 (a literal without its closing quotes is an error).
+/// **Sources:** spec 2.6 and 2.7 (a literal without its closing quotes is an error); docs/fragen.md, S4 and S15 (an
+/// unclosed regular string literal or character literal ends at the end of a line).
 enum class QuotedEnd { Closed, Unclosed };
 
 /// One part of the text between the quotes of a literal: a character, a whole escape sequence, or only a `\` that

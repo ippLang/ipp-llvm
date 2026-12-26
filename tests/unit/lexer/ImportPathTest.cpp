@@ -113,7 +113,7 @@ TEST(LexerImportPath, anotherTokenBehindImportBeginsNoPath) {
   EXPECT_TRUE(lexText("import \"a b.ipp\"; from > 'a'").diagnostics.empty());
 }
 
-// The example of S17: the path ends at the end of line 1, and lines 2 and 3 are code.
+// The example of S17 without its `const`: the path ends at the end of line 1, and lines 2 and 3 are code.
 TEST(LexerImportPath, pathWithoutAGreaterSignOnItsLineIsOneError) {
   IPP_REQUIRE_STAGE(M2);
   const std::string text = "import <std.ipp;\ni32 a = 100_;\ni32 b = 5 > 4 ? 1 : 2;";

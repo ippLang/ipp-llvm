@@ -23,7 +23,8 @@ using Texts = std::vector<std::string>;
 /// A text without an error that ends with the token `last`, and whether this token stands on a line that continues a
 /// directive.
 ///
-/// **Sources:** docs/fragen.md, L6; spec 2.1 (block comments in a directive), spec 16.1 (where a directive ends).
+/// **Sources:** docs/fragen.md, L6 and S8 (a tab before a directive name); spec 2.1 (block comments in a directive),
+/// spec 16.1 (where a directive ends).
 struct ContinuedLineCase {
   const std::string_view text;
   const bool lastTokenContinues;
@@ -205,7 +206,7 @@ TEST(LexerLineContinuation, continuationInsideAStringIsNotRecorded) {
   }
 }
 
-// An error in a directive that has begun does not end it.
+// An error in a directive that has begun does not end it (for `#foo`: docs/fragen.md, consequence under S18).
 TEST(LexerLineContinuation, errorBehindTheDirectiveNameDoesNotEndTheDirective) {
   IPP_REQUIRE_STAGE(M1);
   for(const std::string_view error : {"`", "1_", "#foo", "\\ ", "''"}) {
@@ -222,7 +223,8 @@ TEST(LexerLineContinuation, directiveNameOnAContinuedLineBelongsToTheDirective) 
   EXPECT_TRUE(hasErrorsOnLines("#define X \\\na #undef Y \\\n` \\\nz", {3}));
 }
 
-// An unknown name on a continued line does not change that the line belongs to the directive.
+// An unknown name on a continued line does not change that the line belongs to the directive (docs/fragen.md,
+// consequence under S18).
 TEST(LexerLineContinuation, unknownDirectiveNameOnAContinuedLineDoesNotEndTheDirective) {
   IPP_REQUIRE_STAGE(M1);
   const std::string_view text = "#define X \\\n#foo \\\nz";

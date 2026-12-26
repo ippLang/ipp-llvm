@@ -1,6 +1,6 @@
 // Tests of the lexer for what stands beside a character literal, regular string literal or text block (spec 2, *Longest
-// match*; spec 2.7, the prefix `u8`), for the reading behind a malformed one (docs/fragen.md, S4), and for the end of
-// the file inside one.
+// match*; spec 2.7, the prefix `u8`), for the reading behind a malformed one (docs/fragen.md; if it is not closed: S4,
+// where the lexer reads on, and S13, one error), and for the end of the file inside one.
 
 #include "LexedText.h"
 #include "QuotedLiteralChecks.h"
