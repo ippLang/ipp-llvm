@@ -426,17 +426,31 @@ die künftigen auf S29 bis S32 und S34 bis S42. Für spätere Sprachfragen gilt 
 
 **Antwort (26.12.2026):** A (Wortlaut: "L10 ja").
 
+### L11 – Gelten die Antworten auf S43 bis S48 vorab?
+
+**Anlass:** Nach der Antwort auf L9 gelten Antworten auf Sprachfragen, bevor sie in der Spec stehen; der Bauende bezieht das
+auf S1 bis S42 (Folgerung unter L9). S43 bis S48 stehen erst seitdem in diesem Dokument. Ohne neue Antwort gilt für sie
+Entwurf 3.1, Punkt 1: Lexer (S43 bis S45) und Präprozessor (S46 bis S48) brechen in diesen Fällen ab, bis die Antwort in der
+Spec steht und das Submodul diesen Stand hat.
+
+**Optionen:**
+- **A:** Ja. Die Antworten auf S43 bis S48 gelten vorab, wie bei L9. Entwurf 3.1, Punkt 1 nennt dann S1 bis S48.
+- **B:** Nein. Der Compiler bricht dort ab, bis die Antworten in der Spec stehen.
+
+**Empfehlung:** A. Sobald S43 bis S45 beantwortet und eingebaut sind, hat der Lexer dann keinen Abbruch mehr.
+
 ---
 
 ## Sprachfragen für die gemeinsame Spec
 
-S1 bis S19 betreffen den Lexer. Der Besitzer hat S1 bis S18 am 25.12.2026 und S19 am 26.12.2026 beantwortet. In M1 bricht der
-Lexer in den Fällen ab, die Arbeitsplan Teil 3, Etappe M1, *Offene Fragen*, nennt. Nach der Antwort auf L9 gelten die
-Antworten vorab; Aufgabe M2.1 ersetzt diese Abbrüche.
+S1 bis S19 betreffen den Lexer. Der Besitzer hat S1 bis S18 am 25.12.2026 und S19 am 26.12.2026 beantwortet. Nach der
+Antwort auf L9 gelten die Antworten vorab. Der Lexer setzt sie seit Aufgabe M2.1 um, außer der auf S1: Ob `when` ein Name sein
+darf, prüft der Parser (M3). Auch S43 bis S45 betreffen den Lexer; sie sind in M2.1 aufgefallen und offen. Dort bricht er ab
+(Arbeitsplan Teil 3, Etappe M2, *Offene Fragen*).
 `(Zeile <n>)` in den Beispielen ist eine Anmerkung; sie und die Leerzeichen davor gehören nicht zum Code. Die Optionen
 nennen alle Fehler des Lexers, ab S20 auch alle des Präprozessors. Einen Fehler einer anderen Stufe, z.B. des Parsers, weil
-hinter einem falschen Literal das `;` fehlt, nennen sie nur, wenn sich die Optionen darin unterscheiden. F210 und F211
-stehen erst in PR #14 der Java-Version.
+hinter einem falschen Literal das `;` fehlt, nennen sie nur, wenn sich die Optionen darin unterscheiden. F210, F211, F216
+und F220 stehen erst in PR #14 der Java-Version, nicht im Stand `fe3eea1`.
 
 ### S1 – Darf eine Variable `when` heißen?
 
@@ -526,6 +540,10 @@ str t = """text      (Zeile 1)
 
 **Antwort (25.12.2026):** A (Wortlaut: "S5 A").
 
+*Folgerung des Bauenden:* Der eine Fehler steht für alles, was auf der Zeile des öffnenden `"""` hinter ihm falsch ist. Eine
+falsche Escape-Sequenz auf einer späteren Zeile ist ein eigener Fehler (S16), wenn der Textblock geschlossen ist (sonst gilt
+S13).
+
 ### S6 – Welche Unicode-Version bestimmt, was ein Buchstabe ist?
 
 Spec 2.2: "A **letter** is a character of the Unicode general category L (Lu, Ll, Lt, Lm or Lo)". Eine Version nennt sie
@@ -567,6 +585,15 @@ ausprobiert: `#include <geometry/3D.h>` und `#include <my lib/x.h>` gehen; `#inc
 Leerzeichen zum Dateinamen gehören; ein Kommentar zwischen `<` und `>` gehört ebenfalls zum Dateinamen.
 
 **Antwort (25.12.2026):** A (Wortlaut: "S7 A").
+
+*Folgerungen des Bauenden:*
+- Ein Pfad beginnt an einem Zeichen `<`, vor dem als letztes Token `import` oder `from` steht. Das gilt auch, wenn das Zeichen
+  sonst der Anfang von `<=`, `<<`, `<<=`, `<<<` oder `<<<=` wäre. Leerraum und Kommentare zwischen beiden ändern nichts
+  (Spec 2.1). Was gilt, wenn eine Direktive oder ein Fehler dazwischen steht, fragt S43.
+- Eine Direktive endet am Ende ihrer Zeile (Spec 16.1). Ein `import` in einer Direktive und ein `<` im Code dahinter gehören
+  deshalb nicht zusammen: Stehen `i32 a = b`, `#define I import` und `< c;` auf drei Zeilen, ist das `<` der Operator.
+- Der Pfad endet am nächsten `>` derselben Zeile, auch wenn davor `//`, `/*` oder ein Anführungszeichen steht. Ob ein `\` im
+  Pfad eine Escape-Sequenz beginnt, fragt S45.
 
 ### S8 – Darf ein Tab vor einer Direktive stehen?
 
@@ -795,15 +822,18 @@ der Code dahinter ergibt dadurch keine falschen Fehler.
 
 **Antwort (25.12.2026):** A (Wortlaut zu S16 und S17: "16 und 17 wie empfohlen").
 
+*Folgerung des Bauenden:* Zwei falsche Escape-Sequenzen eines Strings auf derselben Zeile sind zwei Fehler auf dieser Zeile. Ein
+Zeichen-Literal steht immer auf einer Zeile und ergibt nur einen Fehler, auch wenn mehreres daran falsch ist.
+
 ### S17 – Was gilt, wenn in `import <…` auf derselben Zeile kein `>` steht?
 
 Nach der Antwort auf S7 ist alles zwischen `<` und `>` Text, wie in `"…"`. Wo der Pfad endet, wenn das `>` auf der Zeile
 fehlt, sagt weder die Spec noch diese Antwort. In der Java-Version gehört das zu F206 Teil 2.
 
 ```
-import <std.ipp;          (Zeile 1)
-i32 a = 100_;             (Zeile 2)
-i32 b = 5 > 4 ? 1 : 2;    (Zeile 3)
+import <std.ipp;                (Zeile 1)
+const i32 a = 100_;             (Zeile 2)
+const i32 b = 5 > 4 ? 1 : 2;    (Zeile 3)
 ```
 
 Zeile 1 enthält unter jeder Option einen Fehler.
@@ -816,6 +846,13 @@ Zeile 1 enthält unter jeder Option einen Fehler.
 **Empfehlung:** A. Ein vergessenes `>` stört dann nur seine eigene Zeile.
 
 **Antwort (25.12.2026):** A (Wortlaut zu S16 und S17: "16 und 17 wie empfohlen").
+
+*Hinweis:* Als der Besitzer antwortete, fehlte in Zeile 2 und 3 des Beispiels das `const`. Zeile 3 war damit unter A nicht
+richtig, wie die Option sagte: Nach Spec 5.1 darf dort keine Variable stehen. (Gemeldet hätte der Parser das nach der Regel aus
+L2 nicht.) Was A bedeutet, ist in beiden Fassungen dasselbe: Der Pfad endet spätestens am Zeilenende.
+
+*Folgerung des Bauenden:* Das `import` hat damit seinen Pfad gehabt. Ein `<` hinter einem solchen Pfad ist der Operator und
+beginnt keinen zweiten Pfad, auch wenn zwischen beiden noch etwas steht, das der Lexer als Fehler meldet.
 
 ### S18 – Setzt ein `\` eine Zeile fort, die mit einem unbekannten Direktivennamen wie `#foo` beginnt?
 
@@ -876,7 +913,9 @@ S18.
 **Antwort (26.12.2026):** A (Wortlaut: "S19 A").
 
 *Folgerung des Bauenden:* Dasselbe gilt für `'''` (`#define X ''' \`), weil das dritte `'` nach S14 ein Zeichen-Literal beginnt,
-und für einen Import-Pfad ohne `>` (`#define X import <a \`), der nach S17 ebenfalls am Zeilenende endet.
+und für einen Import-Pfad ohne `>` (`#define X import <a \`), der nach S17 ebenfalls am Zeilenende endet. Das
+gilt, wenn direkt vor dem Zeilenende eine ungerade Anzahl von `\` steht, z.B. eines oder drei. Was bei einer geraden Anzahl gilt,
+fragt S44 (für einen Import-Pfad zusammen mit S45).
 
 S20 bis S42 betreffen den Präprozessor (Spec 16), S24, S34, S37 und S41 dazu den Parser. Im Stand `fe3eea1` gibt es dazu in
 der Java-Version keine Frage, außer es steht dabei. Der Besitzer hat S20 bis S28 und S33 am 26.12.2026 beantwortet; sie
@@ -942,7 +981,9 @@ eine Warnung.
 - `#undef NAME`, `#ifdef NAME`, `#ifndef NAME`, `#switch-start NAME`;
 - `#case(VALUE)`;
 - `#else`, `#endif`, `#default`, `#switch-end`;
-- `#error`, dahinter genau ein String oder Textblock (ob auch einer mit `u8` davor, legt die Spec nicht fest).
+- `#error`, dahinter genau ein String oder Textblock (ob auch einer mit `u8` davor, fragt S46).
+
+Ob eine Direktive ihre Form hat, wenn in ihr etwas steht, das der Lexer als Fehler meldet, fragt S47.
 
 Ein Direktivenname zählt bei "beliebig viele Tokens" nicht mit: Mitten in der Zeile ist er ein Fehler (L9, Punkt 2), und am
 Anfang einer fortgesetzten Zeile gilt S38.
@@ -976,7 +1017,7 @@ Java-Version gibt es dazu keine Frage.
 *Folgerung des Bauenden:* Dasselbe gilt für jede andere fehlerhafte Direktive am Anfang ihrer Zeile (Spec 16.1), die einen
 Block öffnet, z.B. `#switch-start Colour`, `#ifdef Target` und `#ifndef A B`. Offen ist es in einem Makro-Aufruf (S30
 Teil 4) und in einer fortgesetzten Zeile (S38). Zu einem `#ifdef` mitten in der Zeile und zu den übrigen Direktiven siehe
-S40.
+S40, zu `#error` S48.
 
 ### S23 – Darf ein Makro-Argument leer sein?
 
@@ -1281,8 +1322,10 @@ const i32 B = ID(            (Zeile 4)
 - **Teil 3 – fortgesetzte Direktive:** **A:** Zeile 7, wo die Direktive beginnt. **B:** Zeile 8, wo `windoze` steht.
   Fehlt etwas, z.B. der Name hinter `#ifdef \`, gilt unter B die letzte Zeile der Direktive.
   Unter jeder Option gilt: Ein doppelt definiertes Makro ist ein Fehler auf der Zeile des zweiten `#define`, ein nicht
-  geschlossener Block einer auf der Zeile der Direktive, die ihn öffnet (Test-README, L2). Für einen Direktivennamen in
-  einer fortgesetzten Zeile gilt S38.
+  geschlossener Block einer auf der Zeile der Direktive, die ihn öffnet (Test-README, L2). Ein
+  Direktivenname in einer fortgesetzten Zeile ist, soweit er ein Fehler ist, einer auf der Zeile, auf der er steht. Ob er am
+  Anfang der Zeile einer ist, fragt S38; mitten in der Zeile ist er immer einer (L9, Punkt 2). Für ein richtig
+  geschriebenes `#error` über mehrere Zeilen gilt S48.
 - **Teil 4 – falsche Zahl von Argumenten oder leeres Argument (S23) in einem Aufruf über mehrere Zeilen,** z.B. `ID(1,` in
   einer Zeile und `2)` in der nächsten: **A:** die Zeile, auf der der Aufruf beginnt. **B:** die Zeile, auf der das
   erste überzählige Argument beginnt; bei einem leeren Argument die Zeile des `,` oder `)` dahinter; fehlt ein Argument, die
@@ -1428,8 +1471,9 @@ I "c.ipp";                   (Zeile 5)
 
 Alle drei Module gibt es.
 
-- **A:** Fehler auf Zeile 3. Ein Pfad mit `<…>` muss direkt hinter einem geschriebenen `import` oder `from` stehen; auch
-  `I <c.ipp>;` ist ein Fehler. Zeile 5 ist richtig.
+- **A:** Fehler auf Zeile 3. Ein Pfad mit `<…>` muss direkt hinter einem geschriebenen `import` oder `from` stehen, also ohne
+  ein Token dazwischen, auch ohne den Namen eines leeren Makros; auch `I <c.ipp>;` ist ein Fehler. Zeile 5 ist richtig. (Was
+  gilt, wenn eine Direktive oder etwas dazwischen steht, das der Lexer als Fehler meldet, fragt S43.)
 - **B:** Kein Fehler. Beides darf aus einem Makro kommen. Ein Pfad wie `<geometry/3D.ipp>` ginge in Zeile 1 trotzdem
   nicht, weil der Lexer `3D` dort als falsche Zahl meldet.
 - **C:** Fehler auf Zeile 3 und 5. Ein Import steht immer ganz im Text.
@@ -1438,10 +1482,11 @@ Alle drei Module gibt es.
 **C++:** anders als alle drei: Der Dateiname darf aus einem Makro kommen, das Wort `import` nicht ([cpp.import],
 [cpp.pre]).
 
-### S38 – Was bedeutet ein Direktivenname in einer fortgesetzten Zeile?
+### S38 – Was bedeutet ein Direktivenname am Anfang einer fortgesetzten Zeile?
 
 Nach F35 Teil a (Wortlaut bei L6) setzt die nächste Zeile hinter einem `\` am Zeilenende die Direktive fort. Zeile 2 im
-Beispiel gehört also zu `#define`. Offen ist, was `#undef` dort bedeutet.
+Beispiel gehört also zu `#define`. Offen ist, was `#undef` dort bedeutet. Mitten in der Zeile (`+ 2 #undef A`) ist ein
+Direktivenname immer ein Fehler (L9, Punkt 2).
 
 ```
 #define A 1 \                (Zeile 1)
@@ -1591,7 +1636,7 @@ Fehler (S39 Teil 3), gilt nicht dieser Teil, sondern die Antwort auf S39.
 
 **Teil 5 – `#undef` und `#define` mit falscher Form.** Dieselbe Antwort gilt für beide mitten in der Zeile. Sie gilt auch
 für ein `#define` oder `#undef`, in dem ein weiterer Direktivenname steht, mitten in der Zeile (`#define X 1 #undef A`) oder,
-wenn S38 mit A beantwortet wird, in einer fortgesetzten Zeile.
+wenn S38 mit A beantwortet wird, am Anfang einer fortgesetzten Zeile.
 
 ```
 #define A 1          (Zeile 1)
@@ -1689,3 +1734,196 @@ fn start() {                 (Zeile 4)
 - **B:** Kein Fehler. Aus Zeile 5 wird `stop();`.
 
 **Empfehlung:** A. Für `ID()` gilt dann überall dieselbe Regel. **C++:** wie B, weil dort jedes Argument leer sein darf.
+
+S43 bis S48 sind offen. S43 bis S45 betreffen den Lexer, S46 bis S48 den Präprozessor. S43 bis S45, S47 und S48 sind am
+26.12.2026 beim Bau und bei der Prüfung von Aufgabe M2.1 aufgefallen; S46 liegt dem Besitzer seit dem 26.12.2026 im Chat vor.
+In der Java-Version gibt es dazu im Stand `fe3eea1` keine eigene Frage; S43 und S45 gehören dort zu F206 Teil 2.
+
+### S43 – Was darf zwischen `import` oder `from` und einem Pfad `<…>` stehen?
+
+Nach der Antwort auf S7 ist alles zwischen `<` und `>` Text. Der Lexer erkennt einen solchen Pfad daran, dass vor dem `<` ein
+`import` oder `from` steht. Leerraum und Kommentare dazwischen sind erlaubt (Spec 2.1). Was für anderes gilt, sagt weder die Spec
+noch die Antwort. Die Datei `geometry/3D.ipp` gibt es.
+
+**Teil 1 – eine Direktive am Anfang ihrer Zeile.**
+
+```
+import                       (Zeile 1)
+#define X 1                  (Zeile 2)
+<geometry/3D.ipp> as geo;    (Zeile 3)
+```
+
+- **A:** Kein Fehler. Die Direktive ändert nichts; hinter ihr beginnt das `<` den Pfad.
+- **B:** Fehler auf Zeile 3. Ein Pfad `<…>` steht immer ohne Direktive dazwischen hinter `import` oder `from`. Hier ist das `<` der
+  Operator und `3D` eine falsche Zahl.
+
+Dieselbe Antwort gilt, wenn hinter `import` ein Block mit `#ifdef`, `#ifndef` oder `#switch-start` beginnt, für jeden seiner
+Zweige, der mit einem `<` anfängt. Unter A beginnt dieses `<` einen Pfad, gleich was in den anderen Zweigen steht. Unter B ist es
+der Operator: Im verwendeten Zweig ist der Import ein Fehler, in einem weggelassenen gibt es nur einen, wenn dort etwas wie `3D`
+steht. Für ein `<` hinter dem Ende eines Blocks gilt Teil 3. Steht das `import` in einem anderen Zweig desselben Blocks als das
+`<`, gehören beide unter keiner Option zusammen.
+
+**Teil 2 – etwas, das der Lexer als Fehler meldet.**
+
+```
+import 100_                  (Zeile 1)
+<geometry/3D.ipp> as geo;    (Zeile 2)
+```
+
+Zeile 1 ist unter jeder Option ein Fehler, weil `100_` falsch geschrieben ist.
+
+- **A:** Kein weiterer Fehler. Hinter `100_` beginnt das `<` trotzdem den Pfad.
+- **B:** Auch Zeile 2 ist ein Fehler. Das `<` ist der Operator und `3D` eine falsche Zahl.
+
+Dieselbe Antwort gilt für jedes andere falsch geschriebene Literal, ein Zeichen wie `€`, ein `\` und ein `#` ohne Direktivennamen,
+das keine Direktive beginnt. Für einen Pfad ohne `>` gilt S17.
+
+**Teil 3 – ein `<` hinter dem Ende eines Blocks.** Dieser Teil ist nur nötig, wenn Teil 1 mit A beantwortet wird.
+`OFF` ist nicht definiert. Der Lexer liest die Datei vor dem Präprozessor und weiß das nicht.
+
+```
+import                       (Zeile 1)
+#ifdef OFF                   (Zeile 2)
+"a.ipp"                      (Zeile 3)
+#endif                       (Zeile 4)
+<geometry/3D.ipp> as geo;    (Zeile 5)
+```
+
+- **A:** Kein Fehler. Ein `<` beginnt einen Pfad, wenn es eine Auswahl von Zweigen gibt, bei der als letztes Token `import` oder
+  `from` davor steht. Hier ist das so, wenn Zeile 3 wegfällt.
+- **B:** Fehler auf Zeile 5. Ein `<` beginnt einen Pfad nur, wenn bei jeder Auswahl von Zweigen `import` oder `from` davor steht.
+  Hier ist es der Operator und `3D` eine falsche Zahl.
+
+Eine Auswahl nimmt aus jedem Block, der vor dem `<` endet, genau einen Zweig; fehlt bei `#ifdef` oder `#ifndef` das `#else` oder
+bei `#switch-start` das `#default`, kann sie auch keinen nehmen. Aus einem Block, in dem das `<` selbst steht, nimmt sie immer den
+Zweig mit dem `<`; die anderen Zweige dieses Blocks zählen nicht. Jeder Block zählt für sich: Ob zwei Blöcke dieselbe Bedingung
+haben, beachtet der Lexer unter keiner Option.
+**Empfehlung:** A für alle drei Teile. Mit `"…"` statt `<…>` sind die Beispiele von Teil 1 und 3 heute schon richtig, und in Teil 2
+ergibt ein Schreibfehler genau einen Fehler.
+
+### S44 – Setzt die Escape-Sequenz `\\` am Zeilenende eines nicht geschlossenen Literals eine Direktive fort?
+
+Nach der Antwort auf S19 setzt ein `\` am Ende eines nicht geschlossenen Zeichen-Literals die Direktive fort. `\\` ist eine
+Escape-Sequenz und steht für ein einziges `\` (Spec 2.8). F35 Teil a (Wortlaut bei L6) spricht von einem Backslash "als letztes
+Zeichen einer Direktivenzeile". Ob das zweite `\` von `\\` dazu zählt, sagt keine der Stellen.
+
+```
+#define X 'a\\       (Zeile 1)
++ 1 \                (Zeile 2)
++ 2                  (Zeile 3)
+```
+
+Zeile 1 ist unter jeder Option ein Fehler, weil das Literal nicht geschlossen ist.
+
+- **A:** Kein weiterer Fehler. Das letzte Zeichen der Zeile ist ein `\`; die Direktive geht bis Zeile 3.
+- **B:** Auch Zeile 2 ist ein Fehler. Das `\` gehört zu `\\`, und die Direktive endet mit Zeile 1. Das `\` in Zeile 2 setzt also
+  keine fort.
+
+Dieselbe Antwort gilt für einen nicht geschlossenen String (`#define X "a\\`). Für einen Import-Pfad ohne `>` gilt sie nur, wenn
+S45 mit B beantwortet wird; bei S45 A gibt es dort keine Escape-Sequenzen, und das letzte `\` setzt die Direktive bei jeder
+Anzahl fort (Folgerung des Bauenden aus S19).
+**Empfehlung:** A. Das ist der Wortlaut von F35 Teil a, und ein vergessenes `'` ergibt wie bei S19 genau einen Fehler.
+**C++:** wie A; dort werden die Zeilen verbunden, bevor Literale gelesen werden (Kenntnisstand, nicht ausgeführt).
+
+### S45 – Gibt es in einem Pfad `<…>` Escape-Sequenzen?
+
+Die Antwort auf S7 lautet: "Alles zwischen `<` und `>` ist Text, wie in `"…"`." In `"…"` beginnt ein `\` eine Escape-Sequenz
+(Spec 2.8). Ob das auch in `<…>` so ist, sagt sie nicht. Spec 12.3: "folder separators must be `/` (not `\`)". `OFF` ist nicht
+definiert, `geometry/point.ipp` und `geometry/line.ipp` gibt es, und `\u006C` steht in `"…"` für den Buchstaben `l`:
+
+```
+import <geometry\point.ipp>;          (Zeile 1)
+import <geometry/\u006Cine.ipp>;      (Zeile 2)
+#ifdef OFF                            (Zeile 3)
+import <geometry\point.ipp>;          (Zeile 4)
+#endif                                (Zeile 5)
+```
+
+Zeile 1 ist unter jeder Option ein Fehler.
+
+- **A:** Fehler auf Zeile 1 und 2. Ein `\` ist in `<…>` ein Zeichen wie jedes andere, und nach Spec 12.3 darf es im Pfad nicht
+  stehen. Zeile 4 fällt weg.
+- **B:** Fehler auf Zeile 1 und 4. Es gelten dieselben Escape-Sequenzen wie in `"…"`. `\p` ist keine, und das meldet der Lexer auch in
+  einem weggelassenen Zweig. Zeile 2 ist richtig.
+
+Die Zeilenfortsetzung (`\` direkt vor dem Zeilenende) gibt es in `<…>` unter keiner Option, weil der Pfad nach S17 spätestens am
+Zeilenende endet.
+**Empfehlung:** A. Ein Dateiname braucht keine Escape-Sequenzen, und die Regel bleibt einfach. **C++:** Was ein `\` in `<…>`
+bedeutet, legt dort jeder Compiler selbst fest (Kenntnisstand, nicht nachgeschlagen).
+
+### S46 – Darf hinter `#error` ein String mit `u8` stehen?
+
+Spec 16.4 zeigt nur die Form `#error "message"`. Nach der Antwort auf S21 hat jede Direktive genau eine Form. Spec 2.7 nennt auch
+`u8"…"` und `u8"""…"""` Stringliterale; ihr Wert ist eine Folge von Bytes und kein Text vom Typ `str`. Nach Spec 8 darf ein
+Stringliteral mit `u8` nirgends stehen außer als Startwert oder hinter `new`. Ob das auch für Direktiven gilt, sagt die Spec nicht;
+für Importe nennt Spec 12.3 dieselbe Frage offen.
+
+```
+#error u8"a"         (Zeile 1)
+```
+
+Zeile 1 ist unter jeder Option ein Fehler.
+
+- **A:** Der Compiler meldet den Text `a`, wie bei `#error "a"`.
+- **B:** Der Compiler meldet, dass hinter `#error` ein String ohne `u8` stehen muss.
+
+In einem weggelassenen Zweig ist die Zeile unter A kein Fehler; unter B gilt für sie S34 Teil 2.
+**Empfehlung:** B. Die Meldung ist Text, und das `u8` hat dort keine Wirkung.
+
+### S47 – Ist eine Direktive fehlerhaft, wenn der Lexer in ihr einen Fehler meldet?
+
+Nach S21 ist alles Fehlende und alles Zusätzliche in einer Direktive ein Fehler. Nach S22 fällt hinter einem fehlerhaften `#ifdef`
+der ganze Block weg. Was der Lexer als Fehler meldet, z.B. `€` oder `100_`, ergibt kein Token. Ob es trotzdem als Zusätzliches
+zählt, sagt keine Antwort. S24 erwähnt nur den Ersatztext: In `#define X 100_` bleibt `X` ohne Ersatztext. `OFF` ist nicht
+definiert:
+
+```
+#ifdef OFF €         (Zeile 1)
+#error "a"           (Zeile 2)
+#else                (Zeile 3)
+#error "b"           (Zeile 4)
+#endif               (Zeile 5)
+```
+
+Zeile 1 ist unter jeder Option ein Fehler, weil `€` zu keinem Token gehört.
+
+- **A:** Kein weiterer Fehler. Zeile 1 ist eine fehlerhafte Direktive, und der ganze Block fällt weg (S22).
+- **B:** Auch Zeile 4 ist ein Fehler. Es zählen nur die Tokens. `#ifdef OFF` hat die richtige Form, also gilt der `#else`-Zweig.
+
+Dieselbe Antwort gilt für jede Direktive außer im Ersatztext eines `#define`, z.B. für `#else 100_`, `#endif €` und
+`#undef X 100_`. Was eine fehlerhafte Direktive bewirkt, legen S22 (`#ifdef`, `#ifndef`, `#switch-start`), S48 (`#error`) und S40
+(die übrigen) fest. Kommentare zählen nach S21 nicht, auch kein nicht geschlossener Block-Kommentar (Folgerung des Bauenden).
+
+Fehlt durch den Fehler des Lexers ein Teil der Direktive, z.B. der Name in `#ifdef 100_`, ist sie unter jeder Option fehlerhaft.
+Unter A wird der fehlende Teil nicht zusätzlich gemeldet. Unter B meldet der Präprozessor auch ihn, auf der Zeile, die S31 Teil 3
+festlegt; in `#ifdef 100_` ist es dieselbe. Was sonst an der Direktive falsch ist, meldet er unter jeder Option (S21).
+**Empfehlung:** A. `#ifdef OFF €` wird dann behandelt wie `#ifdef OFF A`, und ein Schreibfehler ergibt genau einen Fehler.
+
+### S48 – Was gilt für ein `#error` über mehrere Zeilen und für eines mit falscher Form?
+
+S31 Teil 3 fragt nach der Zeile, wenn an einer fortgesetzten Direktive etwas falsch ist. Ein richtig geschriebenes `#error` ist
+aber selbst der Fehler. S22 und S40 legen fest, was fehlerhafte Direktiven bewirken, nennen `#error` aber nicht.
+
+**Teil 1 – die Zeile eines richtig geschriebenen `#error`.** Dieselbe Antwort gilt für einen Textblock. Steht sein öffnendes
+`"""` auf der Zeile von `#error`, ergeben beide Optionen diese Zeile.
+
+```
+#error \             (Zeile 1)
+  "a"                (Zeile 2)
+```
+
+- **A:** Fehler auf Zeile 1, wo `#error` steht.
+- **B:** Fehler auf Zeile 2, wo der String oder das öffnende `"""` hinter `#error` steht.
+
+**Teil 2 – ein `#error` mit falscher Form.** `B` ist nach S21 zu viel:
+
+```
+#error "a" B         (Zeile 1)
+```
+
+- **A:** Ein Fehler auf Zeile 1, wegen des `B`. Die Meldung `a` kommt nicht dazu.
+- **B:** Zwei Fehler auf Zeile 1: einer wegen des `B` und die Meldung `a`.
+
+Dieselbe Antwort gilt für ein `#error` mitten in der Zeile (L9, Punkt 2) und, wenn S46 mit B beantwortet wird, für `#error u8"a"`.
+
+**Empfehlung:** A für beide Teile. Die Direktive ist der Fehler, und ein Schreibfehler ergibt genau einen Fehler.

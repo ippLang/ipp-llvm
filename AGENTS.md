@@ -7,7 +7,7 @@
 > **Vorrang:** Widerspricht dieses Dokument der Spec, gilt für die Sprache die Spec. Widerspricht es dem Entwurf,
 > gilt für Ablauf, Architektur und Tests der Entwurf; für die Aufgaben gilt der Arbeitsplan.
 >
-> **Stand:** 25.12.2026. Abschnitt 4 *Projektstand* gilt für diesen Tag. Was danach nach `ipp-reference` gemergt wurde,
+> **Stand:** 26.12.2026. Abschnitt 4 *Projektstand* gilt für diesen Tag. Was danach nach `ipp-reference` gemergt wurde,
 > zeigt `git log` von `origin/ipp-reference`; den Stand der laufenden Etappe `M<n>` zeigen auf ihrem Arbeitsbranch
 > `ipp-m<n>` Arbeitsplan Teil 1 und `git log`.
 >
@@ -190,14 +190,16 @@ Vorbild der Regeldatei der Java-Version (`external/CompilerInfrastructure/CLAUDE
 
 ---
 
-## 4. Projektstand (25.12.2026)
+## 4. Projektstand (26.12.2026)
 
 - **Aktuelle Etappe:** steht in Arbeitsplan Teil 1 und in `tests/current-stage.txt`.
-- **Entwurf:** freigegeben am 24.12.2026; den späteren Änderungen hat der Besitzer mit den Antworten auf L4 bis L7
-  zugestimmt (Wortlaut im Fragen-Dokument). Fragen und Antworten stehen in Arbeitsplan Teil 2.1.
+- **Entwurf:** freigegeben am 24.12.2026; den späteren Änderungen hat der Besitzer mit den Antworten auf L4 bis L7, L9
+  und L10 zugestimmt (Wortlaut im Fragen-Dokument). Fragen und Antworten stehen in Arbeitsplan Teil 2.1.
 - **Java-Version:** Regeln für das Nebeneinander in Entwurf 4.1.
-- **Vorhanden auf `ipp-reference`** (Stand `3b2f421`): Etappe M0, also die Dokumente, das Submodul, das CMake-Projekt
-  mit Presets, `scripts/build-llvm.sh`, der Umgebungs-Test `src/main.cpp`, das Testgerüst und die Clean-Code-Prüfung.
+- **Vorhanden auf `ipp-reference`** (Stand `3c64f55`):
+  - Etappe M0: die Dokumente, das Submodul, das CMake-Projekt mit Presets, `scripts/build-llvm.sh`, der Umgebungs-Test
+    `src/main.cpp`, das Testgerüst und die Clean-Code-Prüfung;
+  - Etappe M1: der Lexer (`src/lexer/`) und die Meldungen (`src/diagnostics/`).
 - **LLVM:** `llvm-project` Branch `main`, 24.0.0git, mit lld und GoogleTest (`LLVM_INSTALL_GTEST=ON`), Ziel-Backend
   `X86`, `Release` mit Assertions; neu gebaut am 24.12.2026 in Aufgabe M0.2 (948 s, ein Versuch).
 - **Submodul:** `external/CompilerInfrastructure` auf `fe3eea1` (Branch `ipp-reference` der Java-Version, Commit vom
