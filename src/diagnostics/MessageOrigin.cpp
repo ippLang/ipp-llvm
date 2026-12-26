@@ -4,7 +4,6 @@
 
 namespace ipp::diagnostics {
 
-// NOLINTNEXTLINE(readability-function-size): dispatcher
 std::string_view messagePrefix(MessageOrigin origin) {
   switch(origin) {
     case MessageOrigin::Lexer: return "[Lexer] : ";

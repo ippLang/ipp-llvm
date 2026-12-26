@@ -129,6 +129,7 @@ TEST(LexerTokenPosition, textOfATokenIsItsBytesBetweenStartAndEnd) {
   IPP_REQUIRE_STAGE(M1);
   const std::string_view text = "  _x1\t\u00E9t\u00E9";
   const auto lexed = lexText(text);
+  ASSERT_EQ(lexed.tokens.size(), 3U);
   for(std::size_t i = 0; i + 1 < lexed.tokens.size(); ++i) {
     const auto& token = lexed.tokens[i];
     EXPECT_EQ(token.text, text.substr(token.start.offset, token.end.offset - token.start.offset));

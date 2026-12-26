@@ -34,6 +34,24 @@ constexpr std::array<char32_t, 3> UNASSIGNED = {U'\u0378', U'\U0002EBF0', U'\U00
 constexpr std::uint64_t LETTER_CODE_POINT_COUNT = 1831 + 2233 + 31 + 397 + 131612;
 constexpr std::uint64_t UNASSIGNED_CODE_POINT_COUNT = 825345;
 
+// What `checksumOf` gives for the ranges of DerivedGeneralCategory.txt 15.0.0. The two values were computed from that
+// file with a script of their own, not from UnicodeTables.h and not with its generator: every code point gets its
+// category, and a range is a longest run of code points with a wanted category.
+constexpr std::uint64_t LETTER_CHECKSUM = 0x3B7B43D093025205;
+constexpr std::uint64_t UNASSIGNED_CHECKSUM = 0x163544C2FDE2335E;
+
+// Depends on the first and last code point of every range and on their order, so a moved range changes it, which leaves
+// the number of ranges and of code points as they are. The multiplier is a prime number greater than every code point.
+std::uint64_t checksumOf(std::span<const CodePointRange> ranges) {
+  constexpr std::uint64_t MULTIPLIER = 16777619;
+  std::uint64_t checksum = 0;
+  for(const CodePointRange& range : ranges) {
+    checksum = checksum * MULTIPLIER + range.first;
+    checksum = checksum * MULTIPLIER + range.last;
+  }
+  return checksum;
+}
+
 std::uint64_t codePointCount(std::span<const CodePointRange> ranges) {
   std::uint64_t count = 0;
   for(const CodePointRange& range : ranges) {
@@ -119,6 +137,16 @@ TEST(UnicodeCategories, letterTableHasTheRangeCountOfTheGenerator) {
 TEST(UnicodeCategories, unassignedTableHasTheRangeCountOfTheGenerator) {
   IPP_REQUIRE_STAGE(M1);
   EXPECT_EQ(UNASSIGNED_RANGES.size(), 707U);
+}
+
+TEST(UnicodeCategories, letterTableHasTheRangesOfUnicode15) {
+  IPP_REQUIRE_STAGE(M1);
+  EXPECT_EQ(checksumOf(LETTER_RANGES), LETTER_CHECKSUM);
+}
+
+TEST(UnicodeCategories, unassignedTableHasTheRangesOfUnicode15) {
+  IPP_REQUIRE_STAGE(M1);
+  EXPECT_EQ(checksumOf(UNASSIGNED_RANGES), UNASSIGNED_CHECKSUM);
 }
 
 TEST(UnicodeCategories, letterRangesAscendWithGaps) {

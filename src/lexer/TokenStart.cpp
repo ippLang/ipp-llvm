@@ -25,7 +25,6 @@ bool atFullStopAndDigit(const SourceCursor& cursor) {
 }
 
 // Every character that is not a letter, `_`, unassigned or the start of a comment, an operator or punctuation.
-// NOLINTNEXTLINE(readability-function-size): dispatcher
 TokenStart classifyCharacter(char32_t character) {
   switch(character) {
     case U' ':

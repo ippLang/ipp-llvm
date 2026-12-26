@@ -28,7 +28,7 @@ add_library(ipp-test-harness STATIC
   harness/Whitespace.cpp)
 target_include_directories(ipp-test-harness PUBLIC harness)
 ipp_use_llvm_headers(ipp-test-harness)
-# llvm_unreachable after a complete switch (docs/entwurf.md, section 9.1, rule 2).
+# llvm_unreachable after a complete switch (docs/entwurf.md, section 9.1, rule 2) and llvm::report_fatal_error.
 target_link_libraries(ipp-test-harness PUBLIC LLVMSupport PRIVATE ipp::lexer)
 
 add_executable(ipp-phase-test harness/PhaseTestMain.cpp)
@@ -55,6 +55,7 @@ add_executable(ipp-unit-tests
   unit/PhaseTestOrderTest.cpp
   unit/PhaseTestStagesTest.cpp
   unit/StageChecksTest.cpp
+  unit/StagePipelineTest.cpp
   unit/StageRequirementTest.cpp
   unit/StageTest.cpp
   unit/TestFolderTest.cpp
@@ -64,6 +65,7 @@ add_executable(ipp-unit-tests
   unit/WhitespaceTest.cpp
   unit/diagnostics/DiagnosticReporterTest.cpp
   unit/diagnostics/MessageOriginTest.cpp
+  unit/lexer/BrokenPreconditionTest.cpp
   unit/lexer/CharacterLiteralsTest.cpp
   unit/lexer/CommentsTest.cpp
   unit/lexer/DirectiveNamesTest.cpp

@@ -49,7 +49,8 @@ StageRun runStagesUpTo(const PhaseTestRequest& request, const TestFolder& folder
       return StageRun{earlierPhaseReportedErrors(request, folder, phase, report.diagnostics), {}};
     }
   }
-  llvm_unreachable("the tested phase is one of ALL_PHASES");
+  // ALL_PHASES has every value of Phase, so this is a bug of the test harness.
+  llvm::report_fatal_error("the tested phase is not one of ALL_PHASES");
 }
 
 } // namespace ipp::test

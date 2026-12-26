@@ -1,8 +1,7 @@
 #include "OperatorReader.h"
 
+#include "BrokenPrecondition.h"
 #include "OperatorTable.h"
-
-#include <llvm/Support/ErrorHandling.h>
 
 #include <string>
 
@@ -29,7 +28,7 @@ bool atOperator(const SourceCursor& cursor) {
 Token readOperator(SourceCursor& cursor) {
   const TokenTableEntry* const entry = longestOperatorAt(cursor);
   if(entry == nullptr) {
-    llvm_unreachable("the cursor must stand on an operator or punctuation token");
+    stopAtBrokenPrecondition("an operator or punctuation token is read where none begins");
   }
   const diagnostics::SourcePosition start = cursor.position();
   cursor.skip(entry->text);

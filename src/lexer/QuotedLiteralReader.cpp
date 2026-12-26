@@ -1,8 +1,7 @@
 #include "QuotedLiteralReader.h"
 
+#include "BrokenPrecondition.h"
 #include "EscapeSequences.h"
-
-#include <llvm/Support/ErrorHandling.h>
 
 #include <array>
 #include <string>
@@ -37,7 +36,7 @@ const QuotedLiteralQuotes& quotesAt(const SourceCursor& cursor) {
       return quotes;
     }
   }
-  llvm_unreachable("the cursor must stand on the opening quotes of a literal");
+  stopAtBrokenPrecondition("a literal between quotes is read where none begins");
 }
 
 bool atEndOfParts(const SourceCursor& cursor, const QuotedLiteralQuotes& quotes) {

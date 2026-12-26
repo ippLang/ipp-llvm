@@ -10,7 +10,6 @@ namespace ipp::lexer {
 namespace {
 
 // The name that the spec gives a literal of `form` (spec 2.6 and 2.7).
-// NOLINTNEXTLINE(readability-function-size): dispatcher
 std::string_view quotedFormName(QuotedForm form) {
   switch(form) {
     case QuotedForm::Character: return "character literal";

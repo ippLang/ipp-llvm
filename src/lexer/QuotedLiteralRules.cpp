@@ -75,7 +75,6 @@ std::optional<std::string_view> findBrokenTextBlockRule(const QuotedLiteral& lit
 
 } // namespace
 
-// NOLINTNEXTLINE(readability-function-size): dispatcher
 std::optional<std::string_view> findBrokenQuotedRule(const QuotedLiteral& literal) {
   switch(literal.form) {
     case QuotedForm::Character: return findBrokenCharacterRule(literal);
