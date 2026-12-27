@@ -66,7 +66,7 @@ that exist only there; `ctest` on the host then reports failures instead of skip
 
 ## Current state
 
-Stage M2 (preprocessor), task M2.1 is done. The lexer is complete except for the cases of three open questions (below); the
+Stage M2 (preprocessor), task M2.1 is done. The lexer is complete except for the cases of three questions (below); the
 preprocessor is not built yet. These libraries exist:
 
 - `ipp::diagnostics` (`src/diagnostics/`): collects errors and warnings (`DiagnosticReporter`) and defines the type of a
@@ -83,8 +83,9 @@ preprocessor is not built yet. These libraries exist:
   The path of an import, for example `<geometry/3D.ipp>` behind `import`, is one token of the kind `ImportPath`. For a file
   that is not valid UTF-8, the lexer reports one error and returns no tokens at all.
 
-  Three questions about rare cases are open (`docs/fragen.md`, S43 to S45). Where one of them may matter, the lexer ends the
-  process with `llvm::report_fatal_error` and the text `open question S<n>`, where `<n>` stands for 43, 44 or 45: a
+  Three questions about rare cases are open, or their answer is not in use yet (`docs/fragen.md`, S43 to S45 and L11).
+  Where one of them may matter, the lexer ends the process with `llvm::report_fatal_error` and the text
+  `open question S<n>`, where `<n>` stands for 43, 44 or 45: a
   directive or an error between `import` or `from` and the `<` of a path (S43), the escape sequence `\\` at the end of a
   directive line in a literal or path that is not closed (S44), and a `\` in the path of an import (S45). The work plan,
   part 3, stage M2, *Offene Fragen*, lists the exact cases.

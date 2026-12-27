@@ -1,6 +1,6 @@
 # Arbeitsplan – LLVM-Compiler für i++
 
-Stand: 26.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
+Stand: 27.12.2026 · Branch: `ipp-reference` des Repositorys `ippLang/ipp-llvm`
 
 > **Art dieses Dokuments:** Arbeitsdokument im Sinn von Entwurf 3.2. Es legt **kein Sprachverhalten** fest.
 > Verbindlich für die Sprache ist allein die Spec, für Ablauf, Architektur und Tests der Entwurf `docs/entwurf.md`
@@ -20,7 +20,7 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 | Was | Stand |
 |---|---|
-| Aktuelle Etappe | M2; fertig ist Aufgabe M2.1. Vor Aufgabe M2.2 wartet der Controller auf die Antworten des Besitzers auf die offenen Fragen (Teil 2.1). Lässt der Besitzer eine davon ausdrücklich offen, gilt Teil 3, Etappe M2, *Offene Fragen*. Die Nachricht jedes Commits einer Etappe ab M1 nennt am Ende ihrer ersten Zeile die Aufgabe, z.B. `(M2.1)`. |
+| Aktuelle Etappe | M2; fertig ist Aufgabe M2.1, in Arbeit ist M2.2. Der Besitzer hat S29 bis S32 und S34 bis S43 am 27.12.2026 beantwortet; für die Fragen, die offen bleiben, gilt Teil 3, Etappe M2, *Offene Fragen*. Die Nachricht jedes Commits einer Etappe ab M1 nennt am Ende ihrer ersten Zeile die Aufgabe, z.B. `(M2.1)`. |
 | Prüfberichte | außerhalb des Repositorys in `/run/media/richard/2TB/CompilerDevelopment/ipp-llvm-reviews/` |
 | Datei der aktuellen Etappe | `tests/current-stage.txt` (Inhalt `M2`) |
 | Fertige Etappen | M0 (am 25.12.2026 nach `ipp-reference` gemergt, `3b2f421`), M1 (am 26.12.2026 gemergt, `3c64f55`) |
@@ -33,10 +33,11 @@ Teil 3 (Etappen-Beschreibung, `AGENTS.md` 3); `<n>` ist ein Platzhalter für die
 
 ### 2.1 Offene Fragen (Entwurf 4)
 
-Offene LLVM-spezifische Fragen: L11 (Gelten die Antworten auf S43 bis S48 vorab?).
+Offene LLVM-spezifische Fragen: L11 (Gelten die Antworten auf S43 bis S57 vorab?).
 
-Sprachfragen (Wortlaut im Fragen-Dokument): Der Besitzer hat S1 bis S18 am 25.12.2026 und S19 bis S28 und S33 am
-26.12.2026 beantwortet; die übrigen sind offen. Die Antworten auf S1 bis S42 gelten vorab (L9). Jede Frage bleibt trotzdem in
+Sprachfragen (Wortlaut im Fragen-Dokument): Der Besitzer hat S1 bis S18 am 25.12.2026, S19 bis S28 und S33 am 26.12.2026 und
+S29 bis S32 und S34 bis S43 am 27.12.2026 beantwortet; S44 bis S57 und ein Randfall zu S43 Teil 3 sind offen. Die Antworten auf
+S1 bis S42 gelten vorab (L9). Jede Frage bleibt trotzdem in
 dieser Liste, bis die Antwort in der Spec steht und das Submodul diesen Stand hat (Entwurf 3.1, Punkt 1). Die letzte Spalte
 nennt, was auf die Antwort oder auf ihren Einbau noch wartet. Der Lexer setzt die Antworten auf S2 bis S19 seit Aufgabe M2.1
 um.
@@ -61,37 +62,46 @@ F210, F211, F216 und F220 stehen erst in PR #14 der Java-Version.
 | S15 | Wo endet ein Zeichen-Literal mit einem `\` direkt vor dem Zeilenende? | A | keine | nichts |
 | S16 | Wie viele Fehler gibt ein geschlossenes Literal mit Fehlern auf mehreren Zeilen? | A | keine | nichts |
 | S17 | Was gilt, wenn in `import <…` auf derselben Zeile kein `>` steht? | A | F206 Teil 2 | nichts |
-| S18 | Setzt ein `\` eine Zeile fort, die mit einem unbekannten Direktivennamen wie `#foo` beginnt? | A | keine | Aufgabe M2.2: Der Präprozessor übergeht die Tokens einer solchen Zeile. Ob in Direktivenzeilen Makros ersetzt werden, fragt S36 |
+| S18 | Setzt ein `\` eine Zeile fort, die mit einem unbekannten Direktivennamen wie `#foo` beginnt? | A | keine | Aufgabe M2.2: Der Präprozessor übergeht die Tokens einer solchen Zeile |
 | S19 | Setzt ein `\` die Direktive fort, wenn es am Ende eines nicht geschlossenen Zeichen-Literals oder Import-Pfads steht? | A (für den Import-Pfad Folgerung des Bauenden) | keine | nichts |
 | S20 | Prüft der Compiler hinter einem `#error` weiter? | A | keine | Aufgabe M2.2 |
-| S21 | Muss eine Direktive genau ihre Form haben? | A | keine | Aufgaben M2.2 und M2.3 |
+| S21 | Muss eine Direktive genau ihre Form haben? | A | keine | Aufgabe M2.2 |
 | S22 | Was gilt für den Block hinter einem fehlerhaften `#ifdef` oder `#switch-start`? | A | keine | Aufgabe M2.2 |
 | S23 | Darf ein Makro-Argument leer sein? | A und A | keine | Aufgabe M2.3 |
 | S24 | Prüfen die späteren Stufen weiter, wenn eine frühere einen Fehler findet? | A | keine | Aufgabe M2.4; Treiber (M3) |
 | S25 | Wird ein Makro in seinem eigenen Argument ersetzt? | A | keine | Aufgabe M2.3 |
 | S26 | Wann werden Makros im Ersatztext ersetzt? | A | keine | Aufgabe M2.3 |
-| S27 | Zählt ein Leerzeichen zwischen dem Makro-Namen und `(`? | A | keine | Aufgabe M2.3 |
+| S27 | Zählt ein Leerzeichen zwischen dem Makro-Namen und `(`? | A | keine | Aufgabe M2.2 |
 | S28 | Welche Kommas trennen die Argumente eines Makros? | Teil 1 B, Teil 2 A | keine | Aufgabe M2.3 |
-| S29 | Was gilt für ein Makro mit Parametern ohne `(` dahinter? | offen | keine | Aufgabe M2.3 |
-| S30 | Was gilt für eine Direktive mitten in einem Makro-Aufruf und für einen Aufruf ohne `)`? | offen | keine | Aufgabe M2.3 |
-| S31 | Auf welcher Zeile steht ein Fehler, wenn mehrere Zeilen beteiligt sind? | offen | keine | Aufgaben M2.2 und M2.3 |
-| S32 | Welche Namen dürfen Makros und ihre Parameter haben? | offen | keine | Aufgaben M2.2 und M2.3 |
+| S29 | Was gilt für ein Makro mit Parametern ohne `(` dahinter? | A und A | keine | Aufgabe M2.3 |
+| S30 | Was gilt für eine Direktive mitten in einem Makro-Aufruf und für einen Aufruf ohne `)`? | A in allen vier Teilen | keine | Aufgabe M2.3 |
+| S31 | Auf welcher Zeile steht ein Fehler, wenn mehrere Zeilen beteiligt sind? | Teil 1 A, Teil 2 bis 4 B | keine | Teil 3: Aufgabe M2.2; die übrigen: Aufgabe M2.3 |
+| S32 | Welche Namen dürfen Makros und ihre Parameter haben? | Teil 1 A, Teil 2 A, Teil 3 B | keine | Aufgabe M2.2 |
 | S33 | Was ergibt ein Makro ohne Ersatztext im Code? | A | keine | Aufgabe M2.3 |
-| S34 | Welche Fehler werden in einem weggelassenen Zweig gemeldet? | offen | keine | Aufgaben M2.2 und M2.3; Parser (M3) |
-| S35 | Ist `#undef` eines unbekannten Namens ein Fehler? | offen | keine | Aufgabe M2.2 |
-| S36 | Werden Makros in `#switch-start` und `#case` ersetzt? | offen | keine | Aufgaben M2.2 und M2.3 |
-| S37 | Darf ein Import aus einem Makro kommen? | offen | keine | Aufgabe M2.3; Parser (M3) |
-| S38 | Was bedeutet ein Direktivenname am Anfang einer fortgesetzten Zeile? | offen | keine | Aufgaben M2.2 und M2.3 |
-| S39 | Randformen von `#switch-start` (F220) | offen | F220 | Aufgabe M2.2 |
-| S40 | Was bewirkt eine fehlerhafte Direktive, wenn S22 nicht gilt? | offen | keine | Aufgaben M2.2 und M2.3 |
-| S41 | Was liest der Parser an der Stelle eines fehlerhaften Makro-Aufrufs? | offen | keine | Aufgabe M2.3; Parser (M3) |
-| S42 | Darf ein Argument im Ersatztext eines Makros durch das Einsetzen leer werden? | offen | keine | Aufgabe M2.3 |
-| S43 | Was darf zwischen `import` oder `from` und einem Pfad `<…>` stehen? | offen | F206 Teil 2 | Lexer: Abbruch (Etappe M2, *Offene Fragen*) |
+| S34 | Welche Fehler werden in einem weggelassenen Zweig gemeldet? | Teil 1 A; Teil 2: eine Warnung | keine | Teil 2: Aufgabe M2.2; Teil 1: Parser (M3) |
+| S35 | Ist `#undef` eines unbekannten Namens ein Fehler? | A | keine | Aufgabe M2.2 |
+| S36 | Werden Makros in `#switch-start` und `#case` ersetzt? | ja; dazu zwei neue Regeln (Fragen-Dokument) | keine; widerspricht PR #14 | `#define win`, `#ifdef win`: Aufgabe M2.2; eigene Makros in `#switch-start` und `#case`: Aufgabe M2.3 |
+| S37 | Darf ein Import aus einem Makro kommen? | B, auch `#define P <geometry/3D.ipp>` | keine | Aufgabe M2.3 (auch der Lexer, Teil 2.8, Nr. 26); Parser (M3) |
+| S38 | Was bedeutet ein Direktivenname am Anfang einer fortgesetzten Zeile? | B, auch auf derselben Zeile | keine | Aufgabe M2.2 |
+| S39 | Randformen von `#switch-start` (F220) | A in allen drei Teilen | F220 | Aufgabe M2.2 |
+| S40 | Was bewirkt eine fehlerhafte Direktive, wenn S22 nicht gilt? | Teil 1 A, 2 B, 3 B, 4 A, 6 A; Teil 5: `#undef` wirkt, `#define` nicht; neue Regel `#undef A, B` | keine | Aufgabe M2.2 |
+| S41 | Was liest der Parser an der Stelle eines fehlerhaften Makro-Aufrufs? | Teil 1 B; Teil 2 nach der Rückfrage (Fragen-Dokument) | keine | Aufgabe M2.3; Parser (M3) |
+| S42 | Darf ein Argument im Ersatztext eines Makros durch das Einsetzen leer werden? | A | keine | Aufgabe M2.3 |
+| S43 | Was darf zwischen `import` oder `from` und einem Pfad `<…>` stehen? | A in allen drei Teilen; ein Randfall zu Teil 3 ist offen | F206 Teil 2 | L11; bis dahin Lexer: Abbruch (Etappe M2, *Offene Fragen*) |
 | S44 | Setzt die Escape-Sequenz `\\` am Zeilenende eines nicht geschlossenen Literals eine Direktive fort? | offen | keine | Lexer: Abbruch (Etappe M2, *Offene Fragen*) |
 | S45 | Gibt es in einem Pfad `<…>` Escape-Sequenzen? | offen | F206 Teil 2 | Lexer: Abbruch (Etappe M2, *Offene Fragen*) |
-| S46 | Darf hinter `#error` ein String mit `u8` stehen? | offen | keine | Aufgabe M2.2 |
-| S47 | Ist eine Direktive fehlerhaft, wenn der Lexer in ihr einen Fehler meldet? | offen | keine | Aufgaben M2.2 und M2.3; der Vermerk eines Tokens (Teil 2.8, Nr. 23) |
-| S48 | Was gilt für ein `#error` über mehrere Zeilen und für eines mit falscher Form? | offen | keine | Aufgabe M2.2 |
+| S46 | Darf hinter `#error` ein String mit `u8` stehen? | offen | keine | Präprozessor: Abbruch (Etappe M2, *Offene Fragen*) |
+| S47 | Ist eine Direktive fehlerhaft, wenn der Lexer in ihr einen Fehler meldet? | offen | keine | Präprozessor: Abbruch (ebenso) |
+| S48 | Was gilt für ein `#error` über mehrere Zeilen und für eines mit falscher Form? | offen | keine | Präprozessor: Abbruch (ebenso) |
+| S49 | Wirkt ein `#define` oder `#undef`, an dem etwas anderes als die Form falsch ist? | offen | keine | Präprozessor: Abbruch (ebenso) |
+| S50 | Was gilt für einen Direktivennamen in einer anderen Direktive, außerhalb des Ersatztexts? | offen (S38 und S40 Teil 6 legen Verschiedenes nahe) | keine | Präprozessor: Abbruch (ebenso) |
+| S51 | Was gilt für eine Direktive vor dem ersten `#case`? | offen | F220 Teil 2 | Präprozessor: Abbruch (ebenso) |
+| S52 | Welche Namen und Werte sind bei `#switch-start` und `#case` noch erlaubt? | offen | keine | Teil 1 und 3: Präprozessor: Abbruch (ebenso); alle Teile: Aufgabe M2.3 |
+| S53 | Was gilt für einen Direktivennamen, der aus einem Makro kommt? | offen | keine | Aufgabe M2.3 |
+| S54 | Darf ein Makro wie ein Wert heißen, der nicht zum Ziel gehört? | offen | keine | Präprozessor: Abbruch (ebenso) |
+| S55 | Welche Makros zählen in `#case`, wenn ein Zweig desselben Blocks sie ändert? | offen | keine | Präprozessor: Abbruch (ebenso) |
+| S56 | Wie weit reicht eine Direktive mitten in der Zeile, in der ein falsch geschriebenes Literal über mehrere Zeilen steht? | offen | keine | Präprozessor: Abbruch (ebenso) |
+| S57 | Wie viele Fehler ergibt eine Direktive mit mehreren falschen Stellen? | offen | keine | Präprozessor: Abbruch (ebenso) |
 
 Beantwortet am 24.12.2026, L7 und L8 am 25.12.2026, L9 und L10 am 26.12.2026 (Wortlaut im Fragen-Dokument):
 
@@ -159,7 +169,7 @@ Wird ab M3 geführt.
 | 6 | Erledigt am 25.12.2026: jetzt Frage S7, mit A beantwortet (Teil 2.1). | – |
 | 7 | Nach dem Merge von PR #14 der Java-Version das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2; L6). Er bringt neue Tokens (`#target`, `#arch`, `#<`, `>#`), Spec 20 und die Markierung `// expect-info`. | am Anfang der ersten Etappe nach dem Merge, früher nur auf Wunsch des Besitzers |
 | 8 | Erledigt am 25.12.2026: Runde 4 der Textprüfung in M0.3 hat die Änderungen aus Y1 bis Y6 gelesen; alle behoben (Bericht `m03-textreview4.md`). | – |
-| 9 | Steht eine Antwort auf eine Sprachfrage `S<n>` in der Spec auf `origin/ipp-reference` der Java-Version, das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2). Danach die Regel der Spec mit der vorab gebauten vergleichen (Entwurf 4.1, Regel 5) und die Zeile in Teil 2.1 aus der Liste nehmen. Die Aufträge an eine Java-Sitzung liegen bei den Prüfberichten (`java-antworten-s1-s9.md`, für S10 bis S12 `java-antworten-s10-s11.md`, für S13 bis S18 `java-antworten-s13-s14.md` und für S19 bis S28 und S33 `java-antworten-s19-s33.md`). | am Anfang der ersten Etappe danach, früher nur auf Wunsch des Besitzers |
+| 9 | Steht eine Antwort auf eine Sprachfrage `S<n>` in der Spec auf `origin/ipp-reference` der Java-Version, das Submodul mit einer eigenen Aufgabe auf den neuen Stand setzen (Entwurf 4.1, Punkt 2). Danach die Regel der Spec mit der vorab gebauten vergleichen (Entwurf 4.1, Regel 5) und die Zeile in Teil 2.1 aus der Liste nehmen. Die Aufträge an eine Java-Sitzung liegen bei den Prüfberichten (`java-antworten-s1-s9.md`, für S10 bis S12 `java-antworten-s10-s11.md`, für S13 bis S18 `java-antworten-s13-s14.md` und für S19 bis S28 und S33 `java-antworten-s19-s33.md`); für S29 bis S32 und S34 bis S43 fehlt er noch. Er muss sagen, dass die zwei neuen Regeln bei S36 dem Text von PR #14 widersprechen und die Regel `#undef A, B` (S40) dort fehlt. | am Anfang der ersten Etappe danach, früher nur auf Wunsch des Besitzers |
 | 10 | Eine Position im Quelltext (`SourcePosition`) besteht aus der Zeile und dem Abstand vom Anfang des Modultexts in Bytes (`offset`). Entwurf 6.2 verlangt für jeden Knoten des AST Datei, Zeile und Spalte; Datei und Spalte fehlen. Der Controller legt fest, woher ein Knoten die Datei bekommt, in welcher Einheit die Spalte zählt (Bytes, Unicode-Zeichen oder UTF-16-Einheiten) und wo sie berechnet wird. | vor M3 |
 | 11 | Das installierte LLVM bezeichnet `llvm::report_fatal_error` in `llvm/Support/ErrorHandling.h` als veraltet und nennt als Ersatz `reportFatalInternalError` und `reportFatalUsageError`. Entwurf 6.10 und 9 schreiben `llvm::report_fatal_error` vor. Prüfen, ob beide Funktionen mit dem Handler aus Entwurf 9 denselben Exit-Code ergeben wie `llvm::report_fatal_error`. Wenn ja, dem Besitzer vorschlagen, sie im Entwurf statt `llvm::report_fatal_error` vorzuschreiben; wenn nein, den Übertrag mit Begründung schließen. | vor M3 |
 | 12 | Erledigt am 26.12.2026: Der Entwurf nennt Python 3 für alle Skripte unter `scripts/` (L10). | – |
@@ -169,13 +179,15 @@ Wird ab M3 geführt.
 | 16 | Erledigt am 26.12.2026 in M2.1: Der Lexer entscheidet, wo eine Direktive beginnt und was zu ihr gehört (S9, S11, S12, S18, S19), und jedes Token vermerkt es (`DirectivePart` in `src/lexer/Token.h`). | – |
 | 17 | Erledigt am 26.12.2026: Prüfer B am Ende von M1 hat die Änderung aus Runde 3 der Textprüfung in M1.4 gelesen; sein Fund dazu ist behoben (Bericht `m1-final-B.md`, Fund 3). | – |
 | 18 | Erledigt am 26.12.2026 in M2.1: Der Lexer liefert den Pfad in `import <…>` als ein Token (`ImportPath`). | – |
-| 19 | Kommen die Tokens von `>>`, `>>=`, `>>>` oder `>>>=` aus einem Makro, bildet Spec 7.5 den Operator nur, wenn alle "from the same replacement of that macro" stammen, und nach Spec 16.4 nennt ein Fehler in ersetzten Tokens die Stelle der Benutzung und die der Definition. Ein Token kennt nur Anfang und Ende im Modultext. Festlegen, wie der Präprozessor die Herkunft eines Tokens festhält. | in M2.2, vor dem Code |
+| 19 | Kommen die Tokens von `>>`, `>>=`, `>>>` oder `>>>=` aus einem Makro, bildet Spec 7.5 den Operator nur, wenn alle "from the same replacement of that macro" stammen, und nach Spec 16.4 nennt ein Fehler in ersetzten Tokens die Stelle der Benutzung und die der Definition. Ein Token kennt nur Anfang und Ende im Modultext. **Festgelegt am 27.12.2026:** Der Präprozessor gibt ab M2.3 zu jedem Token an, aus welcher Ersetzung es stammt, oder dass es im Modultext steht. Jede Ersetzung ist ein eigener Eintrag mit dem Namen des Makros, der Zeile der äußersten Benutzung im Modultext (dort steht der Fehler, S31 Teil 1 A) und der Zeile der Definition. Ein Token in einem Argument behält die Herkunft, die es dort hat, wo es geschrieben ist (Spec 7.5; S31 Teil 2 B). M2.2 ersetzt nichts und gibt die Tokens des Lexers unverändert weiter. | Bau in M2.3 |
 | 20 | Erledigt am 26.12.2026: Die Textprüfung in M2.1 hat die Änderungen aus Runde 3 der Textprüfung in M1.5 gelesen (Bericht `m21-textreview1.md`). Ob hinter `#error` ein String mit `u8` stehen darf, ist jetzt die Frage S46. | – |
-| 21 | Beantwortet der Besitzer S31 Teil 3 mit B, steht ein Fehler wegen eines fehlenden Teils auf der letzten Zeile der Direktive. Steht auf dieser Zeile kein Token (z.B. `#ifdef \` und dahinter eine leere Zeile, eine mit nur einem Kommentar oder eine mit nur `100_`), sieht der Präprozessor sie an den Tokens nicht. Dann festlegen, was der Lexer dafür zusätzlich vermerkt. | in M2.2, falls S31 Teil 3 mit B beantwortet wird |
-| 22 | Ein Token vermerkt `continuesDirective` und `hasErrorBefore` nur, damit der Präprozessor bei S38 erkennt, ob ein Direktivenname als Erstes auf einer fortgesetzten Zeile steht. Nach der Antwort auf S38 prüfen, ob beide noch gebraucht werden, und sonst entfernen. | in M2.2 |
-| 23 | Beantwortet der Besitzer S47 mit A, muss der Präprozessor wissen, ob der Lexer in einer Direktive einen Fehler gemeldet hat. An den Tokens sieht er das nicht: `#ifdef OFF €` und `#ifdef OFF` ergeben dieselben Tokens mit denselben Vermerken. Dann festlegen, was der Lexer dafür zusätzlich vermerkt, und den Doku-Kommentar von `TokenLine` in `src/lexer/Token.h` anpassen. | in M2.2, falls S47 mit A beantwortet wird |
-| 24 | S40 Teil 5 B ("Sie wirkt, soweit ihr Name lesbar ist") sagt nicht, welchen Ersatztext `X` in `#define X 1 #undef A` bekommt und wie `F` aus `#define F(x 1` benutzt wird (Bericht `m21-textreview2.md`, G2). Wählt der Besitzer B, legt ihm der Controller beides als neue Frage vor. | vor M2.3, falls S40 Teil 5 mit B beantwortet wird |
-| 25 | Runde 3 der Textprüfung in M2.1 hat noch drei plausible Stellen gemeldet (Bericht `m21-textreview3.md`): S43 (andere Zweige eines noch offenen Blocks), S48 Teil 1 B (Zeile bei einem Textblock) und S31 Teil 3 (Zeile eines Direktivennamens mitten in einer fortgesetzten Zeile). Sie, der Hinweis unter S17 und acht Grenzfälle sind umformuliert; diese Änderungen hat noch kein Prüfer gelesen. Der nächste Textprüfer liest sie mit. | bei der nächsten Textprüfung |
+| 21 | Nach der Antwort auf S31 Teil 3 (B) steht ein Fehler wegen eines fehlenden Teils auf der letzten Zeile der Direktive. Steht auf dieser Zeile kein Token (z.B. `#ifdef \` und dahinter eine leere Zeile, eine mit nur einem Kommentar oder eine mit nur `100_`), sieht der Präprozessor sie an den Tokens nicht. **Festgelegt am 27.12.2026:** Der Lexer liefert am Ende jeder Direktive, deren Name den Vermerk `DirectivePart::Name` hat, ein eigenes Token ohne Text (`EndOfDirective`) mit der Position dieses Endes. Hinter einer Direktive mitten in der Zeile liefert er keines; wie weit sie reicht, bestimmt der Präprozessor aus den Zeilen der Tokens (Fragen-Dokument, S40, Folgerung zu Teil 6). | in M2.2 |
+| 22 | Ein Token vermerkt `continuesDirective` und `hasErrorBefore` nur, damit der Präprozessor den Anfang einer fortgesetzten Zeile erkennt (S38). Nach der Antwort auf S38 und den Optionen von S50 ist gleich, ob ein Direktivenname in einer Direktive am Anfang einer Zeile oder in ihrer Mitte steht. **Festgelegt am 27.12.2026:** `continuesDirective` fällt weg; `hasErrorBefore` wird durch den Vermerk aus Nr. 23 ersetzt. | in M2.2 |
+| 23 | Für S47 muss der Präprozessor wissen, ob und wo der Lexer in einer Direktive einen Fehler gemeldet hat, der kein Token ergibt, schon um dort abzubrechen. An den Tokens sieht er das nicht: `#ifdef OFF €` und `#ifdef OFF` ergeben dieselben. **Festgelegt am 27.12.2026:** Jedes Token vermerkt, ob zwischen dem Token davor (oder dem Anfang der Datei) und ihm ein solcher Fehler steht, auch auf einer früheren Zeile; mit `EndOfDirective` (Nr. 21) gilt das auch für das Ende der Direktive. Ein nicht geschlossener Block-Kommentar wird nicht vermerkt (S47). | in M2.2 |
+| 24 | Erledigt am 27.12.2026: Der Besitzer hat S40 Teil 5 geteilt beantwortet. `#define F(x 1` definiert nichts, und `#undef A` in `#define X 1 #undef A` gehört nach S38 B zum Ersatztext. | – |
+| 25 | Erledigt am 27.12.2026: Die drei Runden der Textprüfung vor M2.2 haben die Änderungen aus Runde 3 der Textprüfung in M2.1 gelesen. | – |
+| 26 | Nach der Antwort auf S37 geht `#define P <geometry/3D.ipp>`, wenn der Ersatztext nur aus dem Pfad besteht. Der Lexer liest dort heute normale Tokens und meldet `3D` als Fehler. Vor dem Bau festlegen, wann genau er im Ersatztext ein `ImportPath` liest (z.B. mit einem Kommentar dahinter, mit Leerraum im Pfad oder ohne die Endung `.ipp`), und was der Parser mit einem Pfad aus normalen Tokens macht (`I <c.ipp>` mit `#define I import`). Legen Spec und Antworten es nicht fest, wird es eine Frage nach Entwurf 4. | am Anfang von M2.3 |
+| 27 | Runde 3 der Textprüfung vor M2.2 hat noch eine falsche und vier plausible Stellen gemeldet (Bericht `m22-textreview3.md`): S55 Option B; der Abbruch zu S55 ohne `#default`; "höchstens ein Fehler je Direktive" unter S31, jetzt die Frage S57; ein zweites `#define` mit falscher Form, jetzt auch S57; der Abbruch zu S51 bei `#switch-end`. Sie und neun Grenzfälle sind umformuliert; diese Änderungen hat noch kein Prüfer gelesen. | bei der Textprüfung am Ende von M2.2 |
 
 ### 2.9 Abgeschaltete Pässe von LLVM (Entwurf 6.6)
 
@@ -451,30 +463,96 @@ vorab gelten; die Regel aus L6; Entwurf 3.1, 4, 6, 7, 9 und 9.1; die Test-README
   um; jeder Abbruch `open question S<n>` in Etappe M1, *Offene Fragen*, fällt weg (neue Abbrüche: S43 bis S45, unten). Dazu die
   Überträge Nr. 16 und 18. Zu jeder Antwort gibt es Einheitentests, für S9 auch
   diesen: In `#define X "\q \`, `b" \` und `z` auf drei Zeilen gehört `z` zur Direktive.
-- M2.2: Bibliothek `ipp::preprocessor`; Übertrag Nr. 19; Direktiven und ihre Form (S21): Wo eine Direktive beginnt und was zu ihr
-  gehört (S8, S9, S11, S12, S18, S19), liest der Präprozessor am Vermerk `directivePart` jedes Tokens (Doku-Kommentar von
-  `DirectivePart` in `src/lexer/Token.h`); der Fehler für eine Direktive mitten in der Zeile (L9, Punkt 2); `#define NAME` und `#undef NAME` ohne Ersetzen;
-  `Target` und `Arch`, auch das Verbot, sie zu definieren oder zu entfernen (Spec 16.2), und der Fehler für beide hinter
-  `#ifdef` (F35 Teil b) und `#ifndef` (L9, Punkt 1); `#ifdef`, `#ifndef`,
-  `#else`, `#endif`; `#switch-start`, `#case`, `#default`, `#switch-end` (F216); der Fehler für `#else`, `#endif`, `#case`,
-  `#default` und `#switch-end` ohne passenden offenen Block (L9, Punkt 2); `#error` (S20); fehlerhafte Blöcke (S22).
-- M2.3: `#define` mit Ersatztext und Parametern und das Ersetzen von Makros (S21, S23, S25 bis S28, S33).
+- M2.2: Bibliothek `ipp::preprocessor`, die alle Direktiven verarbeitet und kein Makro ersetzt:
+  - Lexer: `EndOfDirective` und der Vermerk über einen Fehler vor einem Token (Teil 2.8, Nr. 21 bis 23).
+  - Wo eine Direktive beginnt und was zu ihr gehört (S8, S9, S11, S12, S18, S19), liest der Präprozessor am Vermerk
+    `directivePart` jedes Tokens (Doku-Kommentar von `DirectivePart` in `src/lexer/Token.h`).
+  - Die Form jeder Direktive (S21, S27, S32, S38), auch die Parameterliste und der Ersatztext eines `#define`; die Zeile eines
+    Fehlers (S31 Teil 3).
+  - `#define`, `#undef` (auch mit mehreren Namen, S40), `#ifdef`, `#ifndef`, `#else`, `#endif` (S35, S40).
+  - `Target`, `Arch` und ihre Werte: das Verbot, sie zu definieren oder zu entfernen (Spec 16.2, S36), und der Fehler für `Target`
+    und `Arch` hinter `#ifdef` (F35 Teil b) und `#ifndef` (L9, Punkt 1). Ihre Werte sind hinter `#ifdef` und `#ifndef` erlaubt;
+    definiert sind genau die Werte, die zum Ziel passen, z.B. `win` und `x86_64` oder `linux`, `unix` und `x86_64` (S36).
+  - `#switch-start` mit `Target` und `Arch`, `#case`, `#default`, `#switch-end` (F216, S39, S40). Steht `#default` vor einem `#case`,
+    schaut der Präprozessor voraus, ob dahinter noch eines passt (S39, Folgerung).
+  - `#error` (S20), fehlerhafte Blöcke (S22), Direktiven ohne passenden offenen Block und mitten in der Zeile (L9, Punkt 2; S40
+    Teil 6), Warnungen in weggelassenen Zweigen (S34 Teil 2).
+- M2.3: das Ersetzen von Makros (S23, S25, S26, S28 bis S31, S33, S41, S42) mit der Herkunft der Tokens (Teil 2.8, Nr. 19); eigene
+  Makros in `#switch-start` und `#case` und der Vergleich von Zahlen (S36); Importe aus Makros (S37; Teil 2.8, Nr. 26). Vorher
+  schreibt der Controller die Abbrüche für S49, S52 und S53 unter *Offene Fragen* auf.
 - M2.4: Anmeldung in `createStageChecks`. Der Präprozessor verarbeitet auch die Tokens einer Datei mit Lexer-Fehlern (S24),
   außer bei ungültigem UTF-8 (S3); das zeigen Einheitentests. Das Testgerüst überspringt die Präprozessor-Tests solcher
   Dateien weiter nach Grund (b). README, Abschnitt *Current state*.
 - M2.5: Abschluss mit denselben Schritten wie M0.3. Dazu trägt der Controller die Regeln aus Spec 16 ohne `.ipp`-Datei (Bericht
   `m2-questions.md`, Teil 7) in Teil 2.5 ein und legt sie dem Besitzer vor.
 
-**Offene Fragen:** S29 bis S32, S34 bis S42 und S46 (Teil 2.1) liegen dem Besitzer seit dem 26.12.2026 vor (Entwurf 4). S43 bis
-S45, S47, S48 und L11 legt ihm der Controller mit dem Bericht über M2.1 vor. Seit der Vorlage vom 26.12.2026 sind in M2.1
-umformuliert, ohne dass sich eine Option ändern sollte: S31 Teil 3 (letzter Absatz), S37 A, S38 (Titel und Einleitung) und S40
-Teil 5 (Einleitung); S46 steht erst seit M2.1 mit Beispiel und Optionen im Fragen-Dokument. Auch das nennt der Bericht. M2.1
-braucht keine dieser Antworten. Bleibt eine Frage zum Präprozessor offen
-oder gilt ihre Antwort noch nicht (L11), schreibt der Controller vor der betroffenen Aufgabe hier auf, in welchen Fällen der
-Präprozessor mit `llvm::report_fatal_error` und dem Text `open question S<n>` endet. Kein Test erwartet dort etwas.
+**Offene Fragen:** S44 bis S48 und L11 in der Fassung für S43 bis S48 liegen dem Besitzer vor (Entwurf 4); S49 bis S57, die erweiterte
+Fassung von L11 und den Randfall zu S43 Teil 3 legt ihm der
+Controller mit dem Bericht über M2.2 vor. S43 ist beantwortet, gilt aber noch nicht vorab (L11). In allen Fällen unten endet der
+Lexer oder der Präprozessor mit `llvm::report_fatal_error` und dem Text `open question S<n>`. Kein Test erwartet dort etwas.
 
-S43 bis S45 sind in M2.1 aufgefallen. Der Lexer endet in diesen Fällen mit `llvm::report_fatal_error` und dem Text
-`open question S<n>`; kein Test erwartet dort etwas. *Code-Token* heißt hier: ein Token, das zu keiner Direktive gehört. Eine
+**Abbrüche des Präprozessors in M2.2.** Begriffe:
+- *Direktive* heißt hier nur eine mit Direktivennamen, also nicht `#foo`. Ein Direktivenname, der selbst in einer Direktive steht (auch
+  in einer Zeile wie `#foo #endif`), beginnt keine neue Direktive; für ihn gelten S38, S50 und S18.
+- Eine Direktive steht *mitten in der Zeile*, wenn vor ihr auf ihrer Zeile etwas anderes als Leerraum und Kommentare steht; wie weit
+  sie dann reicht, steht im Fragen-Dokument unter S40 (Folgerung zu Teil 6).
+- *Ersatztext* ist alles in einem `#define` hinter dem ersten Token, wenn dieses ein Name oder ein Schlüsselwort ist; steht dort etwas
+  anderes oder nichts, hat das `#define` keinen Ersatztext. Steht direkt hinter diesem Token ein `(`, beginnt der Ersatztext erst
+  hinter dem nächsten `)`; gibt es keines, hat das `#define` auch keinen.
+- *Weggelassen* ist auch alles in einem Block, der nach S22 ganz wegfällt.
+
+Der Präprozessor bricht zum Teil auch dort ab, wo sich die Optionen nicht unterscheiden. S46, S47, S50 bis S52, S54, S56 und S57 gelten
+auch in einem weggelassenen Zweig. S48 und S55 gelten nur in einem verwendeten, S49 nur, wenn beide Direktiven in einem verwendeten Zweig
+stehen. Treffen mehrere Fälle auf eine Direktive zu, nennt der Abbruch den ersten in der Reihenfolge S51, S47, S56, S50, S46, S48, S52,
+S54, S49, S55, S57.
+- S46: ein `#error`, hinter dem genau ein Token steht, und das ist ein String oder Textblock mit `u8`.
+- S47: eine Direktive am Anfang ihrer Zeile, in der der Lexer außerhalb des Ersatztexts etwas als Fehler gemeldet hat, das kein Token
+  ergibt. Ein nicht geschlossener Block-Kommentar zählt nicht.
+- S48 Teil 1: ein richtig geschriebenes `#error`, dessen String oder Textblock auf einer anderen Zeile beginnt als der, auf der
+  `#error` steht.
+- S48 Teil 2: ein `#error` am Anfang seiner Zeile, hinter dem mehrere Tokens stehen, darunter mindestens ein String oder Textblock (mit
+  oder ohne `u8`), und ein `#error` mitten in der Zeile, hinter dem mindestens einer steht.
+- S49: In drei Fällen ist danach *offen*, ob ein Name definiert ist: der Name eines `#define` mitten in der Zeile, dessen Tokens die
+  richtige Form haben; bei einem `#undef` mitten in der Zeile jeder Name vor der ersten Stelle mit falscher Form; bei einem `#undef` am
+  Anfang seiner Zeile jeder Name, der hinter einem verbotenen und vor der ersten Stelle mit falscher Form steht. Fehler des Lexers
+  zählen für die Form nicht. Ein unter jeder Option verbotener Name (`Target`, `Arch`, ein Wert, der beim Ziel definiert ist, ein
+  Schlüsselwort) ist nie offen. Der Abbruch kommt erst, wenn ein `#ifdef` oder `#ifndef` einen offenen Namen abfragt, ein `#define` am
+  Anfang seiner Zeile ihn definiert (nicht als Parameter oder im Ersatztext), ein `#switch-start` ihn abfragt oder er in den Klammern eines
+  `#case` steht, jeweils auch, wenn die Form dieser Direktive falsch ist. Entfernt ihn ein `#undef` am Anfang einer Zeile, ist er danach
+  nicht mehr offen, sondern nicht definiert.
+- S50: ein Direktivenname in einer Direktive außerhalb des Ersatztexts.
+- S51: eine Direktive hinter `#switch-start`, solange noch kein `#case` oder `#default` dieses Blocks da war, auch wenn keines mehr
+  kommt. Ausgenommen sind das erste `#case` oder `#default` selbst und jedes `#switch-end`, auch mit falscher Form oder mitten in der
+  Zeile: Es schließt den Block unter jeder Option (S40 Teil 4 und 6).
+  Ausgenommen sind auch `#else` und `#endif`: Kein Block kann dort begonnen haben, ohne dass der Präprozessor schon abgebrochen hat, also
+  sind diese beiden unter jeder Option falsch (L9, Punkt 2; S39 Teil 3).
+- S52 Teil 1: ein `#switch-start`, hinter dem genau ein Token steht, und das ist ein Wert, der beim aktuellen Ziel definiert ist, z.B.
+  `win` beim Ziel Windows.
+- S52 Teil 3: ein `#case`, in dessen Klammern genau ein `-` und dahinter eine ganze Zahl stehen, wenn hinter dem `#switch-start` des
+  Blocks nicht `Target` oder `Arch` steht. Hinter diesen beiden ist es unter jeder Option falsch.
+- S54: ein `#define` oder `#undef` am Anfang seiner Zeile, das einen Wert aus der Tabelle in Spec 16.2 definieren oder entfernen will,
+  der beim aktuellen Ziel nicht definiert ist; bei `#undef` nur vor dem ersten verbotenen Namen und vor der ersten Stelle mit falscher
+  Form. In einem weggelassenen Zweig außerdem ein
+  `#switch-start`, hinter dem genau ein solcher Wert steht, und ein `#case` hinter `#switch-start Target`, das einen solchen Wert von
+  `Arch` nennt, und umgekehrt, weil ein Makro dieses Namens dort richtig sein könnte (S34 Teil 2).
+- S55: ein `#case` oder `#default`, dessen Zweig gilt, wenn man die Makros nimmt, die an seiner Stelle definiert sind, und hinter dem im
+  selben Block ein `#case` mit einem Namen steht, den ein `#define` oder `#undef` zwischen beiden definiert oder entfernt, gleich ob es dort
+  wirkt.
+- S56: eine Direktive mitten in der Zeile, wenn das erste Token hinter ihrer Zeile vermerkt, dass zwischen dem Token davor und ihm ein
+  Fehler des Lexers steht (Teil 2.8, Nr. 23).
+- S57: eine Direktive am Anfang ihrer Zeile, die eine falsche Stelle hat, wenn die erste auf einer früheren Zeile steht als das Ende der
+  Direktive. Bei einem `#define` mit Ersatztext zählt statt des Endes der Direktive das letzte Token vor dem Ersatztext. Ist nur die
+  Direktive als Ganze falsch, z.B. ein zweites `#else`, zählt die Zeile ihres Namens als diese Stelle.
+
+**In M2.2 noch nicht gebaut** ist, was ein ersetztes Makro braucht:
+- Der Präprozessor endet mit `llvm::report_fatal_error` und einem Text, der M2.3 nennt, wenn in einem verwendeten Zweig hinter
+  `#switch-start` ein eigenes, definiertes Makro steht oder in `#case` eines Blocks mit `Target` oder `Arch`. Trifft an derselben
+  Direktive auch ein Fall von oben zu, geht dieser vor.
+- In einem weggelassenen Zweig prüft er die Werte in `#case`, auch doppelte, nur, wenn hinter `#switch-start` `Target` oder `Arch`
+  steht. Den Rest holt M2.3 nach.
+- Namen von Makros im Code gibt er unverändert weiter. Eine Direktive in einem Makro-Aufruf (S30) verarbeitet er wie jede andere.
+
+**Abbrüche des Lexers.** *Code-Token* heißt hier: ein Token, das zu keiner Direktive gehört. Eine
 Direktive ist auch eine mit falschem Namen wie `#foo` (S18).
 - S43: Mit `<` ist hier das Zeichen gemeint, auch als Anfang von `<=`, `<<`, `<<=`, `<<<` oder `<<<=`, aber nicht in einem
   Kommentar, in einem Literal oder in einem Import-Pfad. S43 prüft der Lexer schon an diesem Zeichen, also vor S44 und S45.
@@ -496,6 +574,6 @@ Direktive ist auch eine mit falschem Namen wie `#foo` (S18).
 vergleichen nur die Zeilen der Fehler. Ob ein Makro richtig ersetzt wird, prüfen in M2 allein die Einheitentests; der Bericht
 nennt in Teil 7 jede Regel aus Spec 16, zu der es keine `.ipp`-Datei gibt.
 
-**Überträge:** aus Teil 2.8 Nr. 7, 9, 19 und 21 bis 25; dazu Nr. 10 und 11, spätestens in M2.5.
+**Überträge:** aus Teil 2.8 Nr. 7, 9, 19, 21 bis 23, 26 und 27; dazu Nr. 10 und 11, spätestens in M2.5.
 
 **Orte der Dokumente:** Entwurf 1, Tabelle *Dokumente*.

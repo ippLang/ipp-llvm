@@ -410,7 +410,8 @@ beantwortet. Nach Entwurf 3.1, Punkt 1 wird eine Antwort erst gebaut, wenn sie i
 **Antwort (26.12.2026):** B (Wortlaut: "L9 B").
 
 *Folgerung des Bauenden:* Vorab gelten die Antworten auf S1 bis S42, auch in Parser und Treiber (z.B. S1 und S24) und auch
-die künftigen auf S29 bis S32 und S34 bis S42. Für spätere Sprachfragen gilt wieder Entwurf 3.1, Punkt 1.
+die auf S29 bis S32 und S34 bis S42, die der Besitzer erst am 27.12.2026 gegeben hat, mit den drei neuen Regeln darin (zwei bei
+S36, eine bei S40). Für spätere Sprachfragen gilt wieder Entwurf 3.1, Punkt 1.
 
 ### L10 – Darf der Entwurf Python 3 für alle Skripte unter `scripts/` nennen?
 
@@ -426,15 +427,16 @@ die künftigen auf S29 bis S32 und S34 bis S42. Für spätere Sprachfragen gilt 
 
 **Antwort (26.12.2026):** A (Wortlaut: "L10 ja").
 
-### L11 – Gelten die Antworten auf S43 bis S48 vorab?
+### L11 – Gelten die Antworten auf S43 bis S57 vorab?
 
 **Anlass:** Nach der Antwort auf L9 gelten Antworten auf Sprachfragen, bevor sie in der Spec stehen; der Bauende bezieht das
-auf S1 bis S42 (Folgerung unter L9). S43 bis S48 stehen erst seitdem in diesem Dokument. Ohne neue Antwort gilt für sie
-Entwurf 3.1, Punkt 1: Lexer (S43 bis S45) und Präprozessor (S46 bis S48) brechen in diesen Fällen ab, bis die Antwort in der
-Spec steht und das Submodul diesen Stand hat.
+auf S1 bis S42 (Folgerung unter L9). S43 bis S57 stehen erst seitdem in diesem Dokument. Ohne neue Antwort gilt für sie
+Entwurf 3.1, Punkt 1: Lexer (S43 bis S45) und Präprozessor (S46 bis S57) brechen in diesen Fällen ab, bis die Antwort in der
+Spec steht und das Submodul diesen Stand hat. S49 bis S57 sind am 27.12.2026 dazugekommen; vorher nannte diese Frage S43 bis S48, und
+nur in dieser Fassung liegt sie dem Besitzer vor.
 
 **Optionen:**
-- **A:** Ja. Die Antworten auf S43 bis S48 gelten vorab, wie bei L9. Entwurf 3.1, Punkt 1 nennt dann S1 bis S48.
+- **A:** Ja. Die Antworten auf S43 bis S57 gelten vorab, wie bei L9. Entwurf 3.1, Punkt 1 nennt dann S1 bis S57.
 - **B:** Nein. Der Compiler bricht dort ab, bis die Antworten in der Spec stehen.
 
 **Empfehlung:** A. Sobald S43 bis S45 beantwortet und eingebaut sind, hat der Lexer dann keinen Abbruch mehr.
@@ -445,8 +447,9 @@ Spec steht und das Submodul diesen Stand hat.
 
 S1 bis S19 betreffen den Lexer. Der Besitzer hat S1 bis S18 am 25.12.2026 und S19 am 26.12.2026 beantwortet. Nach der
 Antwort auf L9 gelten die Antworten vorab. Der Lexer setzt sie seit Aufgabe M2.1 um, außer der auf S1: Ob `when` ein Name sein
-darf, prüft der Parser (M3). Auch S43 bis S45 betreffen den Lexer; sie sind in M2.1 aufgefallen und offen. Dort bricht er ab
-(Arbeitsplan Teil 3, Etappe M2, *Offene Fragen*).
+darf, prüft der Parser (M3). Auch S43 bis S45 betreffen den Lexer; sie sind in M2.1 aufgefallen. S43 ist beantwortet, die Antwort
+gilt aber noch nicht vorab (L11); S44 und S45 sind offen. In allen drei Fällen bricht er ab (Arbeitsplan Teil 3, Etappe M2,
+*Offene Fragen*).
 `(Zeile <n>)` in den Beispielen ist eine Anmerkung; sie und die Leerzeichen davor gehören nicht zum Code. Die Optionen
 nennen alle Fehler des Lexers, ab S20 auch alle des Präprozessors. Einen Fehler einer anderen Stufe, z.B. des Parsers, weil
 hinter einem falschen Literal das `;` fehlt, nennen sie nur, wenn sich die Optionen darin unterscheiden. F210, F211, F216
@@ -589,7 +592,8 @@ Leerzeichen zum Dateinamen gehören; ein Kommentar zwischen `<` und `>` gehört 
 *Folgerungen des Bauenden:*
 - Ein Pfad beginnt an einem Zeichen `<`, vor dem als letztes Token `import` oder `from` steht. Das gilt auch, wenn das Zeichen
   sonst der Anfang von `<=`, `<<`, `<<=`, `<<<` oder `<<<=` wäre. Leerraum und Kommentare zwischen beiden ändern nichts
-  (Spec 2.1). Was gilt, wenn eine Direktive oder ein Fehler dazwischen steht, fragt S43.
+  (Spec 2.1). Was gilt, wenn eine Direktive oder ein Fehler dazwischen steht, fragt S43. Eine Ausnahme ist ein Ersatztext, der nur
+  aus `<….ipp>` besteht (S37, Antwort vom 27.12.2026; Einzelheiten: Arbeitsplan Teil 2.8, Nr. 26).
 - Eine Direktive endet am Ende ihrer Zeile (Spec 16.1). Ein `import` in einer Direktive und ein `<` im Code dahinter gehören
   deshalb nicht zusammen: Stehen `i32 a = b`, `#define I import` und `< c;` auf drei Zeilen, ist das `<` der Operator.
 - Der Pfad endet am nächsten `>` derselben Zeile, auch wenn davor `//`, `/*` oder ein Anführungszeichen steht. Ob ein `\` im
@@ -917,10 +921,11 @@ und für einen Import-Pfad ohne `>` (`#define X import <a \`), der nach S17 eben
 gilt, wenn direkt vor dem Zeilenende eine ungerade Anzahl von `\` steht, z.B. eines oder drei. Was bei einer geraden Anzahl gilt,
 fragt S44 (für einen Import-Pfad zusammen mit S45).
 
-S20 bis S42 betreffen den Präprozessor (Spec 16), S24, S34, S37 und S41 dazu den Parser. Im Stand `fe3eea1` gibt es dazu in
-der Java-Version keine Frage, außer es steht dabei. Der Besitzer hat S20 bis S28 und S33 am 26.12.2026 beantwortet; sie
-lagen ihm im Chat in gekürzter Fassung vor, mit denselben Optionen. S29 bis S32 und S34 bis S42 sind offen. Die Angaben zu
-C++ sind aus dem Standardentwurf und dem Quelltext von Clang gelesen und nicht ausprobiert, außer es steht dabei.
+S20 bis S42 betreffen den Präprozessor (Spec 16), S24, S34, S37 und S41 dazu den Parser und S37 auch den Lexer. Im Stand `fe3eea1` gibt es dazu in
+der Java-Version keine Frage, außer es steht dabei. Der Besitzer hat S20 bis S28 und S33 am 26.12.2026 beantwortet, S29 bis
+S32 und S34 bis S42 am 27.12.2026. Alle lagen ihm im Chat in gekürzter Fassung vor; wo die Optionen dort andere waren als hier,
+steht es bei der Antwort. Die Angaben zu C++ sind aus dem Standardentwurf und dem Quelltext von Clang gelesen und nicht
+ausprobiert, außer es steht dabei.
 
 ### S20 – Prüft der Compiler hinter einem `#error` weiter?
 
@@ -978,15 +983,16 @@ eine Warnung.
 - `#define NAME`, wenn hinter `NAME` nicht direkt ein `(` steht (S27); dahinter beliebig viele Tokens, auch keins;
 - `#define NAME(`, dann null oder mehr Parameternamen mit je einem `,` zwischen zweien, dann `)`, dahinter beliebig viele
   Tokens, auch keins;
-- `#undef NAME`, `#ifdef NAME`, `#ifndef NAME`, `#switch-start NAME`;
-- `#case(VALUE)`;
+- `#undef NAME`, auch mit mehreren Namen und je einem `,` zwischen zweien (S40, Antwort vom 27.12.2026);
+- `#ifdef NAME`, `#ifndef NAME`, `#switch-start NAME`;
+- `#case(VALUE)`, wobei `VALUE` auch eine ganze Zahl sein darf (S36, Antwort vom 27.12.2026);
 - `#else`, `#endif`, `#default`, `#switch-end`;
 - `#error`, dahinter genau ein String oder Textblock (ob auch einer mit `u8` davor, fragt S46).
 
 Ob eine Direktive ihre Form hat, wenn in ihr etwas steht, das der Lexer als Fehler meldet, fragt S47.
 
-Ein Direktivenname zählt bei "beliebig viele Tokens" nicht mit: Mitten in der Zeile ist er ein Fehler (L9, Punkt 2), und am
-Anfang einer fortgesetzten Zeile gilt S38.
+Bei "beliebig viele Tokens" zählt auch ein Direktivenname mit (S38, Antwort vom 27.12.2026). Überall sonst in einer Direktive, auch
+in der Parameterliste eines `#define`, gilt für ihn S50.
 
 ### S22 – Was gilt für den Block hinter einem fehlerhaften `#ifdef` oder `#switch-start`?
 
@@ -1015,8 +1021,8 @@ Java-Version gibt es dazu keine Frage.
 **Antwort (26.12.2026):** A (Wortlaut: "S22 A").
 
 *Folgerung des Bauenden:* Dasselbe gilt für jede andere fehlerhafte Direktive am Anfang ihrer Zeile (Spec 16.1), die einen
-Block öffnet, z.B. `#switch-start Colour`, `#ifdef Target` und `#ifndef A B`. Offen ist es in einem Makro-Aufruf (S30
-Teil 4) und in einer fortgesetzten Zeile (S38). Zu einem `#ifdef` mitten in der Zeile und zu den übrigen Direktiven siehe
+Block öffnet, z.B. `#switch-start Colour`, `#ifdef Target` und `#ifndef A B`. In einem Makro-Aufruf gilt S30 Teil 4, in einer
+fortgesetzten Zeile S38 und S50. Zu einem `#ifdef` mitten in der Zeile und zu den übrigen Direktiven siehe
 S40, zu `#error` S48.
 
 ### S23 – Darf ein Makro-Argument leer sein?
@@ -1238,6 +1244,8 @@ Die Antwort zu Teil 2 gilt auch, wenn nur das `)` erst hinter dem Makro steht un
 **Empfehlung:** Teil 1 A, ein vergessenes `(` fällt dann sofort auf. Teil 2 A, ein Makro darf dann einen anderen Namen
 bekommen. **C++:** Teil 1 wie B, Teil 2 wie A.
 
+**Antwort (27.12.2026):** A für beide Teile (Wortlaut: "S29 Teil 1 A", "S29 Teil 2 A").
+
 ### S30 – Was gilt für eine Direktive mitten in einem Makro-Aufruf und für einen Aufruf ohne `)`?
 
 Spec 16.4: "A macro with parameters needs exactly as many arguments as it has parameters." Spec 16.1: "A directive is the
@@ -1297,6 +1305,8 @@ Teil 4 A, für jede Direktive im Aufruf gilt dann dieselbe Regel.
 **C++:** Teil 1 wie A ([cpp.replace.general]: "the program is ill-formed"). Teil 2 bis 4: Fehler, die Zeilen legt der
 Standard nicht fest.
 
+**Antwort (27.12.2026):** A für alle vier Teile (Wortlaut: "S30 Teil 1 A", "S30 Teil 2 A", "S30 Teil 3 A", "S30 Teil 4 A").
+
 ### S31 – Auf welcher Zeile steht ein Fehler, wenn mehrere Zeilen beteiligt sind?
 
 Spec 16.4: "An error inside replaced tokens points to where the macro is used and where it is defined." PR #14 (20.1):
@@ -1323,8 +1333,8 @@ const i32 B = ID(            (Zeile 4)
   Fehlt etwas, z.B. der Name hinter `#ifdef \`, gilt unter B die letzte Zeile der Direktive.
   Unter jeder Option gilt: Ein doppelt definiertes Makro ist ein Fehler auf der Zeile des zweiten `#define`, ein nicht
   geschlossener Block einer auf der Zeile der Direktive, die ihn öffnet (Test-README, L2). Ein
-  Direktivenname in einer fortgesetzten Zeile ist, soweit er ein Fehler ist, einer auf der Zeile, auf der er steht. Ob er am
-  Anfang der Zeile einer ist, fragt S38; mitten in der Zeile ist er immer einer (L9, Punkt 2). Für ein richtig
+  Direktivenname in einer fortgesetzten Zeile ist, soweit er ein Fehler ist, einer auf der Zeile, auf der er steht. Im Ersatztext
+  eines `#define` ist er keiner (S38), überall sonst in einer Direktive fragt es S50. Für ein richtig
   geschriebenes `#error` über mehrere Zeilen gilt S48.
 - **Teil 4 – falsche Zahl von Argumenten oder leeres Argument (S23) in einem Aufruf über mehrere Zeilen,** z.B. `ID(1,` in
   einer Zeile und `2)` in der nächsten: **A:** die Zeile, auf der der Aufruf beginnt. **B:** die Zeile, auf der das
@@ -1334,6 +1344,17 @@ const i32 B = ID(            (Zeile 4)
 **Empfehlung:** Teil 1 A (die Meldung nennt Zeile 2 zusätzlich), Teil 2 B, Teil 3 B, Teil 4 A, weil die falsche Zahl den
 ganzen Aufruf betrifft. Zu Teil 2 und 3: Bei S2 hat der Besitzer ebenfalls die Zeile gewählt, auf der der Fehler steht.
 **C++:** Der Standard legt keine Zeilen fest.
+
+**Antwort (27.12.2026):** Teil 1 A, Teil 2 B, Teil 3 B, Teil 4 B (Wortlaut: "S31 Teil 1 A", "S31 Teil 2 B"; danach zu Teil 3
+und 4 zusammen mit S32 Teil 1 und 2: "wie empfohlen außer S31 Teil 4. Da nehme ich B").
+
+*Folgerungen des Bauenden* zu Teil 3:
+- Steht an einer Stelle der Direktive ein falsches oder überzähliges Token, gilt dessen Zeile; fehlt dahinter nur noch etwas,
+  gilt die letzte Zeile der Direktive. In `#case win` ist `win` das falsche Token, weil dort `(` stehen muss.
+- Ein nicht erlaubter Name oder Wert (`Colour`, `windoze`, `Target` hinter `#define`, ein doppelter Wert) ist ein Fehler auf der
+  Zeile, auf der er steht. Ist die Direktive als Ganze falsch, z.B. ein zweites `#else`, gilt die Zeile ihres Direktivennamens.
+- Wie viele Fehler eine Direktive mit mehreren falschen Stellen ergibt, fragt S57. Ein nicht geschlossener Block zählt dabei nicht mit;
+  er ist ein eigener Fehler auf der Zeile des Direktivennamens, der ihn öffnet.
 
 ### S32 – Welche Namen dürfen Makros und ihre Parameter haben?
 
@@ -1364,6 +1385,12 @@ const i32 Target = 1;        (Zeile 4)
 **Empfehlung:** A für alle drei Teile. Der Code bedeutet dann, was dort steht, und eine Klasse darf `Target` heißen.
 **C++:** Schlüsselwörter und doppelte Parameter sind verboten ([cpp.replace.general]); Clang warnt bei Schlüsselwörtern
 nur.
+
+**Antwort (27.12.2026):** Teil 1 A, Teil 2 A, Teil 3 B (Wortlaut zu Teil 1 und 2: "wie empfohlen außer S31 Teil 4. Da nehme ich
+B"; zu Teil 3: "S32 Teil 3 B").
+
+*Folgerungen des Bauenden:* `when` ist ein Schlüsselwort (S1), also auch kein Name eines Makros. Teil 3 B gilt ebenso für die
+Werte von `Target` und `Arch` (S36): Ein Parameter darf `win` heißen.
 
 ### S33 – Was ergibt ein Makro ohne Ersatztext im Code?
 
@@ -1420,6 +1447,32 @@ Ein unbekannter Direktivenname wie `#foo` ist unter jeder Option auch dort ein F
 **Empfehlung:** A für beide Teile. Was wegfällt, wird nicht geprüft. **C++:** wie A ([cpp.cond]: "directives are
 processed only through the directive name").
 
+**Antwort (27.12.2026):** Teil 1 A (Wortlaut: "S34 Teil 1 A"). Teil 2 weder A noch B, sondern eine Warnung (Wortlaut: "S34 teil 2
+Warning aber kein fehler."). Auf die Rückfrage, wovor gewarnt wird, wählte er diese Option: Gewarnt wird vor einer Direktive, die
+selbst falsch ist, z.B. `#define Target 1` oder `#ifdef` ohne Namen. Keine Warnung gibt es, wenn sie nur wegen anderer
+Definitionen falsch wäre, z.B. `#define N 2`, obwohl `N` schon definiert ist (dort Option A, hier sinngemäß wiedergegeben;
+Wortlaut: "S34 Teil 2 A"). Im Beispiel gibt es also auf Zeile 3 und 5 je eine Warnung und keinen Fehler.
+
+*Folgerungen des Bauenden:*
+- Eine Direktive ist *selbst falsch*, wenn sie falsch ist, gleich welche Makros definiert sind. Dazu gehören: eine falsche Form
+  (S21), ein Schlüsselwort als Name (S32), `Target`, `Arch` und ihre Werte an verbotener Stelle (Spec 16.2, S36), eine
+  Direktive mitten in der Zeile, ein zweites `#else` oder `#default`, eine Direktive ohne passenden offenen Block (S39 Teil 3), eine
+  Zahl wie `5` hinter `#switch-start Target` in `#case(5)` und derselbe Name oder dieselbe Zahl in zwei `#case` eines Blocks, z.B.
+  zweimal `#case(alfred)`.
+- Keine Warnung geben `#switch-start Colour` und `#case(windoze)`: Beide Namen könnten Makros sein (S36). Ist ein Wert von
+  `Target` oder `Arch` dem abgefragten Namen fremd (`#case(win)` hinter `#switch-start Arch`), gibt es eine Warnung, wenn er beim
+  aktuellen Ziel definiert ist; für die übrigen Werte hängt es an S54.
+- Ein Block, der in einem weggelassenen Zweig beginnt und bis zum Ende der Datei offen bleibt, ergibt auf der Zeile, die ihn
+  öffnet, eine Warnung. Der Block um ihn ist dann auch offen; er ist ein Fehler, wenn er nicht selbst in einem weggelassenen
+  Zweig steht.
+- Tokens vor dem ersten `#case` (S39 Teil 2) sind keine Direktive. In einem weggelassenen Zweig und in einem Block, der nach S22
+  ganz wegfällt, ergeben sie nichts.
+- In einem Block, der nach S22 ganz wegfällt, gilt für `#else`, `#case` und `#default` dasselbe: eine Warnung nur, wenn sie selbst
+  falsch sind, z.B. `#case win`. Das richtige `#default` hinter `#switch-start Colour` ergibt nichts, `#case(windoze)` dort auch nicht.
+- "Wird immer geprüft" (oben zu `#else`, `#endif`, `#case`, `#default` und `#switch-end`) heißt: geprüft wie der Block selbst. Steht der
+  Block in einem verwendeten Zweig, ist eine falsche dieser Direktiven ein Fehler (für `#else`, `#case` und `#default` in einem Block nach
+  S22 gilt der vorige Punkt); steht er selbst in einem weggelassenen, ist sie eine Warnung.
+
 ### S35 – Ist `#undef` eines unbekannten Namens ein Fehler?
 
 Spec 16.4: "Defining a name that is already defined is an error; `#undef NAME` removes it first." Was gilt, wenn der Name
@@ -1435,6 +1488,8 @@ nicht definiert ist, sagt sie nicht.
 
 **Empfehlung:** A. Eine Datei kann damit vor einem `#define` sicher aufräumen. **C++:** wie A ([cpp.scope]: "It is
 ignored").
+
+**Antwort (27.12.2026):** A (Wortlaut: "S35: A").
 
 ### S36 – Werden Makros in `#switch-start` und `#case` ersetzt?
 
@@ -1456,6 +1511,49 @@ nicht.
 
 **Empfehlung:** A. Welcher Zweig gilt, sieht man dann an der Zeile selbst. **C++:** wie A, außer wo es anders dasteht,
 z.B. bei `#if` ([cpp.pre]).
+
+**Rückfrage (27.12.2026):** "S36 die annahme mit win bei B ist falsch. Denn T wird zu Target. Target selbst bleibt ja unberührt.
+Das wird hier durcheinander gebracht und sind technisch 2 verschiedeme fälle." Der Bauende hat die Frage danach geteilt: Fall 1
+ist `#switch-start T` mit `#define T Target` (A: Fehler, B: richtig), Fall 2 ist `#case(win)` mit `#define win 5`.
+
+**Antwort (27.12.2026):** Weder A noch B der Frage oben.
+- Fall 1: B, kein Fehler auf Zeile 2 (Wortlaut: "S36 Fall 1 B").
+- Fall 2: Fehler auf Zeile 4; Zeile 6 ist richtig (Wortlaut: "S36 Fall 2 fehler auf Zeile 1. Etwas darf den wert von Target oder
+  win etc annehmen, aber Target oder win dürfen in der dererktive nicht etwas anderes zugewiesen bekommen."; Zeile 1 war in der
+  Vorlage die Zeile mit `#define win 5`).
+
+**Weitere Antworten dazu (27.12.2026):**
+- Auf die Frage, ob auch `#ifdef win` ein Fehler ist: "S36 win ist dann definiert, wenn das Target auf win steht. Also wenn man
+  windows beim Kompilieren als Target hat. Du hast hier eine Falsche annahme gemacht. #switch-start Target fragt nur ab was
+  Target ist. folgenes wäre auch möglich: #switch-start meineDefinition #case(alfred) #case(guenter) #default #switch-end" (die
+  Direktiven standen dort auf je einer Zeile).
+- Auf drei Nachfragen, Wortlaut "1 A, 2 A, 3 B": (1 A) `const i32 win = 1;` ist beim Ziel Windows kein Fehler; `win` zählt nur in
+  Direktiven als definiert. (2 A) In `#case` dürfen Namen und ganze Zahlen stehen, z.B. `#define Level 2` und `#case(2)`. (3 B) Hat
+  das Makro hinter `#switch-start` keinen Wert (`#define LOGGING`) oder mehrere Teile (`#define LOGGING a + b`), ist das kein
+  Fehler; kein `#case` kann passen, also gilt `#default`.
+- Auf eine weitere Nachfrage, Wortlaut "1 A": `#define Level 2` passt zu `#case(0x2)`; verglichen wird der Wert der Zahl.
+
+Daraus ergeben sich zwei neue Regeln:
+1. Der Wert des Ziels ist in Direktiven definiert: `#ifdef win` gilt beim Ziel Windows. *Folgerung des Bauenden:* Ebenso gilt
+   `#ifdef unix` bei Linux und macOS, und für `Arch` gilt dasselbe, z.B. `#ifdef x86_64`.
+2. `#switch-start` darf auch ein eigenes, mit `#define` definiertes Makro abfragen.
+
+Beide widersprechen dem Text von PR #14 der Java-Version (`656cd61`). Dort sagt Spec 16.3 "`NAME` must be `Target` or `Arch`" und
+Spec 16.2 "Target information is queried only with `#switch-start`, `#target`, or `#arch`".
+
+*Folgerungen des Bauenden* (die ersten vier hat er dem Besitzer genannt, und der Besitzer hat nicht widersprochen):
+- Ein nicht definierter Name hinter `#switch-start` bleibt ein Fehler.
+- Bei einem eigenen Makro ist in `#case` jeder Name und jede ganze Zahl erlaubt; passt nichts, gilt `#default`.
+- `#undef win` ist ein Fehler, wie `#define win 5`.
+- In `#case(alfred)` wird ein eigenes Makro erst ersetzt und dann verglichen. Zwei `#case` mit danach gleichem Wert sind ein
+  Fehler (Spec 16.3).
+- `#define win 5` definiert nichts, wie `#define Target 1`. `#ifdef linux` ist beim Ziel Windows kein Fehler, und `linux` ist dort nicht
+  definiert. Ob beim Ziel Windows auch `#define linux 5` ein Fehler ist, fragt S54.
+- `#ifdef Target` und `#ifndef Target` bleiben Fehler (F35 Teil b und L9).
+- Hinter `#switch-start Target` bleibt jeder Wert, der nicht zu `Target` gehört, ein Fehler (Spec 16.3), z.B. `x86_64` oder `5`.
+- Ein Makro mit Parametern hinter `#switch-start` oder in `#case` ist ein Fehler, weil hinter seinem Namen ein `(` stehen muss (S29
+  Teil 1). Mit `#define T win` hat `T` den Wert `win`, und hinter `#switch-start T` passt `#case(win)`, bei jedem Ziel.
+- Weitere Randfälle fragt S52.
 
 ### S37 – Darf ein Import aus einem Makro kommen?
 
@@ -1482,6 +1580,14 @@ Alle drei Module gibt es.
 **C++:** anders als alle drei: Der Dateiname darf aus einem Makro kommen, das Wort `import` nicht ([cpp.import],
 [cpp.pre]).
 
+**Rückfragen (27.12.2026):** "S37 wieso wird davon ausgegangen das 3D eine falsche zahl ist, Worauf wird das gestützt?" Nach der
+Erklärung: "S37 Ich sehe keinen Grund das da ein fehler ist. wenn p durch den pfad ersetzt wird ist das halt eine Kuriose
+entscheidung des programmierers." Der Bauende hat das als B verstanden und dann gefragt, ob auch `#define P <geometry/3D.ipp>`
+geht (A: ja, wenn der Ersatztext nur aus `<….ipp>` besteht).
+
+**Antwort (27.12.2026):** B, und anders als dort beschrieben geht auch `#define P <geometry/3D.ipp>` (Wortlaut: "S37 A", gemeint
+ist Option A der zweiten Rückfrage).
+
 ### S38 – Was bedeutet ein Direktivenname am Anfang einer fortgesetzten Zeile?
 
 Nach F35 Teil a (Wortlaut bei L6) setzt die nächste Zeile hinter einem `\` am Zeilenende die Direktive fort. Zeile 2 im
@@ -1500,6 +1606,15 @@ Direktivenname immer ein Fehler (L9, Punkt 2).
 
 **Empfehlung:** A. Ein versehentliches `\` fällt dann sofort auf, und ein Direktivenname steht nie im Ersatztext.
 **C++:** wie B; die Zeilen werden verbunden.
+
+**Antwort (27.12.2026):** B (Wortlaut: "S38 B"). Auf die Nachfrage, ob dasselbe für `#define A 1 #undef A` in einer einzigen Zeile
+gilt (B: `#undef A` gehört zum Ersatztext), wieder "S38 B".
+
+*Folgerungen des Bauenden:*
+- Der Satz "Mitten in der Zeile … ist ein Direktivenname immer ein Fehler" oben gilt damit nicht im Ersatztext eines `#define`.
+  Hinter gewöhnlichem Code bleibt er richtig; das verlangt `macros.ipp`.
+- Der Ersatztext darf also auch Direktivennamen enthalten. Was sie im Code bedeuten, wenn das Makro benutzt wird, fragt S53, und
+  was ein Direktivenname in einer anderen Direktive als `#define` bedeutet, fragt S50.
 
 ### S39 – Randformen von `#switch-start` (F220)
 
@@ -1574,6 +1689,19 @@ Dieselbe Antwort gilt für `#ifndef`, für `#default` statt `#case` und für `#e
 
 **Empfehlung:** A für alle drei Teile. Blöcke stehen dann immer sauber ineinander.
 **C++:** kein `#switch`; `#if`-Blöcke müssen sauber geschachtelt sein.
+
+**Antwort (27.12.2026):** A für alle drei Teile (Wortlaut: "S39 Teil 1 A", "S39 Teil 2 A"; zu Teil 3 zuerst "2 ist nur eine
+Verschachtelung und kein fehler" (die `2` ist die Nummer in der Vorlage), nach einer Rückfrage mit Verschachtelung und Überschneidung nebeneinander "Das mit der
+veschachtelung zu S39 Teil 3 habe ich falsch gesehen. Es war doch ein fehler."). Zu Teil 3 lagen ihm nur A und B vor.
+
+*Folgerungen des Bauenden:*
+- Teil 2: Alle Tokens hinter `#switch-start`, vor denen noch kein `#case` oder `#default` dieses Blocks steht, fallen weg, auch wenn
+  keines mehr kommt. Es gibt nur einen Fehler, beim ersten. Was für eine Direktive an dieser Stelle gilt, fragt S51.
+- Teil 3: Steht die Direktive in einem weggelassenen Zweig, ist sie nach S34 eine Warnung, z.B. `#case(unix)` im ersten Beispiel,
+  wenn `LOGGING` nicht definiert ist. Das gilt dann auch für das `#endif` im zweiten Beispiel: Es schließt den Block nicht und steht
+  deshalb in dessen Zweig; Zeile 4 ist eine Warnung und Zeile 1 ein Fehler.
+- `#default` darf vor einem `#case` stehen. Es gilt nur, wenn auch kein `#case` hinter ihm passt (Spec 16.3). Was gilt, wenn das
+  `#default` selbst einen Namen in einem solchen `#case` definiert, fragt S55.
 
 ### S40 – Was bewirkt eine fehlerhafte Direktive, wenn S22 nicht gilt?
 
@@ -1674,6 +1802,38 @@ Dieselbe Antwort gilt für `#ifndef` und `#switch-start` (wie `#ifdef`) und für
 **Empfehlung:** A für alle Teile. In Teil 1 bis 4 und 6 ergibt dann jeder Schreibfehler genau einen Fehler, wie bei S22. In
 Teil 5 ist A die einfachere Regel; sie kann einen Folgefehler ergeben.
 
+**Antwort (27.12.2026):**
+- Teil 1: A (Wortlaut: "3 Fehler auf Zeile 3 wegen doppeltem #else."; die erste `3` ist die Nummer in der Vorlage).
+- Teil 2: B (Wortlaut: "4 B", auch hier die Nummer in der Vorlage). Teil 3: B (Wortlaut: "S40 Teil 3 B"). Teil 4: A (Wortlaut: "S40 Teil
+  4 A"; vorgelegt waren nur A und B).
+- Teil 5 lag ihm geteilt vor. Für `#undef A B`: ein Fehler, und `A` ist danach nicht definiert (Wortlaut: "S40 Teil 5 A ist nicht
+  mehr definiert und ein Fehler. Hinzu kommt wenn A, B steht (also mit komma) ist beides danach nicht mehr definiert."). Für
+  `#define F(x 1`: `F` ist nicht definiert, und jede Benutzung ist ein weiterer Fehler (dort Option A; Wortlaut: "S40 Teil 5b A").
+- Teil 6: zuerst "S40 Teil 6 Steht dazu nicht was in Pullrequest #14 der Java version?". Der Bauende hat erklärt, dass PR #14 (Spec
+  16.1) eine solche Direktive einen Fehler nennt, aber nicht sagt, ob sie einen Block öffnet oder schließt. Danach A (Wortlaut: "S40
+  Teil 6 A").
+
+Im Beispiel von Teil 5 sind also Zeile 2 und 4 Fehler; Zeile 3 und 6 sind keine.
+
+Daraus ergibt sich eine neue Regel: `#undef A, B` entfernt beide Namen. Sie steht weder in der Spec noch in PR #14
+und ändert die Form von `#undef` aus S21: Hinter `#undef` stehen ein oder mehr Namen mit je einem `,` zwischen zweien. *Folgerungen des
+Bauenden, dem Besitzer genannt, ohne Widerspruch:* `#undef A, B` ist kein Fehler, und die Liste mit `,` gibt es nur bei `#undef`.
+
+*Folgerungen des Bauenden:*
+- Teil 2: Auch die zweite Definition ersetzt die erste nur, wenn ihre eigene Form richtig ist.
+- Teil 3: Ein fehlerhaftes `#case` zählt nie als passend, auch `#case(win) x` beim Ziel Windows nicht.
+- Teil 1, 4 und 6: Für "zweites `#else`", "zweites `#default`" und "derselbe Wert zweimal" zählt eine Direktive mit falscher Form oder
+  mitten in der Zeile mit, ein `#case` nur, wenn hinter ihm `(` und ein erlaubter Wert stehen. Hinter `#else A` ist ein weiteres `#else` das
+  zweite. Was nach S39 Teil 3 ein Fehler ist, zählt nicht mit, weil es nicht wirkt.
+- Teil 5: Ist die Form von `#undef` falsch, wirkt es für alle Namen vor der falschen Stelle: `#undef A, B C` entfernt `A` und `B`. Was
+  für einen Namen hinter einem verbotenen gilt (`#undef A, Target, B`), fragt S49 Teil 2.
+  Ist die Form von `#define` falsch, definiert es nichts, auch bei einem doppelten Parameter (S32 Teil 2).
+- Ob ein sonst richtiges `#define` oder `#undef` mitten in der Zeile wirkt, hat der Besitzer mit den geteilten Fragen zu Teil 5
+  nicht beantwortet; das fragt S49. Der Satz in Teil 5 über einen weiteren Direktivennamen in `#define` ist durch S38 B überholt.
+- Teil 6: Eine Direktive mitten in der Zeile geht bis zum Ende ihrer Zeile (Spec 16.1), bei einem richtig geschriebenen Literal
+  über mehrere Zeilen wie bei S9 bis zum Ende der Zeile, auf der es endet (bei einem falsch geschriebenen fragt es S56). Ihre Tokens liest der Parser nicht. Außer dem Fehler
+  wegen der Stelle meldet der Präprozessor an ihr nichts, auch wenn ihre Form falsch ist; für `#error` fragt das S48 Teil 2.
+
 ### S41 – Was liest der Parser an der Stelle eines fehlerhaften Makro-Aufrufs?
 
 Nach der Antwort auf S24 läuft der Parser auch nach einem Fehler des Präprozessors. Was er dort liest, wo ein Aufruf mit
@@ -1712,6 +1872,17 @@ setzen Teil 1 A voraus.
 **Empfehlung:** Teil 1 A. Ein Schreibfehler ergibt dann genau einen Fehler, wie bei S22. Teil 2 B. Man sieht dann auch die
 Fehler dahinter, wie bei S24. **C++:** Der Standard regelt beides nicht.
 
+**Antwort (27.12.2026):** Teil 1 B (Wortlaut: "S41 Teil 1 B"). Teil 2: Fehler auf Zeile 1 (S30 Teil 2 A) und Zeile 4, im Ergebnis
+also B oben. Der Weg dahin: Zuerst "S41 Teil 2 B". Option B setzt Teil 1 A voraus; mit Teil 1 B fiele der Aufruf weg, und vor dem
+`;` in Zeile 2 fehlte ein Ausdruck, also ein Folgefehler. In der Vorlage fehlte die Zeile mit `V`; dort hätte der Parser nach der
+Regel aus L2 deshalb den Fehler in der Zeile mit `W` nicht gemeldet. Auf die Rückfrage dazu wählte er
+deren Option A: "S41 Teil 2 A". Sie heißt: Der Aufruf endet vor dem nächsten `;`, der Parser liest dort weiter, und ein Aufruf ohne `)`
+ergibt keinen Folgefehler. *Folgerung des Bauenden:* Teil 1 B gilt also für jeden fehlerhaften Aufruf mit `)` und, wie es die Einleitung
+der Frage sagt, ebenso für den Namen eines Makros mit Parametern ohne `(` dahinter (S29 Teil 1): Beide fallen weg.
+
+*Hinweis:* In der Vorlage der Rückfrage begann das Beispiel mit dem `#define` von `ADD`; die Fehler standen dort deshalb auf Zeile 2
+und 4 statt 1 und 4.
+
 ### S42 – Darf ein Argument im Ersatztext eines Makros durch das Einsetzen leer werden?
 
 Nach S23 ist ein leeres Argument ein Fehler. Gezählt wird, was im Aufruf steht (S28 Teil 2). Steht der Aufruf im Ersatztext
@@ -1735,9 +1906,12 @@ fn start() {                 (Zeile 4)
 
 **Empfehlung:** A. Für `ID()` gilt dann überall dieselbe Regel. **C++:** wie B, weil dort jedes Argument leer sein darf.
 
-S43 bis S48 sind offen. S43 bis S45 betreffen den Lexer, S46 bis S48 den Präprozessor. S43 bis S45, S47 und S48 sind am
-26.12.2026 beim Bau und bei der Prüfung von Aufgabe M2.1 aufgefallen; S46 liegt dem Besitzer seit dem 26.12.2026 im Chat vor.
-In der Java-Version gibt es dazu im Stand `fe3eea1` keine eigene Frage; S43 und S45 gehören dort zu F206 Teil 2.
+**Antwort (27.12.2026):** A (Wortlaut: "S42 A"). Mit S31 Teil 1 A steht der Fehler auf Zeile 5.
+
+S43 bis S45 betreffen den Lexer, S46 bis S57 den Präprozessor. S43 bis S45, S47 und S48 sind am 26.12.2026 beim Bau und bei der
+Prüfung von Aufgabe M2.1 aufgefallen, S49 bis S57 am 27.12.2026 beim Eintragen der Antworten auf S29 bis S42. S43 bis S48 liegen dem
+Besitzer vor. Beantwortet ist davon nur S43; die Antwort gilt noch nicht vorab (L11). In der
+Java-Version gibt es dazu im Stand `fe3eea1` keine eigene Frage; S43 und S45 gehören dort zu F206 Teil 2.
 
 ### S43 – Was darf zwischen `import` oder `from` und einem Pfad `<…>` stehen?
 
@@ -1800,6 +1974,29 @@ Zweig mit dem `<`; die anderen Zweige dieses Blocks zählen nicht. Jeder Block z
 haben, beachtet der Lexer unter keiner Option.
 **Empfehlung:** A für alle drei Teile. Mit `"…"` statt `<…>` sind die Beispiele von Teil 1 und 3 heute schon richtig, und in Teil 2
 ergibt ein Schreibfehler genau einen Fehler.
+
+**Antwort (27.12.2026):** A für alle drei Teile (Wortlaut: "S43 Teil 1 A, Teil 2 A, Teil 3 A").
+
+**Noch offen zu Teil 3:** Im Chat stand Option A kurz als "Es zählt, was übrig bleibt". Das ist etwas anderes als A oben, wenn das
+`import` selbst in einem weggelassenen Zweig steht. `OFF` ist nicht definiert, `b` und `c` sind Konstanten vom Typ `i32`:
+
+```
+const bool a = b             (Zeile 1)
+#ifdef OFF                   (Zeile 2)
+import                       (Zeile 3)
+#endif                       (Zeile 4)
+< c;                         (Zeile 5)
+```
+
+- **A:** Kein Fehler. Übrig bleibt `const bool a = b < c;`, also ist das `<` der Operator. Der Lexer muss dafür wissen, welche Zweige
+  wegfallen, also die Direktiven selbst auswerten.
+- **B:** Fehler auf Zeile 5. Es gibt eine Auswahl mit `import` davor (Option A der Frage), also beginnt das `<` einen Pfad, und auf Zeile
+  5 steht kein `>` (S17).
+
+Dieselbe Antwort gilt für jedes `<`, vor dem nur bei einer anderen als der tatsächlichen Auswahl `import` oder `from` steht. In einem
+Block, in dem das `<` selbst steht, gilt dabei immer der Zweig mit dem `<`.
+
+**Empfehlung:** B. Der Lexer bleibt einfach, und ein `import` ohne Ende in einem weggelassenen Zweig ist selten.
 
 ### S44 – Setzt die Escape-Sequenz `\\` am Zeilenende eines nicht geschlossenen Literals eine Direktive fort?
 
@@ -1927,3 +2124,255 @@ aber selbst der Fehler. S22 und S40 legen fest, was fehlerhafte Direktiven bewir
 Dieselbe Antwort gilt für ein `#error` mitten in der Zeile (L9, Punkt 2) und, wenn S46 mit B beantwortet wird, für `#error u8"a"`.
 
 **Empfehlung:** A für beide Teile. Die Direktive ist der Fehler, und ein Schreibfehler ergibt genau einen Fehler.
+
+### S49 – Wirkt ein `#define` oder `#undef`, an dem etwas anderes als die Form falsch ist?
+
+**Teil 1 – mitten in der Zeile.** Hinter gewöhnlichem Code ist eine Direktive ein Fehler (L9, Punkt 2). Zu S40 Teil 5 hat der Besitzer am 27.12.2026 entschieden,
+dass `#undef A B` trotz des Fehlers `A` entfernt und `#define F(x 1` nichts definiert. In beiden ist die Form falsch. Ist nur die
+Stelle falsch, sagt das keine Antwort.
+
+```
+const i32 C = 1; #define L 2     (Zeile 1)
+#ifdef L                         (Zeile 2)
+#error "a"                       (Zeile 3)
+#endif                           (Zeile 4)
+```
+
+Zeile 1 ist unter jeder Option ein Fehler.
+
+- **A:** Kein weiterer Fehler. Die Direktive wirkt nicht, `L` ist nicht definiert.
+- **B:** Auch Zeile 3 ist ein Fehler. Die Direktive wirkt, `L` ist definiert.
+
+Dieselbe Antwort gilt für `#undef`. In einem weggelassenen Zweig wirkt die Direktive unter keiner Option.
+
+**Teil 2 – ein verbotener Name in der Liste von `#undef`.** `A` und `B` sind definiert:
+
+```
+#undef A, Target, B              (Zeile 1)
+#ifdef B                         (Zeile 2)
+#error "a"                       (Zeile 3)
+#endif                           (Zeile 4)
+```
+
+Zeile 1 ist unter jeder Option ein Fehler, weil `Target` nicht entfernt werden darf (Spec 16.2); `A` ist danach nicht definiert.
+
+- **A:** Auch Zeile 3 ist ein Fehler. `#undef` wirkt nur für die Namen vor der falschen Stelle, `B` bleibt definiert.
+- **B:** Kein weiterer Fehler. `#undef` wirkt für jeden erlaubten Namen, `B` ist nicht definiert.
+
+**Empfehlung:** Teil 1 B. Wer `L` weiter unten benutzt, bekommt dann nur den einen Fehler wegen der Stelle. Auch `#ifdef` mitten in der
+Zeile wirkt trotz des Fehlers (S40 Teil 6). Teil 2 A, wie bei `#undef A B`.
+
+### S50 – Was gilt für einen Direktivennamen in einer anderen Direktive, außerhalb des Ersatztexts?
+
+Zwei Antworten vom 27.12.2026 legen hier Verschiedenes nahe. Nach S38 B gehört ein Direktivenname in einem `#define` zu dessen
+Ersatztext und wirkt nicht. Nach S40 Teil 6 A schließt ein `#endif` mitten in der Zeile den Block; das Beispiel dort hat vor dem
+`#endif` gewöhnlichen Code. `A` ist definiert:
+
+```
+#ifdef A #endif              (Zeile 1)
+const i32 X = ;              (Zeile 2, letzte Zeile)
+```
+
+Zeile 1 ist unter jeder Option ein Fehler, weil hinter `#ifdef A` nichts mehr stehen darf (S21).
+
+- **A:** Kein Fehler auf einer weiteren Zeile. Das `#endif` gehört zum `#ifdef` und ist dort nur zu viel. Der Block bleibt bis zum Ende
+  der Datei offen, was auch ein Fehler auf Zeile 1 ist, und Zeile 2 fällt weg (S22).
+- **B:** Auch Zeile 2 ist ein Fehler, gemeldet vom Parser. Das `#endif` schließt den Block.
+
+Dieselbe Antwort gilt für jeden Direktivennamen in jeder Direktive mit richtigem Namen, außer im Ersatztext eines `#define`; also auch
+in einer Parameterliste (`#define F(x #undef A`), in einer fortgesetzten Zeile und für `#undef A #define B 1`. Unter B wirkt er wie mitten in
+der Zeile hinter Code (S40 Teil 6, S48, S49). Hinter einem fehlerhaften `#ifdef`, `#ifndef` oder `#switch-start` steht er dabei schon in
+dessen Block, der nach S22 wegfällt; dort wirken nur Direktiven, die Blöcke öffnen oder schließen. In einer Zeile wie `#foo #endif` wirkt er unter keiner Option (Folgerung unter S18).
+**Empfehlung:** B. Unter A fällt nach einem solchen Schreibfehler der ganze Rest der Datei weg.
+
+### S51 – Was gilt für eine Direktive vor dem ersten `#case`?
+
+Nach S39 Teil 2 A sind Tokens zwischen `#switch-start` und dem ersten `#case` oder `#default` ein Fehler. Das Beispiel dort enthält nur
+Code. Ob es auch für Direktiven gilt, sagt die Antwort nicht.
+
+```
+#switch-start Target         (Zeile 1)
+#define X 1                  (Zeile 2)
+#case(win)                   (Zeile 3)
+#switch-end                  (Zeile 4)
+#ifdef X                     (Zeile 5)
+#error "a"                   (Zeile 6)
+#endif                       (Zeile 7)
+```
+
+- **A:** Fehler nur auf Zeile 2. Jede Direktive ist dort ein eigener Fehler, auch hinter Code, für den es nach S39 Teil 2 schon einen
+  gibt, und wirkt nicht. Ein Block, der dort beginnt, fällt ganz weg und ergibt nur einen Fehler, auf der Zeile, die ihn öffnet.
+- **B:** Fehler nur auf Zeile 6. Direktiven sind dort erlaubt und wirken; nur Code ist ein Fehler.
+- **C:** Fehler auf Zeile 2 und 6. Jede Direktive ist dort ein eigener Fehler, wirkt aber trotzdem. Auch ein Block, der dort beginnt,
+  wirkt: Sein Zweig wird wie sonst gewählt, und jede Direktive darin ist ein eigener Fehler.
+
+**Empfehlung:** A. Zwischen `#switch-start` und dem ersten `#case` steht dann nie etwas.
+
+### S52 – Welche Namen und Werte sind bei `#switch-start` und `#case` noch erlaubt?
+
+Alle fünf Teile sind Randfälle der Antworten auf S36.
+
+**Teil 1 – der Wert des Ziels hinter `#switch-start`.** Beim Ziel Windows ist `win` in Direktiven definiert:
+
+```
+#switch-start win            (Zeile 1)
+#case(win)                   (Zeile 2)
+#error "a"                   (Zeile 3)
+#default                     (Zeile 4)
+#error "b"                   (Zeile 5)
+#switch-end                  (Zeile 6)
+```
+
+- **A:** Fehler nur auf Zeile 1. Abfragen kann man `Target`, `Arch` und eigene Makros.
+- **B:** Fehler nur auf Zeile 5. `win` zählt wie ein Makro ohne Wert, also gilt `#default`.
+- **C:** Fehler nur auf Zeile 3. `win` hat den Wert `win`.
+
+Bei einem anderen Ziel ist `win` nicht definiert und Zeile 1 unter jeder Option ein Fehler.
+
+**Teil 2 – ein Makro in `#case`, das keinen Wert hat, mehrere Teile hat oder dessen Wert weder ein Name noch eine ganze Zahl ist** (z.B.
+`#define M "a"`):
+
+```
+#define Level 2              (Zeile 1)
+#define E                    (Zeile 2)
+#switch-start Level          (Zeile 3)
+#case(E)                     (Zeile 4)
+#switch-end                  (Zeile 5)
+```
+
+- **A:** Fehler auf Zeile 4. Nach dem Ersetzen steht dort `#case()`, und das ist auch direkt geschrieben ein Fehler.
+- **B:** Kein Fehler. Ein solches `#case` passt nie.
+
+Hinter `#switch-start Target` und `#switch-start Arch` ist `#case(E)` unter jeder Option ein Fehler, weil der Wert nicht dazugehört (Spec
+16.3).
+
+**Teil 3 – negative Zahlen.** `#define Level -1` hat zwei Tokens, `-` und `1`:
+
+```
+#define Level -1             (Zeile 1)
+#switch-start Level          (Zeile 2)
+#case(-1)                    (Zeile 3)
+#switch-end                  (Zeile 4)
+```
+
+- **A:** Fehler auf Zeile 3. In `#case` steht genau ein Token, und `Level` zählt als Makro mit mehreren Teilen.
+- **B:** Kein Fehler, und Zeile 3 passt. Ein `-` vor einer ganzen Zahl gehört hier zur Zahl, auch mit Leerraum dazwischen. Das wäre eine
+  Ausnahme von der Antwort (3 B) unter S36.
+
+**Teil 4 – ein Makro hinter `#switch-start`, dessen Wert weder ein Name noch eine ganze Zahl ist,** z.B. `#define M "a"`, `#define M 2.5`
+oder `#define M if` (ein Schlüsselwort ist kein Name), und dann `#switch-start M`:
+
+- **A:** Kein Fehler. Kein `#case` kann passen, also gilt `#default`, wie bei einem Makro ohne Wert.
+- **B:** Fehler auf der Zeile von `#switch-start`.
+
+**Teil 5 – `unix` und ein eigenes Makro.** Hinter `#switch-start Target` passt `unix` zu `linux` und `macos` (Spec 16.2).
+
+```
+#define T linux              (Zeile 1)
+#switch-start T              (Zeile 2)
+#case(unix)                  (Zeile 3)
+#error "a"                   (Zeile 4)
+#switch-end                  (Zeile 5)
+```
+
+- **A:** Kein Fehler. Bei einem eigenen Makro werden nur Namen verglichen, und `unix` ist nicht `linux`.
+- **B:** Fehler auf Zeile 4. `unix` passt auch hier zu `linux`.
+
+**Empfehlung:** Teil 1 A, Teil 2 A, Teil 3 B, Teil 4 A, Teil 5 A. Negative Zahlen sind auch ganze Zahlen, und sonst bleibt es bei einem
+einfachen Vergleich.
+
+### S53 – Was gilt für einen Direktivennamen, der aus einem Makro kommt?
+
+Nach S38 B darf der Ersatztext eines Makros Direktivennamen enthalten. Was sie bedeuten, wenn das Makro im Code steht, sagt keine
+Antwort. `OFF` ist nicht definiert:
+
+```
+#define E #endif             (Zeile 1)
+#ifndef OFF                  (Zeile 2)
+E                            (Zeile 3)
+#endif                       (Zeile 4)
+```
+
+- **A:** Fehler nur auf Zeile 3. Eine Direktive steht immer selbst im Text; aus einem Makro ist ihr Name ein Fehler und wirkt nicht.
+- **B:** Fehler nur auf Zeile 4. Das `#endif` aus `E` schließt den Block, weil `E` am Anfang der Zeile steht; Zeile 4 steht dann allein.
+
+**Empfehlung:** A. Welche Blöcke es gibt, sieht man dann am Text. **C++:** wie A; ein ersetzter Text wird dort nie als Direktive gelesen
+([cpp.rescan]).
+
+### S54 – Darf ein Makro wie ein Wert heißen, der nicht zum Ziel gehört?
+
+Zu S36 hat der Besitzer am 27.12.2026 entschieden, dass `#define win 5` ein Fehler ist ("Target oder win dürfen in der dererktive nicht
+etwas anderes zugewiesen bekommen"), und danach, dass `win` nur beim Ziel Windows definiert ist. Was für `linux` beim Ziel Windows gilt,
+sagt keine der beiden Antworten.
+
+```
+#define linux 5              (Zeile 1)
+```
+
+- **A:** Fehler auf Zeile 1 bei jedem Ziel. Alle Werte aus der Tabelle in Spec 16.2 sind als Namen von Makros verboten.
+- **B:** Fehler auf Zeile 1 nur beim Ziel Linux. Beim Ziel Windows ist `linux` ein Name wie jeder andere.
+
+Dieselbe Antwort gilt für `#undef linux` und für die Werte von `Arch`.
+**Empfehlung:** A. Sonst ist eine Datei für ein Ziel richtig und für ein anderes falsch.
+
+### S55 – Welche Makros zählen in `#case`, wenn ein Zweig desselben Blocks sie ändert?
+
+`#default` gilt nur, wenn kein `#case` des Blocks passt, auch keines dahinter (Spec 16.3). Seit der Antwort auf S36 kann in `#case` ein
+Makro stehen, und ein Zweig davor kann es definieren oder entfernen. Beim Ziel Windows, `T` ist vorher nicht definiert:
+
+```
+#switch-start Target         (Zeile 1)
+#default                     (Zeile 2)
+#define T win                (Zeile 3)
+#case(T)                     (Zeile 4)
+#error "a"                   (Zeile 5)
+#switch-end                  (Zeile 6)
+```
+
+- **A:** Fehler nur auf Zeile 4. Für alle `#case` eines Blocks zählen die Makros, die bei `#switch-start` definiert sind. `T` ist dort
+  nicht definiert und kein Wert von `Target`.
+- **B:** Fehler auf Zeile 3 und 4. Der Zweig, der gilt, darf mit `#define` und `#undef` keinen Namen nennen, der weiter unten in einem
+  `#case` desselben Blocks steht. Eine solche Direktive wirkt nicht, also ist `T` in Zeile 4 kein Wert von `Target`.
+- **C:** Kein Fehler. Für jedes `#case` zählen die Makros, die an seiner Stelle definiert sind. `T` ist dort `win`, aber der Zweig fällt weg,
+  weil schon `#default` gewählt ist.
+
+Dieselbe Antwort gilt, wenn der Zweig davor ein `#case` ist. Beispiel: `#define T linux`, `#switch-start Target`, `#case(win)`, `#undef T`,
+`#case(T)`, `#switch-end` auf sechs Zeilen. Unter A gibt es keinen Fehler, unter B einen auf Zeile 4 und unter C einen auf Zeile 5.
+
+**Empfehlung:** A. Welcher Zweig gilt, steht dann schon bei `#switch-start` fest.
+
+### S56 – Wie weit reicht eine Direktive mitten in der Zeile, in der ein falsch geschriebenes Literal über mehrere Zeilen steht?
+
+Eine Direktive am Anfang ihrer Zeile geht bis zum Ende der Zeile, auf der ein solches Literal endet (S9; für ein falsch geschriebenes
+Literal ist das eine Folgerung des Bauenden). Mitten in der Zeile gilt das für ein richtig geschriebenes Literal auch (Folgerung unter
+S40). Für ein falsch geschriebenes sagt es keine Antwort. `\q` ist keine Escape-Sequenz:
+
+```
+const i32 C = 1; #define A "\q \   (Zeile 1)
+b" + 2                             (Zeile 2)
+```
+
+Zeile 1 ist unter jeder Option ein Fehler.
+
+- **A:** Kein weiterer Fehler. Das `+ 2` gehört zur Direktive, wie am Anfang einer Zeile.
+- **B:** Auch Zeile 2 ist ein Fehler, gemeldet vom Parser. Die Direktive endet auf Zeile 1, und `+ 2` ist Code.
+
+**Empfehlung:** A. Es gilt dann überall dieselbe Regel.
+
+### S57 – Wie viele Fehler ergibt eine Direktive mit mehreren falschen Stellen?
+
+S31 Teil 3 sagt, auf welcher Zeile ein Fehler in einer fortgesetzten Direktive steht, aber nicht, ob es nach dem ersten weitere gibt:
+
+```
+#undef Target, \             (Zeile 1)
+  Arch                       (Zeile 2)
+```
+
+- **A:** Fehler nur auf Zeile 1. An einer Direktive wird nur der erste Fehler gemeldet.
+- **B:** Fehler auf Zeile 1 und 2. Jeder falsche Name und jeder falsche Wert ist ein Fehler; ist die Form falsch, endet die Prüfung dort.
+
+Dieselbe Antwort gilt für ein zweites `#define` desselben Namens, dessen Form falsch ist: Steht `#define N(a, \` auf Zeile 2 und `a) 2`
+auf Zeile 3, und ist `N` schon definiert, gibt es unter A nur einen Fehler auf Zeile 2, unter B auch einen auf Zeile 3. Ein nicht
+geschlossener Block ist unter jeder Option ein eigener Fehler, und für die Meldung eines `#error` gilt S48.
+**Empfehlung:** A, wie bei S22 und S48 Teil 2: Eine falsche Direktive ist ein Fehler. Für B spricht die Antwort auf S16; dort ergibt jede
+falsche Escape-Sequenz einen eigenen Fehler.
